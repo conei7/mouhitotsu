@@ -28,3 +28,18 @@ python tools/stage_check/hub_world1.py Assets/Maps/World1
 
 - 箱、ボタン、切り替え壁はまだ再現していない。重力スイッチとトゲだけを扱う。
 - `SurfaceMotor.cs` や `GameTuning` の値を変えたら、`stage.py` の先頭の数字も合わせる。
+
+## 解き方を自動で探す
+
+`search.py` は、歩く・跳ぶの組み合わせを順に試して、ゴールに届く手順があるかを調べる。
+
+```
+python tools/stage_check/search.py Assets/Maps/World1/1-5.txt
+python tools/stage_check/search.py --drop-each Assets/Maps/World1/1-5.txt
+```
+
+- `SOLVED` は手順が見つかったこと。後ろの文字は手順の要約（`R` 右へ歩く、`JR` 右へ走って跳ぶ、`J` その場で跳ぶ）。
+- `--drop-each` はスイッチを1個ずつ外して探し直す。外しても解けるなら、そのスイッチ無しの抜け道がある。
+- 空中でスイッチに触れるような、手で考えると見落とす経路も見つかる。
+- 歩く刻みは約0.33マス。見つからなくても解けないとは限らない。
+- 圧縮形式（`M2|...`）のマップもそのまま読める。
