@@ -39,7 +39,7 @@ public static class ChannelColors
     public static Color GetDisabledColor(int channelId)
     {
         Color c = GetColor(channelId);
-        c.a = 0.4f;
+        c.a = 0.18f;
         return c;
     }
 

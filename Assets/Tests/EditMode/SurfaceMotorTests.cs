@@ -334,6 +334,32 @@ public class SurfaceMotorTests
     }
 
     [Test]
+    public void 箱は斜め重力で床を滑って右の壁に寄る()
+    {
+        var box = new SlidingBody(world, 0.5f, tuning.skin);
+        box.Reset(new Vector2(4f, 1f));
+
+        for (int i = 0; i < 300; i++) box.Step(DownRight, Dt);
+
+        // 段差（x=18）の左の面に当たって止まる。床には乗ったまま
+        Assert.AreEqual(17f, box.Position.x, 0.03f);
+        Assert.AreEqual(1f, box.Position.y, 0.03f);
+        Assert.IsFalse(world.Overlaps(box.Position, 0.5f - tuning.skin));
+    }
+
+    [Test]
+    public void 箱は通常重力では動かない()
+    {
+        var box = new SlidingBody(world, 0.5f, tuning.skin);
+        box.Reset(new Vector2(4f, 1f));
+
+        for (int i = 0; i < 100; i++) box.Step(Down, Dt);
+
+        Assert.AreEqual(4f, box.Position.x, 0.001f);
+        Assert.AreEqual(1f, box.Position.y, 0.03f);
+    }
+
+    [Test]
     public void 重力が変わって立てなくなると面を離れる()
     {
         Steps(50, 0f, Down);

@@ -7,12 +7,16 @@ public sealed class PhysicsSurfaceWorld : ISurfaceWorld
 {
     private ContactFilter2D filter;
     private readonly RaycastHit2D[] hits = new RaycastHit2D[8];
+    private readonly Collider2D ignore;
 
-    public PhysicsSurfaceWorld(LayerMask groundLayer)
+    /// <param name="groundLayer">当たる相手のレイヤー</param>
+    /// <param name="ignore">無視するコライダー（自分自身など）</param>
+    public PhysicsSurfaceWorld(LayerMask groundLayer, Collider2D ignore = null)
     {
         filter = new ContactFilter2D();
         filter.SetLayerMask(groundLayer);
         filter.useTriggers = false;
+        this.ignore = ignore;
     }
 
     public bool BoxCast(Vector2 origin, float half, Vector2 direction, float distance, out float hitDistance, out Vector2 hitNormal)
@@ -27,6 +31,7 @@ public sealed class PhysicsSurfaceWorld : ISurfaceWorld
         float nearest = float.MaxValue;
         for (int i = 0; i < count; i++)
         {
+            if (ignore != null && hits[i].collider == ignore) continue;
             Vector2 n = SnapToAxis(hits[i].normal);
             if (Vector2.Dot(n, direction) > -0.5f) continue; // 進む向きをふさぐ面だけ見る
             if (hits[i].distance < nearest)

@@ -1,0 +1,32 @@
+# G(ravity)++（もうひとつ）で作業するときのメモ
+
+共通の方針は `C:/Dev/Unity/CLAUDE.md` に従う。ここにはこのプロジェクトだけの事実を書く。
+
+## 環境
+
+- Unity 2022.3.62f3、Built-in Render Pipeline。Unity 6 専用の API やパッケージは使わない。
+- 入力は旧 `Input` クラスを直接読んでいる。
+- MCP for Unity v10.3.0 を入れてある。Editor は `C:/Dev/Unity/tools` の `umcp -i mouhitotsu ...` で操作する。
+- プロジェクトは `Active/` にあるので、`unity-open` にはフルパスを渡す。
+
+## どこに何があるか
+
+- 仕様: `SPECIFICATION.md`。決めた理由: `docs/decisions`。
+- 移動の計算: `Assets/Scripts/Movement/SurfaceMotor.cs`。テスト: `Assets/Tests/EditMode`。
+- 調整値: `Assets/Resources/GameTuning.asset`。配色: `Assets/Resources/VisualTheme.asset`。
+- ステージの並び: `Assets/Resources/StageCatalog.asset`。マップ: `Assets/Maps`。
+
+## 守ること
+
+- 以前のステージ（`Assets/Maps` 直下と `Assets/Data/Maps`）は消さない。
+- 空中操作は入れない。無重力でも同じ。
+- ステージを足すときは、先に `tools/stage_check` で解けることと抜け道がないことを確かめる。
+- `SurfaceMotor.cs` を変えたら EditMode テストを通し、`tools/stage_check/stage.py` も合わせる。
+- `SETUP_GUIDE.md` と `EDITOR_PLAN.md` は作り直す前の内容。参考にしない。
+
+## 実機で確かめるとき
+
+- TitleScene から再生する。`StageDatabase` と `GameManager` が TitleScene にあるため。
+- キーボードなしで操作するには `CharacterBase.SetAutomation(move)` を使う。ジャンプは `AutomationJump(diagonal)`。
+- スクリーンショットは同じ名前だと上書きされず、`-1` が付いた別名になる。
+- マップエディタの自動保存は PlayerPrefs にある。テストで上書きしないよう気を付ける。

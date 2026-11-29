@@ -1,57 +1,50 @@
 using UnityEngine;
 
 /// <summary>
-/// 箱 - 重力で動く物体、スイッチを押せる
+/// 箱。重力のまま滑る物体で、スイッチやボタンを押せる。
+/// プレイヤーは面をつかむが、箱はつかまない。斜め重力では床を滑って角に寄る。
+/// 動きは SlidingBody が計算し、物理エンジンには任せない（毎回同じ結果になる）。
 /// </summary>
 [RequireComponent(typeof(Rigidbody2D))]
 [RequireComponent(typeof(BoxCollider2D))]
 public class Box : MonoBehaviour
 {
+    [Tooltip("箱を止める相手。壁（Ground）とプレイヤー")]
+    [SerializeField] private LayerMask blockingLayers = (1 << 8) | (1 << 9);
+
     private Rigidbody2D rb;
-    private GravityController gravityController;
+    private BoxCollider2D boxCollider;
+    private SlidingBody body;
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
-        rb.gravityScale = 0; // 自前で重力を適用
+        boxCollider = GetComponent<BoxCollider2D>();
+        rb.bodyType = RigidbodyType2D.Kinematic;
         rb.constraints = RigidbodyConstraints2D.FreezeRotation;
-        rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
-        
-        // 摩擦と反発を設定
-        var mat = new PhysicsMaterial2D("BoxMat");
-        mat.friction = 0.4f;
-        mat.bounciness = 0f;
-        rb.sharedMaterial = mat;
+
+        float half = boxCollider.size.x * Mathf.Abs(transform.lossyScale.x) * 0.5f;
+        var world = new PhysicsSurfaceWorld(blockingLayers, boxCollider);
+        body = new SlidingBody(world, half, GameTuning.Instance.skin);
+        body.Reset(transform.position);
     }
 
-    private void Start()
+    private void OnEnable()
     {
-        gravityController = GravityController.Instance;
+        if (body != null) body.Reset(transform.position);
     }
 
     private void FixedUpdate()
     {
-        // GravityControllerがまだ見つかっていなければ探す
-        if (gravityController == null)
-        {
-            gravityController = GravityController.Instance;
-        }
+        Vector2 gravity = GravityController.Instance != null
+            ? GravityController.Instance.CombinedGravity
+            : Physics2D.gravity;
 
-        ApplyGravity();
-    }
+        // 位置は Transform を正とする（リトライなど外からの移動にそのまま従う）
+        Vector2 current = transform.position;
+        if ((current - body.Position).sqrMagnitude > 1e-6f) body.Reset(current);
 
-    private void ApplyGravity()
-    {
-        Vector2 gravity = GetCurrentGravity();
-        rb.AddForce(gravity * rb.mass, ForceMode2D.Force);
-    }
-
-    private Vector2 GetCurrentGravity()
-    {
-        if (gravityController != null)
-        {
-            return gravityController.CombinedGravity;
-        }
-        return Physics2D.gravity;
+        body.Step(gravity, Time.fixedDeltaTime);
+        transform.position = new Vector3(body.Position.x, body.Position.y, transform.position.z);
     }
 }
