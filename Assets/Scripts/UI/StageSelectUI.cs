@@ -70,6 +70,6 @@ public class StageSelectUI : MonoBehaviour
 
     public void OnBackClicked()
     {
-        UnityEngine.SceneManagement.SceneManager.LoadScene(titleSceneName);
+        SceneFlow.Load(titleSceneName);
     }
 }

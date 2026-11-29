@@ -22,6 +22,8 @@ public class GameManager : MonoBehaviour
     [Header("Retry")]
     [Tooltip("やられてから同じステージをやり直すまでの時間（秒）")]
     [SerializeField] private float deathRetryDelay = 0.6f;
+    [Tooltip("ゴールしてからクリア画面へ進むまでの時間（秒）")]
+    [SerializeField] private float clearDelay = 0.55f;
 
     private bool isGameOver = false;
     private CharacterBase currentPlayer;
@@ -132,18 +134,18 @@ public class GameManager : MonoBehaviour
     {
         if (isGameOver) return;
         isGameOver = true;
-        
-        // ステージクリア記録
+
         StageManager.ClearCurrentStage();
-        
-        if (StageManager.IsEditorTestPlay)
-        {
-            SceneManager.LoadScene(editorSceneName);
-        }
-        else
-        {
-            SceneManager.LoadScene(clearSceneName);
-        }
+        StartCoroutine(ClearAfterCelebration());
+    }
+
+    /// <summary>
+    /// ゴールの演出を見せてから次の画面へ進む
+    /// </summary>
+    private IEnumerator ClearAfterCelebration()
+    {
+        yield return new WaitForSeconds(clearDelay);
+        SceneFlow.Load(StageManager.IsEditorTestPlay ? editorSceneName : clearSceneName);
     }
 
     public void Retry()
@@ -161,7 +163,7 @@ public class GameManager : MonoBehaviour
     public void GoToTitle()
     {
         isGameOver = false;
-        SceneManager.LoadScene(titleSceneName);
+        SceneFlow.Load(titleSceneName);
     }
 
     /// <summary>

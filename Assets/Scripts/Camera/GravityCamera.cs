@@ -32,6 +32,26 @@ public class GravityCamera : MonoBehaviour
     private Vector2 roomCenter;
     private Vector2 roomSize;
 
+    private static GravityCamera current;
+    private Vector3 basePosition;
+    private Vector3 lastApplied;
+    private bool hasBase;
+    private float shakeAmplitude;
+    private float shakeDuration;
+    private float shakeTime;
+
+    /// <summary>
+    /// 画面を揺らす。amplitude はマス単位の最大のずれ、duration は秒
+    /// </summary>
+    public static void Shake(float amplitude, float duration)
+    {
+        if (current == null) return;
+        if (amplitude < current.shakeAmplitude && current.shakeTime > 0f) return;
+        current.shakeAmplitude = amplitude;
+        current.shakeDuration = duration;
+        current.shakeTime = duration;
+    }
+
     private void Awake()
     {
         cam = GetComponent<Camera>();
@@ -46,6 +66,9 @@ public class GravityCamera : MonoBehaviour
         roomCenter = center;
         roomSize = size;
         transform.position = new Vector3(center.x, center.y, transform.position.z);
+        basePosition = transform.position;
+        lastApplied = transform.position;
+        hasBase = true;
         if (cam == null) cam = GetComponent<Camera>();
         if (cam != null) cam.orthographicSize = RequiredSize(targetRotation);
     }
@@ -79,6 +102,8 @@ public class GravityCamera : MonoBehaviour
 
     private void OnEnable()
     {
+        current = this;
+        hasBase = false;
         FindPlayer();
     }
 
@@ -100,6 +125,17 @@ public class GravityCamera : MonoBehaviour
     {
         if (player == null) FindPlayer();
 
+        // 外から位置を変えられた分は、追う位置に取り込む
+        if (!hasBase)
+        {
+            basePosition = transform.position;
+            hasBase = true;
+        }
+        else
+        {
+            basePosition += transform.position - lastApplied;
+        }
+
         UpdateRotation();
 
         if (roomMode)
@@ -110,13 +146,30 @@ public class GravityCamera : MonoBehaviour
         {
             UpdatePosition();
         }
+
+        ApplyShake();
+    }
+
+    private void ApplyShake()
+    {
+        Vector3 offset = Vector3.zero;
+        if (shakeTime > 0f)
+        {
+            shakeTime -= Time.deltaTime;
+            float k = Mathf.Clamp01(shakeTime / Mathf.Max(0.0001f, shakeDuration));
+            float strength = shakeAmplitude * k * k * GameTuning.Instance.screenShake;
+            offset = (Vector3)(Random.insideUnitCircle * strength);
+        }
+
+        transform.position = basePosition + offset;
+        lastApplied = transform.position;
     }
 
     private void UpdateRoom()
     {
-        Vector3 targetPos = new Vector3(roomCenter.x, roomCenter.y, transform.position.z);
+        Vector3 targetPos = new Vector3(roomCenter.x, roomCenter.y, basePosition.z);
         float t = 1f - Mathf.Exp(-followSpeed * Time.deltaTime);
-        transform.position = Vector3.Lerp(transform.position, targetPos, t);
+        basePosition = Vector3.Lerp(basePosition, targetPos, t);
 
         if (cam != null)
         {
@@ -151,9 +204,9 @@ public class GravityCamera : MonoBehaviour
 
     private void UpdatePosition()
     {
-        Vector3 targetPos = new Vector3(player.position.x, player.position.y, transform.position.z);
+        Vector3 targetPos = new Vector3(player.position.x, player.position.y, basePosition.z);
         float t = 1f - Mathf.Exp(-followSpeed * Time.deltaTime);
-        transform.position = Vector3.Lerp(transform.position, targetPos, t);
+        basePosition = Vector3.Lerp(basePosition, targetPos, t);
     }
 
     /// <summary>

@@ -143,7 +143,7 @@ public static class StageManager
         if (HasNextStage())
         {
             CurrentStage++;
-            SceneManager.LoadScene(GetStageSceneName(CurrentStage));
+            SceneFlow.Load(GetStageSceneName(CurrentStage));
         }
     }
 
@@ -155,11 +155,11 @@ public static class StageManager
         // 動的生成の場合はGameSceneをリロード
         if (CurrentStageData != null)
         {
-            SceneManager.LoadScene(GAME_SCENE);
+            SceneFlow.Load(GAME_SCENE, true);
         }
         else
         {
-            SceneManager.LoadScene(LastPlayedScene);
+            SceneFlow.Load(LastPlayedScene, true);
         }
     }
 
@@ -197,7 +197,7 @@ public static class StageManager
         CurrentStageId = stageData.id;
         CurrentStageData = stageData;
         CurrentStage = stageData.stageNumber;
-        SceneManager.LoadScene(GAME_SCENE);
+        SceneFlow.Load(GAME_SCENE);
     }
 
     /// <summary>
@@ -221,7 +221,7 @@ public static class StageManager
         if (stageNumber >= 1 && stageNumber <= TotalStages)
         {
             CurrentStage = stageNumber;
-            SceneManager.LoadScene(GetStageSceneName(stageNumber));
+            SceneFlow.Load(GetStageSceneName(stageNumber));
         }
     }
 

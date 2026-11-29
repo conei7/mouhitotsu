@@ -68,6 +68,8 @@ public class WallButton : MonoBehaviour
             
             lastPressTime = Time.time;
             AudioManager.Instance?.PlaySwitch();
+            Effects.Pop(transform);
+            Effects.Burst(transform.position, ChannelColors.GetColor(channelId), 8, 5f, 0.35f, 0.14f);
             
             UpdateVisual();
         }

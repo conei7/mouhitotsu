@@ -1,7 +1,10 @@
 # SurfaceMotor.cs と同じ手順でステージを解けるか確かめる。タイルは整数座標中心の1x1。
 import math, sys
 SKIN=0.02; PROBE=0.04; HALF=0.4; DT=0.02
-GR=25.0; JUMP=math.sqrt(2*GR*3.0); MOVE=6.0*GR/(2*JUMP); ZJUMP=9.0; MINV=3.0; BOOST=1.1
+# GameTuning と同じ値。高さ3マス・頂点まで0.36秒・歩きながらの距離6マス
+JUMP_H=3.0; T_APEX=0.36; JUMP_D=6.0
+GR=2*JUMP_H/(T_APEX*T_APEX); JUMP=2*JUMP_H/T_APEX; MOVE=JUMP_D/(2*T_APEX)
+ZJUMP=9.0; MINV=3.0; BOOST=1.1; MAXFALL=24.0; CORNER=0.3
 SPIKE_HALF=0.5
 DIRV={'^':(0,1),'v':(0,-1),'<':(-1,0),'>':(1,0)}
 def add(a,b): return (a[0]+b[0],a[1]+b[1])
@@ -81,7 +84,11 @@ class P:
                 for tw in [(0,-1),(0,1),(-1,0),(1,0)]:
                     if s.sup(s.pos,neg(tw)): s.land(neg(tw)); return
             elif sp<MINV: s.v=mul(s.v,MINV/sp)
-        s.v=add(s.v,mul(g,DT)); dl=mul(s.v,DT)
+        s.v=add(s.v,mul(g,DT))
+        if g!=(0.0,0.0):
+            m=math.hypot(*g); dn=(g[0]/m,g[1]/m); f=dot(s.v,dn)
+            if f>MAXFALL: s.v=add(s.v,mul(dn,-(f-MAXFALL)))
+        dl=mul(s.v,DT)
         if s.axis((dl[0],0.0),g): return
         s.axis((0.0,dl[1]),g)
     def axis(s,dl,g):
@@ -89,9 +96,21 @@ class P:
         if dist<1e-6: return False
         d=(dl[0]/dist,dl[1]/dist); r=s.w.cast(s.pos,d,dist)
         if not r: s.pos=add(s.pos,dl); return False
+        if s.st(r[1],g): s.pos=add(s.pos,mul(d,r[0])); s.land(r[1]); return True
+        if s.corner(d,dist): return False
         s.pos=add(s.pos,mul(d,r[0]))
-        if s.st(r[1],g): s.land(r[1]); return True
         s.v=add(s.v,mul(r[1],-dot(s.v,r[1]))); return False
+    def corner(s,d,dist):
+        side=(d[1],-d[0]); off=0.1
+        while off<=CORNER+1e-4:
+            for sg in (-1,1):
+                sh=mul(side,sg)
+                if s.w.cast(s.pos,sh,off): continue
+                c=add(s.pos,mul(sh,off))
+                if s.w.cast(c,d,dist): continue
+                s.pos=add(c,mul(d,dist)); return True
+            off+=0.1
+        return False
     def land(s,n): s.gr=True; s.n=n; s.v=(0.0,0.0); s.log.append(('land',round(s.t,2),n,tuple(round(c,2) for c in s.pos)))
     def touch(s,c): return abs(s.pos[0]-c[0])<HALF+0.5 and abs(s.pos[1]-c[1])<HALF+0.5
     def triggers(s):

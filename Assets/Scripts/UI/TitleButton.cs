@@ -39,7 +39,7 @@ public class TitleButton : MonoBehaviour
     /// </summary>
     public void OnStageSelectClick()
     {
-        UnityEngine.SceneManagement.SceneManager.LoadScene("StageSelectScene");
+        SceneFlow.Load("StageSelectScene");
     }
 
     /// <summary>
@@ -47,6 +47,6 @@ public class TitleButton : MonoBehaviour
     /// </summary>
     public void OnMapEditorClick()
     {
-        UnityEngine.SceneManagement.SceneManager.LoadScene(editorSceneName);
+        SceneFlow.Load(editorSceneName);
     }
 }

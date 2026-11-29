@@ -7,13 +7,11 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "Mouhitotsu/Game Tuning", fileName = "GameTuning")]
 public class GameTuning : ScriptableObject
 {
-    [Header("重力")]
-    [Tooltip("重力1本ぶんの強さ（マス/秒^2）。スイッチ1個もこの強さを足す")]
-    public float gravity = 25f;
-
     [Header("ジャンプ（通常重力・マス単位）")]
     [Tooltip("その場ジャンプで届く高さ")]
     public float jumpHeight = 3f;
+    [Tooltip("ジャンプの頂点までの時間（秒）。短いほどきびきび動く。0.25〜0.45 が目安")]
+    public float timeToApex = 0.36f;
     [Tooltip("歩きながら跳んだときに同じ高さへ着地するまでの横の距離")]
     public float jumpDistance = 6f;
     [Tooltip("Q/E の斜めジャンプの速さの倍率")]
@@ -35,9 +33,17 @@ public class GameTuning : ScriptableObject
     [Tooltip("着地前のジャンプ入力を覚えておく時間（秒）")]
     public float jumpBufferTime = 0.1f;
 
+    [Header("落下")]
+    [Tooltip("重力の向きへ落ちる速さの上限（マス/秒）。1コマで半マス以上進まない値にする")]
+    public float maxFallSpeed = 24f;
+    [Tooltip("角に少しだけ引っかかったとき、横へずらして通す幅（マス）")]
+    public float cornerCorrection = 0.3f;
+
     [Header("演出")]
+    [Tooltip("画面の揺れの強さ。0 で揺れなし")]
+    [Range(0f, 1f)] public float screenShake = 1f;
     [Tooltip("重力が変わったときに動きを止める時間（秒）")]
-    public float gravityChangePause = 0.15f;
+    public float gravityChangePause = 0.1f;
 
     [Header("判定")]
     [Tooltip("面との判定に使うすき間")]
@@ -45,11 +51,17 @@ public class GameTuning : ScriptableObject
     [Tooltip("足元に面があるか調べる距離")]
     public float supportProbe = 0.04f;
 
+    /// <summary>
+    /// 重力1本ぶんの強さ（マス/秒^2）。スイッチ1個もこの強さを足す。
+    /// 高さと頂点までの時間から決まる
+    /// </summary>
+    public float gravity => 2f * jumpHeight / (timeToApex * timeToApex);
+
     /// <summary>ジャンプの初速</summary>
-    public float JumpSpeed => Mathf.Sqrt(2f * gravity * jumpHeight);
+    public float JumpSpeed => 2f * jumpHeight / timeToApex;
 
     /// <summary>歩く速さ。ジャンプの滞空時間で jumpDistance 進む速さにする</summary>
-    public float WalkSpeed => jumpDistance * gravity / (2f * JumpSpeed);
+    public float WalkSpeed => jumpDistance / (2f * timeToApex);
 
     private static GameTuning instance;
 

@@ -32,9 +32,11 @@ public sealed class SurfaceMotor
     private bool grounded;
     private Vector2 normal = Vector2.up;
 
-    private float jumpTimer;
+    // 猶予は秒ではなくコマ数で数える（秒の引き算だと、刻み幅によって1コマ欠ける）
+    private bool jumpQueued;
+    private int jumpTicks;
     private float jumpDiagonal;
-    private float coyoteTimer;
+    private int coyoteTicks;
     private Vector2 coyoteNormal = Vector2.up;
     private StepEvents events;
 
@@ -63,9 +65,10 @@ public sealed class SurfaceMotor
         velocity = Vector2.zero;
         grounded = false;
         normal = Vector2.up;
-        jumpTimer = 0f;
+        jumpQueued = false;
+        jumpTicks = 0;
         jumpDiagonal = 0f;
-        coyoteTimer = 0f;
+        coyoteTicks = 0;
     }
 
     /// <summary>
@@ -74,8 +77,13 @@ public sealed class SurfaceMotor
     /// </summary>
     public void QueueJump(float diagonal)
     {
-        jumpTimer = tuning.jumpBufferTime;
+        jumpQueued = true;
         jumpDiagonal = diagonal;
+    }
+
+    private static int Ticks(float seconds, float dt)
+    {
+        return Mathf.Max(1, Mathf.RoundToInt(seconds / dt));
     }
 
     /// <summary>
@@ -87,6 +95,12 @@ public sealed class SurfaceMotor
         gravity = CleanGravity(gravity);
         float walk = WalkVelocity(move, slow);
 
+        if (jumpQueued)
+        {
+            jumpQueued = false;
+            jumpTicks = Ticks(tuning.jumpBufferTime, dt);
+        }
+
         if (grounded)
         {
             StepGrounded(walk, gravity, dt);
@@ -96,8 +110,8 @@ public sealed class SurfaceMotor
             StepAirborne(walk, gravity, dt);
         }
 
-        if (jumpTimer > 0f) jumpTimer -= dt;
-        if (coyoteTimer > 0f) coyoteTimer -= dt;
+        if (jumpTicks > 0) jumpTicks--;
+        if (coyoteTicks > 0) coyoteTicks--;
         return events;
     }
 
@@ -145,11 +159,11 @@ public sealed class SurfaceMotor
         // 重力が変わって立てなくなった、または足元の面が消えた
         if (!Standable(normal, gravity) || !Supported(Position, normal))
         {
-            LeaveSurface(Vector2.zero, false);
+            LeaveSurface(Vector2.zero, false, dt);
             return;
         }
 
-        if (jumpTimer > 0f)
+        if (jumpTicks > 0)
         {
             Jump(normal, walk, gravity);
             return;
@@ -186,15 +200,15 @@ public sealed class SurfaceMotor
         }
 
         // 回り込めない: 歩いていた勢いのまま面を離れる。少しの間はまだ跳べる
-        LeaveSurface(dir * Mathf.Abs(walk), true);
+        LeaveSurface(dir * Mathf.Abs(walk), true, dt);
     }
 
     private void Jump(Vector2 fromNormal, float walk, Vector2 gravity)
     {
         velocity = LaunchVelocity(fromNormal, walk, jumpDiagonal, gravity);
         grounded = false;
-        jumpTimer = 0f;
-        coyoteTimer = 0f;
+        jumpTicks = 0;
+        coyoteTicks = 0;
         events.Jumped = true;
         events.LeftSurface = true;
     }
@@ -232,7 +246,7 @@ public sealed class SurfaceMotor
     private void StepAirborne(float walk, Vector2 gravity, float dt)
     {
         // コヨーテタイム: 足場を歩いて出た直後はまだ跳べる
-        if (jumpTimer > 0f && coyoteTimer > 0f)
+        if (jumpTicks > 0 && coyoteTicks > 0)
         {
             Jump(coyoteNormal, walk, gravity);
         }
@@ -280,6 +294,15 @@ public sealed class SurfaceMotor
     private bool AirMove(ref Vector2 pos, ref Vector2 vel, Vector2 gravity, float dt, out Vector2 landNormal)
     {
         vel += gravity * dt;
+
+        // 重力の向きへ落ちる速さに上限を付ける。速すぎると読めず、薄い床を抜けやすい
+        if (gravity != Vector2.zero)
+        {
+            Vector2 down = gravity.normalized;
+            float falling = Vector2.Dot(vel, down);
+            if (falling > tuning.maxFallSpeed) vel -= down * (falling - tuning.maxFallSpeed);
+        }
+
         Vector2 delta = vel * dt;
 
         if (MoveAxis(ref pos, ref vel, new Vector2(delta.x, 0f), gravity, out landNormal)) return true;
@@ -299,16 +322,46 @@ public sealed class SurfaceMotor
             return false;
         }
 
-        pos += dir * travel;
-
         if (Standable(hitNormal, gravity))
         {
+            pos += dir * travel;
             landNormal = hitNormal;
             return true;
         }
 
+        // 立てない面の角に少しだけ引っかかった場合は、横へずらして通す
+        if (TryCornerCorrection(ref pos, dir, dist))
+        {
+            return false;
+        }
+
         // 立てない面: 当たった向きの速度だけ消して沿って進む
+        pos += dir * travel;
         vel -= Vector2.Dot(vel, hitNormal) * hitNormal;
+        return false;
+    }
+
+    /// <summary>
+    /// 進む向きに対して横へ少しずらせば通れるなら、ずらして進める
+    /// </summary>
+    private bool TryCornerCorrection(ref Vector2 pos, Vector2 dir, float dist)
+    {
+        float max = tuning.cornerCorrection;
+        if (max <= 0f) return false;
+
+        Vector2 side = new Vector2(dir.y, -dir.x);
+        for (float offset = 0.1f; offset <= max + 1e-4f; offset += 0.1f)
+        {
+            for (int sign = -1; sign <= 1; sign += 2)
+            {
+                Vector2 shift = side * sign;
+                if (Cast(pos, shift, offset, out _, out _)) continue;          // 横へずらせない
+                Vector2 candidate = pos + shift * offset;
+                if (Cast(candidate, dir, dist, out _, out _)) continue;        // ずらしても通れない
+                pos = candidate + dir * dist;
+                return true;
+            }
+        }
         return false;
     }
 
@@ -317,19 +370,20 @@ public sealed class SurfaceMotor
         grounded = true;
         normal = surfaceNormal;
         velocity = Vector2.zero;
-        coyoteTimer = 0f;
+        coyoteTicks = 0;
         events.Landed = true;
         events.LandingSpeed = speed;
     }
 
-    private void LeaveSurface(Vector2 leaveVelocity, bool allowCoyote)
+    private void LeaveSurface(Vector2 leaveVelocity, bool allowCoyote, float dt)
     {
         grounded = false;
         velocity = leaveVelocity;
         events.LeftSurface = true;
         if (allowCoyote)
         {
-            coyoteTimer = tuning.coyoteTime;
+            // このコマの終わりに1つ減るので、1つ多く入れておく
+            coyoteTicks = Ticks(tuning.coyoteTime, dt) + 1;
             coyoteNormal = normal;
         }
     }

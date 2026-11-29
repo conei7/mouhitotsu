@@ -9,7 +9,7 @@ public class Goal : MonoBehaviour
     {
         if (other.TryGetComponent<CharacterBase>(out var player))
         {
-            player.EnterGoal();
+            player.EnterGoal(transform.position);
             AudioManager.Instance?.PlayGoal();
         }
     }

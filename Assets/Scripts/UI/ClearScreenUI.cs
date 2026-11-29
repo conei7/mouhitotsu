@@ -80,7 +80,7 @@ public class ClearScreenUI : MonoBehaviour
     /// </summary>
     public void OnTitleClick()
     {
-        SceneManager.LoadScene(titleSceneName);
+        SceneFlow.Load(titleSceneName);
     }
 }
 

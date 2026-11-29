@@ -334,6 +334,53 @@ public class SurfaceMotorTests
     }
 
     [Test]
+    public void 天井の角に少しだけ当たったジャンプは横へずれて通る()
+    {
+        // 低い出っ張り（x=3..4, y=3）の左端に、箱の右端が 0.2 だけかかる位置から跳ぶ
+        const string cornerMap =
+            "#######\n" +
+            "#     #\n" +
+            "#  ## #\n" +
+            "#     #\n" +
+            "#     #\n" +
+            "#######";
+        var cornerWorld = new TileWorld(cornerMap);
+        var m = new SurfaceMotor(cornerWorld, Half, tuning);
+        m.Reset(new Vector2(2.3f, 1f));
+        for (int i = 0; i < 30; i++) m.Step(0f, false, Down, Dt);
+        Assert.IsTrue(m.Grounded);
+
+        m.QueueJump(0f);
+        float maxY = 0f;
+        for (int i = 0; i < 200; i++)
+        {
+            bool landed = m.Step(0f, false, Down, Dt).Landed;
+            maxY = Mathf.Max(maxY, m.Position.y);
+            Assert.IsFalse(cornerWorld.Overlaps(m.Position, Half - tuning.skin));
+            if (landed) break;
+        }
+
+        // 出っ張りの下面（y=2.5）で止まらず、横をすり抜けて上まで届く
+        Assert.Greater(maxY, 3f);
+        Assert.Less(m.Position.x, 2.3f);
+        Assert.Greater(m.Position.x, 1.9f);
+    }
+
+    [Test]
+    public void 落下の速さは上限を超えない()
+    {
+        motor.Reset(new Vector2(3f, 11f));
+        float maxSpeed = 0f;
+        for (int i = 0; i < 200; i++)
+        {
+            if (Step(0f, Down).Landed) break;
+            maxSpeed = Mathf.Max(maxSpeed, motor.Velocity.magnitude);
+        }
+        Assert.LessOrEqual(maxSpeed, tuning.maxFallSpeed + 0.01f);
+        Assert.IsTrue(motor.Grounded);
+    }
+
+    [Test]
     public void 箱は斜め重力で床を滑って右の壁に寄る()
     {
         var box = new SlidingBody(world, 0.5f, tuning.skin);

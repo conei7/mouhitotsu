@@ -269,6 +269,16 @@ public class RuntimeMapLoader : MonoBehaviour
 
         SurfaceHighlighter.Create(objectsContainer, solidCells, gridSize, Vector2.zero);
 
+        // 背景のマス目。距離をマスで数えられるようにする
+        GameObject backdropPrefab = Resources.Load<GameObject>("RoomBackdrop");
+        if (backdropPrefab != null)
+        {
+            GameObject backdrop = Instantiate(backdropPrefab, objectsContainer);
+            backdrop.transform.position = new Vector3((width - 1) * gridSize * 0.5f, (height - 1) * gridSize * 0.5f, 0f);
+            var backdropRenderer = backdrop.GetComponent<SpriteRenderer>();
+            if (backdropRenderer != null) backdropRenderer.size = new Vector2(width * gridSize, height * gridSize);
+        }
+
         // 切替壁グループを一括初期化
         foreach (var container in toggleWallContainers.Values)
         {

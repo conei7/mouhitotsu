@@ -115,6 +115,8 @@ public class GravitySwitch : MonoBehaviour
             
             // スイッチ音
             AudioManager.Instance?.PlaySwitch();
+            Effects.Pop(transform);
+            Effects.Burst(transform.position, VisualTheme.Instance.switchOn, 8, 5f, 0.35f, 0.14f);
         }
     }
 

@@ -16,6 +16,8 @@ public class CharacterBase : MonoBehaviour
     [SerializeField] private SpriteRenderer spriteRenderer;
     [Tooltip("回転させる見た目の親。未設定なら自分自身を回す")]
     [SerializeField] private Transform visual;
+    [Tooltip("空中にいる間だけ出す軌跡（任意）")]
+    [SerializeField] private TrailRenderer trail;
 
     private Rigidbody2D rb;
     private BoxCollider2D boxCollider;
@@ -34,6 +36,10 @@ public class CharacterBase : MonoBehaviour
     private float squash;          // 正: つぶれる（着地）、負: 伸びる（ジャンプ）
     private float deathTime;
     private const float DeathAnimTime = 0.25f;
+    private bool celebrating;
+    private Vector2 celebrateTarget;
+    private float celebrateTime;
+    private const float CelebrateAnimTime = 0.4f;
     private Vector3 visualBaseScale = Vector3.one;
 
     public bool IsGrounded => motor != null && motor.Grounded;
@@ -77,6 +83,8 @@ public class CharacterBase : MonoBehaviour
         pauseTimer = 0f;
         visualOffset = Vector2.zero;
         squash = 0f;
+        celebrating = false;
+        if (trail != null) trail.Clear();
     }
 
     private void Update()
@@ -112,7 +120,7 @@ public class CharacterBase : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (!IsAlive) return;
+        if (!IsAlive || celebrating) return;
 
         float dt = Time.fixedDeltaTime;
         Vector2 gravity = GetCurrentGravity();
@@ -137,19 +145,37 @@ public class CharacterBase : MonoBehaviour
         SurfaceMotor.StepEvents events = motor.Step(horizontalInput, slowInput, gravity, dt);
         transform.position = new Vector3(motor.Position.x, motor.Position.y, transform.position.z);
 
+        Color dust = VisualTheme.Instance.standableEdge;
+        dust.a = 0.7f;
+
         if (events.Jumped)
         {
             AudioManager.Instance?.PlayJump();
             squash = -0.8f;
+            // 蹴った面から、跳ぶ向きの逆へ粒を出す
+            Vector2 feet = motor.Position - motor.Normal * half;
+            Effects.Burst(feet, dust, 5, 3.5f, 0.3f, 0.14f, -motor.Velocity, 70f);
         }
         if (events.Landed)
         {
             squash = Mathf.Clamp(events.LandingSpeed / 15f, 0.3f, 1f);
+            // 着地した面に沿って左右へ粒を出す
+            Vector2 n = motor.Normal;
+            Vector2 feet = motor.Position - n * half;
+            Vector2 along = new Vector2(n.y, -n.x);
+            Effects.Burst(feet, dust, 3, 4f, 0.28f, 0.13f, along + n * 0.3f, 40f);
+            Effects.Burst(feet, dust, 3, 4f, 0.28f, 0.13f, -along + n * 0.3f, 40f);
+            if (events.LandingSpeed > 18f) GravityCamera.Shake(0.07f, 0.12f);
         }
     }
 
     private void LateUpdate()
     {
+        if (trail != null)
+        {
+            trail.emitting = IsAlive && !celebrating && motor != null && !motor.Grounded;
+        }
+
         UpdateVisual();
     }
 
@@ -174,6 +200,16 @@ public class CharacterBase : MonoBehaviour
             float k = Mathf.Clamp01((Time.time - deathTime) / DeathAnimTime);
             visual.localScale = visualBaseScale * (1f + 0.8f * k);
             SetVisualAlpha(1f - k);
+            return;
+        }
+
+        if (celebrating)
+        {
+            // ゴールへ吸い込まれながら回って小さくなる
+            float k = Mathf.Clamp01((Time.time - celebrateTime) / CelebrateAnimTime);
+            visual.position = Vector3.Lerp(visual.position, (Vector3)celebrateTarget, 1f - Mathf.Exp(-14f * Time.deltaTime));
+            visual.localScale = visualBaseScale * (1f - k);
+            visual.Rotate(0f, 0f, 720f * Time.deltaTime);
             return;
         }
 
@@ -257,7 +293,24 @@ public class CharacterBase : MonoBehaviour
     }
 
     public void EnterGoal() => IsInGoal = true;
-    public void ExitGoal() => IsInGoal = false;
+
+    /// <summary>
+    /// ゴールに入った。その場で動きを止め、ゴールへ吸い込まれる演出を始める
+    /// </summary>
+    public void EnterGoal(Vector2 goalPosition)
+    {
+        if (IsInGoal || !IsAlive) return;
+        IsInGoal = true;
+        celebrating = true;
+        celebrateTarget = goalPosition;
+        celebrateTime = Time.time;
+        Effects.Burst(goalPosition, VisualTheme.Instance.goal, 18, 7f, 0.5f, 0.2f);
+    }
+
+    public void ExitGoal()
+    {
+        if (!celebrating) IsInGoal = false;
+    }
 
     public void Die()
     {
@@ -265,6 +318,8 @@ public class CharacterBase : MonoBehaviour
         IsAlive = false;
         deathTime = Time.time;
         AudioManager.Instance?.PlayDeath();
+        Effects.Burst(transform.position, VisualTheme.Instance.player, 14, 8f, 0.45f, 0.22f);
+        GravityCamera.Shake(0.22f, 0.28f);
 
         // テストプレイ中は EditorManager が死亡を検知してリトライする
         if (EditorManager.Instance != null && EditorManager.Instance.IsPlayMode)
