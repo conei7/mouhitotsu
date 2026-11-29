@@ -170549,7 +170549,7 @@ MonoBehaviour:
   fontWeights: []
   normalStyle: 0
   normalSpacingOffset: 0
-  boldStyle: 0.75
+  boldStyle: 1
   boldSpacing: 7
   italicStyle: 35
   tabSize: 10

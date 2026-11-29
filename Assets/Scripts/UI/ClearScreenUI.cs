@@ -34,27 +34,28 @@ public class ClearScreenUI : MonoBehaviour
             }
             else
             {
-                stageText.text = $"Stage {StageManager.CurrentStage}";
+                stageText.text = StageManager.CurrentStage.ToString();
             }
         }
 
         // メッセージ表示
         if (messageText != null)
         {
-            if (hasNextStage)
-            {
-                messageText.text = "CLEAR!";
-            }
-            else
-            {
-                messageText.text = "ALL STAGES CLEAR!\nおめでとう！";
-            }
+            messageText.text = hasNextStage ? "クリア" : "ぜんぶクリア";
         }
 
         // 次のステージボタンの表示/非表示
         if (nextStageButton != null)
         {
             nextStageButton.SetActive(hasNextStage);
+        }
+    }
+
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.R))
+        {
+            OnRetryClick();
         }
     }
 

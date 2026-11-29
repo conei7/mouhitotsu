@@ -48,6 +48,14 @@ public class StageSelectUI : MonoBehaviour
                 btnText.text = stage.name;
             }
 
+            // クリア済みの印
+            Transform clearMark = btnObj.transform.Find("ClearMark");
+            if (clearMark != null)
+            {
+                bool cleared = stage.isBuiltIn && stage.stageNumber <= StageManager.MaxClearedStage;
+                clearMark.gameObject.SetActive(cleared);
+            }
+
             Button btn = btnObj.GetComponent<Button>();
             string stageId = stage.id; // ローカル変数にキャプチャ
 

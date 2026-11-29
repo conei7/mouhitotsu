@@ -35,7 +35,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 10, y: 50}
+  m_SizeDelta: {x: 8, y: 34}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &380803503748123294
 CanvasRenderer:
@@ -58,7 +58,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.5019608, g: 0.5019608, b: 0.5019608, a: 1}
+  m_Color: {r: 0.5411765, g: 0.5764706, b: 0.72156864, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -112,11 +112,11 @@ RectTransform:
   - {fileID: 4195434200987684220}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 80, y: -80}
-  m_SizeDelta: {x: 120, y: 120}
-  m_Pivot: {x: 0, y: 1}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 120, y: 120}
+  m_SizeDelta: {x: 150, y: 150}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4156447832911377330
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -138,14 +138,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.5019608}
+  m_Color: {r: 0.16862746, g: 0.2, b: 0.34509805, a: 0.7}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -170,15 +170,15 @@ MonoBehaviour:
   arrowPrimary: {fileID: 344138147003084582}
   arrowSecondary: {fileID: 1825709413239406618}
   arrowCombined: {fileID: 5306383899293769745}
-  arrowPrimaryImage: {fileID: 0}
-  arrowSecondaryImage: {fileID: 0}
-  arrowCombinedImage: {fileID: 0}
-  primaryColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.8}
-  secondaryColor: {r: 0, g: 1, b: 1, a: 0.8}
-  combinedColor: {r: 1, g: 0.5, b: 0, a: 1}
-  autoColorSecondary: 1
-  baseArrowLength: 50
-  maxArrowLength: 100
+  arrowPrimaryImage: {fileID: 5956469034322987755}
+  arrowSecondaryImage: {fileID: 5851566703003419333}
+  arrowCombinedImage: {fileID: 5428110755308611051}
+  primaryColor: {r: 0.5411765, g: 0.5764706, b: 0.72156864, a: 1}
+  secondaryColor: {r: 0.3529412, g: 0.78431374, b: 0.98039216, a: 1}
+  combinedColor: {r: 1, g: 0.81960785, b: 0.4, a: 1}
+  autoColorSecondary: 0
+  baseArrowLength: 34
+  maxArrowLength: 70
   referenceGravity: 9.81
   gravityInfoText: {fileID: 2940342021514500021}
   smoothSpeed: 10
@@ -199,7 +199,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &4195434200987684220
 RectTransform:
   m_ObjectHideFlags: 0
@@ -351,7 +351,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 8, y: 60}
+  m_SizeDelta: {x: 12, y: 34}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &1561279397885502961
 CanvasRenderer:
@@ -374,7 +374,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.5019608, b: 0, a: 1}
+  m_Color: {r: 1, g: 0.81960785, b: 0.4, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -426,7 +426,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 12, y: 50}
+  m_SizeDelta: {x: 8, y: 34}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &4550364395116560545
 CanvasRenderer:
@@ -449,7 +449,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.3529412, g: 0.78431374, b: 0.98039216, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1

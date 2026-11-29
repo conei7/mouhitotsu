@@ -27,6 +27,11 @@ public class StageData
     public TextAsset mapTextAsset;
 
     /// <summary>
+    /// 画面下に出す1行のヒント（空なら出さない）。20字以内
+    /// </summary>
+    public string hint;
+
+    /// <summary>
     /// 組み込みステージかどうか
     /// </summary>
     public bool isBuiltIn;

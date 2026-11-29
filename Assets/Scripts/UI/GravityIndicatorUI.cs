@@ -35,6 +35,8 @@ public class GravityIndicatorUI : MonoBehaviour
 
     private void Start()
     {
+        referenceGravity = GameTuning.Instance.gravity;
+
         // 色を設定
         if (arrowPrimaryImage != null) arrowPrimaryImage.color = primaryColor;
         if (arrowCombinedImage != null) arrowCombinedImage.color = combinedColor;

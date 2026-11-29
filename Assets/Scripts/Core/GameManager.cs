@@ -73,10 +73,18 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
-        // Escキーでアプリ終了（エディタテストプレイ中はスキップ）
+        // Esc: タイトルではアプリ終了、それ以外はタイトルへ戻る（エディタのテストプレイ中は EditorManager が扱う）
         if (Input.GetKeyDown(KeyCode.Escape) && !StageManager.IsEditorTestPlay)
         {
-            Application.Quit();
+            string active = SceneManager.GetActiveScene().name;
+            if (active == titleSceneName)
+            {
+                Application.Quit();
+            }
+            else if (active != editorSceneName)
+            {
+                GoToTitle();
+            }
             return;
         }
 
