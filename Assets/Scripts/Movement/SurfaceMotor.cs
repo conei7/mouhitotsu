@@ -229,7 +229,9 @@ public sealed class SurfaceMotor
         }
 
         Vector2 side = new Vector2(up.y, -up.x);
-        Vector2 launch = diagonal != 0f
+        // 斜めジャンプは無重力のときだけ。重力があるときは軌道が予告と変わってしまうので使わない
+        bool useDiagonal = diagonal != 0f && gravity == Vector2.zero;
+        Vector2 launch = useDiagonal
             ? (up + side * diagonal).normalized * (speed * tuning.diagonalJumpBoost)
             : up * speed + side * walk;
 

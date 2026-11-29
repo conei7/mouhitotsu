@@ -46,7 +46,7 @@ class P:
         else:
             m=math.hypot(*g); up=(-g[0]/m,-g[1]/m); sp=JUMP
         side=(up[1],-up[0])
-        if diag:
+        if diag and g==(0.0,0.0):
             v=add(up,mul(side,diag)); m=math.hypot(*v); v=mul(v,sp*BOOST/m)
         else: v=add(mul(up,sp),mul(side,walk))
         o=dot(v,n)

@@ -90,3 +90,25 @@ MonoBehaviour:
     cameraOffsetX: 0
     cameraOffsetY: 0
     createdAt: 0
+  - id: w1_1_8
+    name: 1-8
+    mapText: 
+    mapTextAsset: {fileID: 4900000, guid: 7e4a66374e5d01a4999d1a613a2c9cf4, type: 3}
+    hint: 
+    isBuiltIn: 1
+    stageNumber: 0
+    cameraSize: 0
+    cameraOffsetX: 0
+    cameraOffsetY: 0
+    createdAt: 0
+  - id: w1_1_9
+    name: 1-9
+    mapText: 
+    mapTextAsset: {fileID: 4900000, guid: be7cd90473f8c4c49b2be903ab72b41e, type: 3}
+    hint: 
+    isBuiltIn: 1
+    stageNumber: 0
+    cameraSize: 0
+    cameraOffsetX: 0
+    cameraOffsetY: 0
+    createdAt: 0
