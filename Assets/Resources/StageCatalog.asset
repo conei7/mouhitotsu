@@ -43,3 +43,33 @@ MonoBehaviour:
     cameraOffsetX: 0
     cameraOffsetY: 0
     createdAt: 0
+  - id: w1_1_4
+    name: 1-4
+    mapText: 
+    mapTextAsset: {fileID: 4900000, guid: e1fb3e466b05192448c84582c65a97c5, type: 3}
+    isBuiltIn: 1
+    stageNumber: 0
+    cameraSize: 0
+    cameraOffsetX: 0
+    cameraOffsetY: 0
+    createdAt: 0
+  - id: w1_1_5
+    name: 1-5
+    mapText: 
+    mapTextAsset: {fileID: 4900000, guid: 4a6ad04ffd16d6f4da7a5a0fba8ad455, type: 3}
+    isBuiltIn: 1
+    stageNumber: 0
+    cameraSize: 0
+    cameraOffsetX: 0
+    cameraOffsetY: 0
+    createdAt: 0
+  - id: w1_1_6
+    name: 1-6
+    mapText: 
+    mapTextAsset: {fileID: 4900000, guid: f5e9d9e53d3096b40aadeb491fd2e15c, type: 3}
+    isBuiltIn: 1
+    stageNumber: 0
+    cameraSize: 0
+    cameraOffsetX: 0
+    cameraOffsetY: 0
+    createdAt: 0
