@@ -79,3 +79,14 @@ MonoBehaviour:
     cameraOffsetX: 0
     cameraOffsetY: 0
     createdAt: 0
+  - id: w1_1_7
+    name: 1-7
+    mapText: 
+    mapTextAsset: {fileID: 4900000, guid: 6a3ae5daa01d8194196fe8bd43497109, type: 3}
+    hint: 
+    isBuiltIn: 1
+    stageNumber: 0
+    cameraSize: 0
+    cameraOffsetX: 0
+    cameraOffsetY: 0
+    createdAt: 0

@@ -7,6 +7,7 @@
 ```
 python tools/stage_check/world1_1to3.py Assets/Maps/World1
 python tools/stage_check/world1_4to6.py tools/stage_check Assets/Maps/World1
+python tools/stage_check/world1_7.py Assets/Maps/World1
 ```
 
 - `CLEAR` はゴールに着いたこと、`DEAD` はトゲに当たったことを表す。`TIMEOUT` は時間切れ。
