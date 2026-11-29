@@ -1,0 +1,370 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// プレイヤーの移動の本体。Unity のコンポーネントではなく、判定と計算だけを持つ。
+///
+/// ルール:
+/// - 合計の重力が押しつけている面に立てる。無重力ならどの面にも立てる。
+/// - 立っている間は面をつかむ（滑らない）。面に沿って歩き、角では隣の面へ乗り移る。
+/// - 空中では合計の重力をそのまま受ける。空中操作はない。
+/// - ジャンプは重力の逆向き（画面の真上）に出る。歩きの勢いは画面の横向きに足すので、
+///   坂の向きに関係なく画面上では同じ放物線になる。無重力では立っている面から垂直に出る。
+/// </summary>
+public sealed class SurfaceMotor
+{
+    public struct StepEvents
+    {
+        public bool Jumped;
+        public bool Landed;
+        public bool LeftSurface;
+        /// <summary>着地したときの、面に向かう速さ</summary>
+        public float LandingSpeed;
+    }
+
+    private static readonly Vector2[] FourDirections = { Vector2.down, Vector2.up, Vector2.left, Vector2.right };
+
+    private readonly ISurfaceWorld world;
+    private readonly float half;
+    private readonly GameTuning tuning;
+
+    private Vector2 velocity;
+    private bool grounded;
+    private Vector2 normal = Vector2.up;
+
+    private float jumpTimer;
+    private float jumpDiagonal;
+    private float coyoteTimer;
+    private Vector2 coyoteNormal = Vector2.up;
+    private StepEvents events;
+
+    /// <summary>箱の中心。外から書き換えてよい（リトライなど）</summary>
+    public Vector2 Position;
+
+    public Vector2 Velocity => velocity;
+    public bool Grounded => grounded;
+
+    /// <summary>立っている面の法線（面から離れる向き）。空中では最後に立っていた面</summary>
+    public Vector2 Normal => normal;
+
+    public SurfaceMotor(ISurfaceWorld world, float half, GameTuning tuning)
+    {
+        this.world = world;
+        this.half = half;
+        this.tuning = tuning;
+    }
+
+    /// <summary>
+    /// 空中・静止の状態に戻す
+    /// </summary>
+    public void Reset(Vector2 position)
+    {
+        Position = position;
+        velocity = Vector2.zero;
+        grounded = false;
+        normal = Vector2.up;
+        jumpTimer = 0f;
+        jumpDiagonal = 0f;
+        coyoteTimer = 0f;
+    }
+
+    /// <summary>
+    /// ジャンプの入力を受け付ける。diagonal は -1（左斜め）/ 0 / 1（右斜め）。
+    /// 着地の少し前に押しても、着地と同時に跳ぶ
+    /// </summary>
+    public void QueueJump(float diagonal)
+    {
+        jumpTimer = tuning.jumpBufferTime;
+        jumpDiagonal = diagonal;
+    }
+
+    /// <summary>
+    /// 1ステップ進める。move は -1〜1 の左右入力、gravity は合計の重力
+    /// </summary>
+    public StepEvents Step(float move, bool slow, Vector2 gravity, float dt)
+    {
+        events = default;
+        gravity = CleanGravity(gravity);
+        float walk = WalkVelocity(move, slow);
+
+        if (grounded)
+        {
+            StepGrounded(walk, gravity, dt);
+        }
+        else
+        {
+            StepAirborne(walk, gravity, dt);
+        }
+
+        if (jumpTimer > 0f) jumpTimer -= dt;
+        if (coyoteTimer > 0f) coyoteTimer -= dt;
+        return events;
+    }
+
+    /// <summary>
+    /// 今ジャンプしたらどこへ飛ぶかを計算する。points に軌道を入れ、着地するなら true。
+    /// 途中で重力が変わる場合（スイッチを通るなど）は反映しない
+    /// </summary>
+    public bool PredictJump(float move, bool slow, float diagonal, Vector2 gravity, float dt, int maxSteps,
+        List<Vector2> points, out Vector2 landNormal)
+    {
+        points.Clear();
+        landNormal = Vector2.zero;
+        if (!grounded) return false;
+
+        gravity = CleanGravity(gravity);
+        Vector2 pos = Position;
+        Vector2 vel = LaunchVelocity(normal, WalkVelocity(move, slow), diagonal, gravity);
+
+        points.Add(pos);
+        for (int i = 0; i < maxSteps; i++)
+        {
+            if (gravity == Vector2.zero) vel = ApplyMinSpeed(vel);
+            bool landed = AirMove(ref pos, ref vel, gravity, dt, out landNormal);
+            points.Add(pos);
+            if (landed) return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// その法線の面に立てるか。重力が押しつけている面だけ立てる。無重力ならどの面でも立てる
+    /// </summary>
+    public static bool Standable(Vector2 surfaceNormal, Vector2 gravity)
+    {
+        if (gravity == Vector2.zero) return true;
+        return Vector2.Dot(gravity, surfaceNormal) < -0.01f;
+    }
+
+    // ---------------------------------------------------------------- 接地中
+
+    private void StepGrounded(float walk, Vector2 gravity, float dt)
+    {
+        Vector2 tangent = new Vector2(normal.y, -normal.x);
+
+        // 重力が変わって立てなくなった、または足元の面が消えた
+        if (!Standable(normal, gravity) || !Supported(Position, normal))
+        {
+            LeaveSurface(Vector2.zero, false);
+            return;
+        }
+
+        if (jumpTimer > 0f)
+        {
+            Jump(normal, walk, gravity);
+            return;
+        }
+
+        if (walk == 0f) return;
+
+        Vector2 dir = tangent * Mathf.Sign(walk);
+        float dist = Mathf.Abs(walk) * dt;
+
+        if (Cast(Position, dir, dist, out float travel, out Vector2 hitNormal))
+        {
+            // 内側の角: 前の面に当たった。立てる面ならそのまま乗り移る
+            Position += dir * travel;
+            if (Standable(hitNormal, gravity)) normal = hitNormal;
+            return;
+        }
+
+        Position += dir * dist;
+        if (Supported(Position, normal)) return;
+
+        // 外側の角: 足場の端を越えた。側面が立てる面なら回り込む
+        Vector2 sideNormal = dir;
+        if (Standable(sideNormal, gravity))
+        {
+            Vector2 probe = Position - normal * (tuning.skin + 0.03f);
+            if (Cast(probe, -sideNormal, dist + 0.05f, out float back, out Vector2 backNormal)
+                && Vector2.Dot(backNormal, sideNormal) > 0.5f)
+            {
+                Position = probe - sideNormal * back;
+                normal = sideNormal;
+                return;
+            }
+        }
+
+        // 回り込めない: 歩いていた勢いのまま面を離れる。少しの間はまだ跳べる
+        LeaveSurface(dir * Mathf.Abs(walk), true);
+    }
+
+    private void Jump(Vector2 fromNormal, float walk, Vector2 gravity)
+    {
+        velocity = LaunchVelocity(fromNormal, walk, jumpDiagonal, gravity);
+        grounded = false;
+        jumpTimer = 0f;
+        coyoteTimer = 0f;
+        events.Jumped = true;
+        events.LeftSurface = true;
+    }
+
+    private Vector2 LaunchVelocity(Vector2 fromNormal, float walk, float diagonal, Vector2 gravity)
+    {
+        Vector2 up;
+        float speed;
+        if (gravity == Vector2.zero)
+        {
+            up = fromNormal;
+            speed = tuning.zeroGravityJumpSpeed;
+        }
+        else
+        {
+            up = -gravity.normalized;
+            speed = tuning.JumpSpeed;
+        }
+
+        Vector2 side = new Vector2(up.y, -up.x);
+        Vector2 launch = diagonal != 0f
+            ? (up + side * diagonal).normalized * (speed * tuning.diagonalJumpBoost)
+            : up * speed + side * walk;
+
+        // 急な坂の上り側へ跳ぶと面にめり込む向きになるので、必ず面から離れるようにする
+        const float minOutward = 1f;
+        float outward = Vector2.Dot(launch, fromNormal);
+        if (outward < minOutward) launch += fromNormal * (minOutward - outward);
+
+        return launch;
+    }
+
+    // ---------------------------------------------------------------- 空中
+
+    private void StepAirborne(float walk, Vector2 gravity, float dt)
+    {
+        // コヨーテタイム: 足場を歩いて出た直後はまだ跳べる
+        if (jumpTimer > 0f && coyoteTimer > 0f)
+        {
+            Jump(coyoteNormal, walk, gravity);
+        }
+
+        if (gravity == Vector2.zero)
+        {
+            if (velocity.magnitude < 0.05f)
+            {
+                // ほぼ止まっている: 触れている面があればそこに立つ
+                foreach (Vector2 toward in FourDirections)
+                {
+                    if (Supported(Position, -toward))
+                    {
+                        Land(-toward, 0f);
+                        return;
+                    }
+                }
+            }
+            else
+            {
+                velocity = ApplyMinSpeed(velocity);
+            }
+        }
+
+        Vector2 before = velocity;
+        if (AirMove(ref Position, ref velocity, gravity, dt, out Vector2 landNormal))
+        {
+            Land(landNormal, Mathf.Abs(Vector2.Dot(before + gravity * dt, landNormal)));
+        }
+    }
+
+    private Vector2 ApplyMinSpeed(Vector2 vel)
+    {
+        float speed = vel.magnitude;
+        if (speed >= 0.05f && speed < tuning.zeroGravityMinSpeed)
+        {
+            return vel / speed * tuning.zeroGravityMinSpeed;
+        }
+        return vel;
+    }
+
+    /// <summary>
+    /// 空中の1ステップ。立てる面に当たったら true を返し、landNormal にその面を入れる
+    /// </summary>
+    private bool AirMove(ref Vector2 pos, ref Vector2 vel, Vector2 gravity, float dt, out Vector2 landNormal)
+    {
+        vel += gravity * dt;
+        Vector2 delta = vel * dt;
+
+        if (MoveAxis(ref pos, ref vel, new Vector2(delta.x, 0f), gravity, out landNormal)) return true;
+        return MoveAxis(ref pos, ref vel, new Vector2(0f, delta.y), gravity, out landNormal);
+    }
+
+    private bool MoveAxis(ref Vector2 pos, ref Vector2 vel, Vector2 delta, Vector2 gravity, out Vector2 landNormal)
+    {
+        landNormal = Vector2.zero;
+        float dist = delta.magnitude;
+        if (dist < 1e-6f) return false;
+
+        Vector2 dir = delta / dist;
+        if (!Cast(pos, dir, dist, out float travel, out Vector2 hitNormal))
+        {
+            pos += delta;
+            return false;
+        }
+
+        pos += dir * travel;
+
+        if (Standable(hitNormal, gravity))
+        {
+            landNormal = hitNormal;
+            return true;
+        }
+
+        // 立てない面: 当たった向きの速度だけ消して沿って進む
+        vel -= Vector2.Dot(vel, hitNormal) * hitNormal;
+        return false;
+    }
+
+    private void Land(Vector2 surfaceNormal, float speed)
+    {
+        grounded = true;
+        normal = surfaceNormal;
+        velocity = Vector2.zero;
+        coyoteTimer = 0f;
+        events.Landed = true;
+        events.LandingSpeed = speed;
+    }
+
+    private void LeaveSurface(Vector2 leaveVelocity, bool allowCoyote)
+    {
+        grounded = false;
+        velocity = leaveVelocity;
+        events.LeftSurface = true;
+        if (allowCoyote)
+        {
+            coyoteTimer = tuning.coyoteTime;
+            coyoteNormal = normal;
+        }
+    }
+
+    // ---------------------------------------------------------------- 判定
+
+    private float WalkVelocity(float move, bool slow)
+    {
+        return move * tuning.WalkSpeed * (slow ? tuning.slowMultiplier : 1f);
+    }
+
+    private static Vector2 CleanGravity(Vector2 gravity)
+    {
+        return gravity.sqrMagnitude < 0.01f ? Vector2.zero : gravity;
+    }
+
+    private bool Supported(Vector2 pos, Vector2 surfaceNormal)
+    {
+        return Cast(pos, -surfaceNormal, tuning.supportProbe, out _, out Vector2 hitNormal)
+            && Vector2.Dot(hitNormal, surfaceNormal) > 0.5f;
+    }
+
+    /// <summary>
+    /// 少し小さい箱で調べ、その分だけ手前で止める。面に沿って動くときに継ぎ目へ引っかからない
+    /// </summary>
+    private bool Cast(Vector2 origin, Vector2 dir, float dist, out float travel, out Vector2 hitNormal)
+    {
+        float skin = tuning.skin;
+        if (!world.BoxCast(origin, half - skin, dir, dist + skin, out float hitDistance, out hitNormal))
+        {
+            travel = dist;
+            return false;
+        }
+
+        travel = Mathf.Max(0f, hitDistance - skin);
+        return true;
+    }
+}

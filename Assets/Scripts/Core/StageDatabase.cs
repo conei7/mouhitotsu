@@ -11,6 +11,7 @@ public class StageDatabase : MonoBehaviour
 
     private const string USER_STAGES_KEY = "UserStages";
     private const string BUILTIN_STAGES_RESOURCE = "BuiltInStages";
+    private const string STAGE_CATALOG_RESOURCE = "StageCatalog";
 
     [Header("組み込みステージ（インスペクターから直接追加可能）")]
     [SerializeField] private StageData[] inspectorBuiltInStages = new StageData[0];
@@ -34,28 +35,43 @@ public class StageDatabase : MonoBehaviour
 
     /// <summary>
     /// 組み込みステージを読み込み
-    /// インスペクターに設定がある場合はそちらを優先、なければ Resources の JSON を使用
+    /// 一覧データ（StageCatalog）のステージを先に、インスペクターに設定された以前のステージをその後ろに並べる。
+    /// どちらも無ければ Resources の JSON を使用
     /// </summary>
     private void LoadBuiltInStages()
     {
-        // インスペクターに直接設定されたステージを優先する
-        if (inspectorBuiltInStages != null && inspectorBuiltInStages.Length > 0)
+        var combined = new List<StageData>();
+
+        StageCatalog catalog = Resources.Load<StageCatalog>(STAGE_CATALOG_RESOURCE);
+        if (catalog != null && catalog.stages != null)
         {
-            builtInStages = new List<StageData>(inspectorBuiltInStages);
+            foreach (var stage in catalog.stages)
+            {
+                if (stage != null) combined.Add(stage.Clone());
+            }
+        }
+
+        if (inspectorBuiltInStages != null)
+        {
+            for (int i = 0; i < inspectorBuiltInStages.Length; i++)
+            {
+                var stage = inspectorBuiltInStages[i];
+                if (stage == null) continue;
+                // 以前のステージは ID を元の並び順のまま保つ
+                if (string.IsNullOrEmpty(stage.id)) stage.id = $"stage_{i + 1:000}";
+                combined.Add(stage);
+            }
+        }
+
+        if (combined.Count > 0)
+        {
+            builtInStages = combined;
             for (int i = 0; i < builtInStages.Count; i++)
             {
-                var stage = builtInStages[i];
-                stage.isBuiltIn = true;
-                if (stage.stageNumber <= 0)
-                {
-                    stage.stageNumber = i + 1;
-                }
-                if (string.IsNullOrEmpty(stage.id))
-                {
-                    stage.id = $"stage_{stage.stageNumber:000}";
-                }
+                builtInStages[i].isBuiltIn = true;
+                builtInStages[i].stageNumber = i + 1;
             }
-            Debug.Log($"Loaded {builtInStages.Count} built-in stages from inspector");
+            Debug.Log($"Loaded {builtInStages.Count} built-in stages");
             return;
         }
 

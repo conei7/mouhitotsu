@@ -63,6 +63,9 @@ public class GravityController : MonoBehaviour
             return;
         }
         Instance = this;
+
+        // 重力1本ぶんの強さは調整値データに合わせる
+        primaryGravity = Vector2.down * GameTuning.Instance.gravity;
     }
 
     private void FixedUpdate()

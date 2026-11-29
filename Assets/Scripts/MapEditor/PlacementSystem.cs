@@ -228,7 +228,7 @@ public class PlacementSystem : MonoBehaviour
         GameObject prefab = mapSettings?.GetPrefab(currentTileType);
         if (prefab != null)
         {
-            SpriteRenderer sr = prefab.GetComponent<SpriteRenderer>();
+            SpriteRenderer sr = prefab.GetComponentInChildren<SpriteRenderer>();
             if (sr != null)
             {
                 previewRenderer.sprite = sr.sprite;

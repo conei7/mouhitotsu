@@ -1,0 +1,71 @@
+using UnityEngine;
+
+/// <summary>
+/// 調整値をまとめたデータ。Resources/GameTuning.asset を1つ置いて全体で共有する。
+/// ジャンプは「何マス跳べるか」で決め、速度はそこから計算する。
+/// </summary>
+[CreateAssetMenu(menuName = "Mouhitotsu/Game Tuning", fileName = "GameTuning")]
+public class GameTuning : ScriptableObject
+{
+    [Header("重力")]
+    [Tooltip("重力1本ぶんの強さ（マス/秒^2）。スイッチ1個もこの強さを足す")]
+    public float gravity = 25f;
+
+    [Header("ジャンプ（通常重力・マス単位）")]
+    [Tooltip("その場ジャンプで届く高さ")]
+    public float jumpHeight = 3f;
+    [Tooltip("歩きながら跳んだときに同じ高さへ着地するまでの横の距離")]
+    public float jumpDistance = 6f;
+    [Tooltip("Q/E の斜めジャンプの速さの倍率")]
+    public float diagonalJumpBoost = 1.1f;
+
+    [Header("無重力")]
+    [Tooltip("無重力で面を蹴ったときの速さ")]
+    public float zeroGravityJumpSpeed = 9f;
+    [Tooltip("無重力で漂うときの最低速度（遅すぎて止まるのを防ぐ）")]
+    public float zeroGravityMinSpeed = 3f;
+
+    [Header("歩き")]
+    [Tooltip("Shift を押している間の速度倍率")]
+    public float slowMultiplier = 0.25f;
+
+    [Header("入力の救済")]
+    [Tooltip("足場を出てからジャンプを受け付ける時間（秒）")]
+    public float coyoteTime = 0.1f;
+    [Tooltip("着地前のジャンプ入力を覚えておく時間（秒）")]
+    public float jumpBufferTime = 0.1f;
+
+    [Header("演出")]
+    [Tooltip("重力が変わったときに動きを止める時間（秒）")]
+    public float gravityChangePause = 0.15f;
+
+    [Header("判定")]
+    [Tooltip("面との判定に使うすき間")]
+    public float skin = 0.02f;
+    [Tooltip("足元に面があるか調べる距離")]
+    public float supportProbe = 0.04f;
+
+    /// <summary>ジャンプの初速</summary>
+    public float JumpSpeed => Mathf.Sqrt(2f * gravity * jumpHeight);
+
+    /// <summary>歩く速さ。ジャンプの滞空時間で jumpDistance 進む速さにする</summary>
+    public float WalkSpeed => jumpDistance * gravity / (2f * JumpSpeed);
+
+    private static GameTuning instance;
+
+    /// <summary>
+    /// 共有の調整値。Resources/GameTuning が無ければ既定値で動く
+    /// </summary>
+    public static GameTuning Instance
+    {
+        get
+        {
+            if (instance == null)
+            {
+                instance = Resources.Load<GameTuning>("GameTuning");
+                if (instance == null) instance = CreateInstance<GameTuning>();
+            }
+            return instance;
+        }
+    }
+}

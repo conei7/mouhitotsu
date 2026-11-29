@@ -1,0 +1,350 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using UnityEngine;
+
+/// <summary>
+/// テスト用の世界。'#' を1x1の壁として扱う。タイルの中心は整数座標、下の行が y=0
+/// </summary>
+public sealed class TileWorld : ISurfaceWorld
+{
+    private readonly HashSet<Vector2Int> solid = new HashSet<Vector2Int>();
+
+    public TileWorld(string map)
+    {
+        string[] lines = map.Replace("\r", "").Split('\n');
+        for (int row = 0; row < lines.Length; row++)
+        {
+            int y = lines.Length - 1 - row;
+            for (int x = 0; x < lines[row].Length; x++)
+            {
+                if (lines[row][x] == '#') solid.Add(new Vector2Int(x, y));
+            }
+        }
+    }
+
+    public bool Overlaps(Vector2 center, float half)
+    {
+        foreach (Vector2Int t in solid)
+        {
+            if (Mathf.Abs(center.x - t.x) < half + 0.5f - 1e-4f && Mathf.Abs(center.y - t.y) < half + 0.5f - 1e-4f)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public bool BoxCast(Vector2 origin, float half, Vector2 direction, float distance, out float hitDistance, out Vector2 hitNormal)
+    {
+        hitDistance = distance;
+        hitNormal = Vector2.zero;
+
+        int axis = Mathf.Abs(direction.x) > 0.5f ? 0 : 1;
+        int other = 1 - axis;
+        float sign = direction[axis];
+        float lead = origin[axis] + sign * half;
+        float trail = origin[axis] - sign * half;
+
+        bool found = false;
+        float best = float.MaxValue;
+        foreach (Vector2Int tile in solid)
+        {
+            Vector2 t = tile;
+            if (Mathf.Abs(origin[other] - t[other]) >= half + 0.5f - 1e-6f) continue;
+
+            float gap = (t[axis] - sign * 0.5f - lead) * sign;
+            float far = (t[axis] + sign * 0.5f - trail) * sign;
+            if (far <= 1e-6f) continue;   // すでに通り過ぎている
+            if (gap > distance) continue;
+
+            float d = Mathf.Max(gap, 0f);
+            if (d < best)
+            {
+                best = d;
+                found = true;
+            }
+        }
+
+        if (!found) return false;
+        hitDistance = best;
+        hitNormal = -direction;
+        return true;
+    }
+}
+
+public class SurfaceMotorTests
+{
+    // 床は y=0 の行。左の壁 x=0、右の壁 x=25、天井 y=13。
+    // 浮き足場は x=7..10, y=6。段差は x=18..19, y=1..3。
+    private const string Map =
+        "##########################\n" +
+        "#                        #\n" +
+        "#                        #\n" +
+        "#                        #\n" +
+        "#                        #\n" +
+        "#                        #\n" +
+        "#                        #\n" +
+        "#      ####              #\n" +
+        "#                        #\n" +
+        "#                        #\n" +
+        "#                 ##     #\n" +
+        "#                 ##     #\n" +
+        "#                 ##     #\n" +
+        "##########################";
+
+    private const float Dt = 0.02f;
+    private const float Half = 0.4f;
+    private const float FloorY = 0.9f; // 床の上面 0.5 + 箱の半分 0.4
+
+    private GameTuning tuning;
+    private TileWorld world;
+    private SurfaceMotor motor;
+
+    private Vector2 Down => Vector2.down * tuning.gravity;
+    private Vector2 DownRight => new Vector2(1f, -1f) * tuning.gravity;
+
+    [SetUp]
+    public void SetUp()
+    {
+        tuning = ScriptableObject.CreateInstance<GameTuning>();
+        world = new TileWorld(Map);
+        motor = new SurfaceMotor(world, Half, tuning);
+        motor.Reset(new Vector2(6f, 1f));
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        Object.DestroyImmediate(tuning);
+    }
+
+    private SurfaceMotor.StepEvents Step(float move, Vector2 gravity)
+    {
+        SurfaceMotor.StepEvents e = motor.Step(move, false, gravity, Dt);
+        Assert.IsFalse(world.Overlaps(motor.Position, Half - tuning.skin),
+            $"壁にめり込んだ: {motor.Position}");
+        return e;
+    }
+
+    private void Steps(int count, float move, Vector2 gravity)
+    {
+        for (int i = 0; i < count; i++) Step(move, gravity);
+    }
+
+    /// <summary>着地するまで進める。着地しなければ失敗</summary>
+    private void StepUntilLanded(float move, Vector2 gravity, int maxSteps = 500)
+    {
+        for (int i = 0; i < maxSteps; i++)
+        {
+            if (Step(move, gravity).Landed) return;
+        }
+        Assert.Fail("着地しなかった");
+    }
+
+    [Test]
+    public void 落ちて床に着地する()
+    {
+        Steps(50, 0f, Down);
+
+        Assert.IsTrue(motor.Grounded);
+        Assert.AreEqual(Vector2.up, motor.Normal);
+        Assert.AreEqual(FloorY, motor.Position.y, 0.03f);
+    }
+
+    [Test]
+    public void 通常重力では壁に上がれない()
+    {
+        Steps(300, -1f, Down);
+
+        Assert.IsTrue(motor.Grounded);
+        Assert.AreEqual(Vector2.up, motor.Normal);
+        Assert.AreEqual(0.9f, motor.Position.x, 0.03f);
+        Assert.AreEqual(FloorY, motor.Position.y, 0.03f);
+    }
+
+    [Test]
+    public void その場ジャンプは決めた高さまで届く()
+    {
+        Steps(50, 0f, Down);
+        float startY = motor.Position.y;
+
+        motor.QueueJump(0f);
+        float maxY = startY;
+        for (int i = 0; i < 200; i++)
+        {
+            bool landed = Step(0f, Down).Landed;
+            maxY = Mathf.Max(maxY, motor.Position.y);
+            if (landed) break;
+        }
+
+        Assert.AreEqual(tuning.jumpHeight, maxY - startY, 0.2f);
+        Assert.IsTrue(motor.Grounded);
+    }
+
+    [Test]
+    public void 歩きながらのジャンプは決めた距離だけ進む()
+    {
+        Steps(50, 0f, Down);
+        Steps(10, 1f, Down);
+        float startX = motor.Position.x;
+
+        motor.QueueJump(0f);
+        StepUntilLanded(1f, Down);
+
+        Assert.AreEqual(tuning.jumpDistance, motor.Position.x - startX, 0.35f);
+        Assert.AreEqual(FloorY, motor.Position.y, 0.03f);
+    }
+
+    [Test]
+    public void 空中では左右入力が効かない()
+    {
+        Steps(50, 0f, Down);
+        motor.QueueJump(0f);
+        Step(0f, Down);
+        StepUntilLanded(1f, Down);
+
+        Assert.AreEqual(6f, motor.Position.x, 0.01f);
+    }
+
+    [Test]
+    public void 斜め重力では右を押し続けると段差と右の壁を上がる()
+    {
+        Steps(400, 1f, DownRight);
+
+        Assert.IsTrue(motor.Grounded);
+        Assert.AreEqual(Vector2.left, motor.Normal);
+        Assert.AreEqual(24.1f, motor.Position.x, 0.03f);
+        Assert.Greater(motor.Position.y, 8f);
+    }
+
+    [Test]
+    public void 斜め重力のその場ジャンプは同じ場所に戻る()
+    {
+        motor.Reset(new Vector2(10f, 1f));
+        Steps(50, 0f, DownRight);
+        Assert.IsTrue(motor.Grounded);
+        Vector2 start = motor.Position;
+
+        motor.QueueJump(0f);
+        Step(0f, DownRight);
+        StepUntilLanded(0f, DownRight);
+
+        Assert.AreEqual(start.x, motor.Position.x, 0.2f);
+        Assert.AreEqual(start.y, motor.Position.y, 0.05f);
+    }
+
+    [Test]
+    public void 無重力では足場を一周できる()
+    {
+        motor.Reset(new Vector2(8.5f, 6.9f));
+        Vector2 center = new Vector2(8.5f, 6f);
+
+        var normals = new HashSet<Vector2>();
+        for (int i = 0; i < 300; i++)
+        {
+            Step(1f, Vector2.zero);
+            if (i > 0) Assert.IsTrue(motor.Grounded, $"面から離れた: {motor.Position}");
+            normals.Add(motor.Normal);
+            Assert.Less(Vector2.Distance(motor.Position, center), 3.2f);
+        }
+
+        Assert.AreEqual(4, normals.Count, "上下左右の4面すべてに立つはず");
+    }
+
+    [Test]
+    public void 無重力のジャンプはまっすぐ飛んで向かいの面に立つ()
+    {
+        Steps(50, 0f, Down);
+        Steps(5, 0f, Vector2.zero);
+        Assert.IsTrue(motor.Grounded);
+
+        motor.QueueJump(0f);
+        Step(0f, Vector2.zero);
+        StepUntilLanded(0f, Vector2.zero);
+
+        Assert.AreEqual(6f, motor.Position.x, 0.01f);
+        Assert.AreEqual(Vector2.down, motor.Normal);
+        Assert.AreEqual(12.1f, motor.Position.y, 0.03f);
+    }
+
+    [Test]
+    public void 足場を出た直後はまだ跳べる()
+    {
+        motor.Reset(new Vector2(10f, 6.9f));
+        Steps(5, 0f, Down);
+        Assert.IsTrue(motor.Grounded);
+
+        bool left = false;
+        for (int i = 0; i < 100 && !left; i++) left = Step(1f, Down).LeftSurface;
+        Assert.IsTrue(left);
+        Assert.IsFalse(motor.Grounded);
+
+        Steps(2, 1f, Down);
+        motor.QueueJump(0f);
+        Assert.IsTrue(Step(1f, Down).Jumped);
+    }
+
+    [Test]
+    public void 足場を出てしばらく経つと跳べない()
+    {
+        motor.Reset(new Vector2(10f, 6.9f));
+        Steps(5, 0f, Down);
+
+        bool left = false;
+        for (int i = 0; i < 100 && !left; i++) left = Step(1f, Down).LeftSurface;
+        Assert.IsTrue(left);
+
+        Steps(10, 1f, Down);
+        motor.QueueJump(0f);
+        Assert.IsFalse(Step(1f, Down).Jumped);
+    }
+
+    [Test]
+    public void 着地の少し前に押したジャンプは着地と同時に出る()
+    {
+        motor.Reset(new Vector2(6f, 1.2f));
+        bool jumped = false;
+        for (int i = 0; i < 60 && !jumped; i++)
+        {
+            motor.QueueJump(0f); // 押しっぱなしではなく、毎ステップ直前に押した状態を再現
+            SurfaceMotor.StepEvents e = Step(0f, Down);
+            jumped = e.Jumped;
+        }
+        Assert.IsTrue(jumped);
+    }
+
+    [Test]
+    public void 予告した着地点と実際の着地点が一致する()
+    {
+        Steps(50, 0f, Down);
+        Steps(10, 1f, Down);
+
+        var points = new List<Vector2>();
+        bool lands = motor.PredictJump(1f, false, 0f, Down, Dt, 300, points, out Vector2 predictedNormal);
+        Assert.IsTrue(lands);
+        Vector2 predicted = points[points.Count - 1];
+
+        motor.QueueJump(0f);
+        Step(1f, Down);
+        StepUntilLanded(1f, Down);
+
+        Assert.AreEqual(predicted.x, motor.Position.x, 0.01f);
+        Assert.AreEqual(predicted.y, motor.Position.y, 0.01f);
+        Assert.AreEqual(predictedNormal, motor.Normal);
+    }
+
+    [Test]
+    public void 重力が変わって立てなくなると面を離れる()
+    {
+        Steps(50, 0f, Down);
+        Assert.IsTrue(motor.Grounded);
+
+        Vector2 right = Vector2.right * tuning.gravity;
+        Step(0f, right);
+        Assert.IsFalse(motor.Grounded);
+
+        StepUntilLanded(0f, right);
+        Assert.AreEqual(Vector2.left, motor.Normal);
+        Assert.AreEqual(17.1f, motor.Position.x, 0.03f);
+    }
+}

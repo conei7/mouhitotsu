@@ -175,6 +175,14 @@ public class StageData
         };
     }
 
+    /// <summary>
+    /// 複製を作る。アセットに入っている元データを実行中に書き換えないために使う
+    /// </summary>
+    public StageData Clone()
+    {
+        return (StageData)MemberwiseClone();
+    }
+
     public string GetResolvedMapText()
     {
         // TextAsset が直接アサインされていれば優先する
