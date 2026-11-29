@@ -11,7 +11,11 @@ import search
 def main(path):
     lines = search.load(path).split('\n')
     height = len(lines)
+    # D は面の扉、N は次のワールドへの扉、P は前のワールドへの扉
     doors = sorted(((height - 1 - r, x) for r, line in enumerate(lines) for x, c in enumerate(line) if c == 'D'))
+    links = sorted(((height - 1 - r, x, c) for r, line in enumerate(lines) for x, c in enumerate(line) if c in 'NP'))
+    switches_and_more = [(x, height - 1 - r, c) for r, line in enumerate(lines) for x, c in enumerate(line)
+                         if c in '<>^vB' or '0' <= c <= '9']
     switches = [(x, height - 1 - r, c) for r, line in enumerate(lines) for x, c in enumerate(line) if c in '<>^v']
 
     def variant(goal, drop=None):
@@ -20,7 +24,7 @@ def main(path):
             y = height - 1 - r
             row = ''
             for x, c in enumerate(line):
-                if c == 'D':
+                if c in 'DNP':
                     c = 'G' if (y, x) == goal else ' '
                 elif drop is not None and (x, y) == drop:
                     c = ' '
@@ -28,17 +32,18 @@ def main(path):
             out.append(row)
         return '\n'.join(out)
 
-    for i, door in enumerate(doors):
+    targets = [('door %2d' % (i + 1), d) for i, d in enumerate(doors)] + [('link  %s' % c, (y, x)) for (y, x, c) in links]
+    for name, door in targets:
         sol, nodes, status = search.search(variant(door))
         if sol is None:
-            print('door %2d at (%d,%d): NOT FOUND (%s)' % (i + 1, door[1], door[0], status))
+            print('%s at (%d,%d): NOT FOUND (%s)' % (name, door[1], door[0], status))
             continue
         needs = []
-        for (x, y, c) in switches:
+        for (x, y, c) in switches_and_more:
             without, _, _ = search.search(variant(door, (x, y)))
             if without is None:
                 needs.append(c)
-        print('door %2d at (%d,%d): reachable, needs %s' % (i + 1, door[1], door[0], ' '.join(needs) if needs else 'nothing'))
+        print('%s at (%d,%d): reachable, needs %s' % (name, door[1], door[0], ' '.join(needs) if needs else 'nothing'))
 
 
 if __name__ == '__main__':

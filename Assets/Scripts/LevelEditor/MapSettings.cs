@@ -99,6 +99,8 @@ public class MapSettings : ScriptableObject
             '_' => fallZonePrefab,
             'B' => boxPrefab,
             'D' => doorPrefab,
+            'N' => doorPrefab,      // 次のワールドのマップ部屋へ
+            'P' => doorPrefab,      // 前のワールドのマップ部屋へ
             _ => null
         };
     }
@@ -190,6 +192,8 @@ public class MapSettings : ScriptableObject
             '_' => "落下ゾーン",
             'B' => "箱",
             'D' => "扉",
+            'N' => "次のワールドへの扉",
+            'P' => "前のワールドへの扉",
             _ => "不明"
         };
     }

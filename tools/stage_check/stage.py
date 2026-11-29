@@ -216,14 +216,18 @@ class P:
     def land(s,n): s.gr=True; s.n=n; s.v=(0.0,0.0); s.log.append(('land',round(s.t,2),n,tuple(round(c,2) for c in s.pos)))
     def touch(s,c): return abs(s.pos[0]-c[0])<HALF+0.5 and abs(s.pos[1]-c[1])<HALF+0.5
     def flip(s,c,who):
-        """重力スイッチを切り替える。プレイヤーと箱で待ち時間を共有する"""
-        if s.t-s.cool.get(c,-99)<COOLDOWN: return
-        s.cool[c]=s.t; v=DIRV[s.w.sw[c]]; k=-1 if s.on.get(c) else 1
+        """重力スイッチを切り替える。待ち時間はプレイヤーが続けて踏んだときだけ。箱は通るたびに必ず切り替える"""
+        if who=='player':
+            if s.t-s.cool.get(c,-99)<COOLDOWN: return
+            s.cool[c]=s.t
+        v=DIRV[s.w.sw[c]]; k=-1 if s.on.get(c) else 1
         s.sec[0]+=k*v[0]; s.sec[1]+=k*v[1]; s.on[c]=not s.on.get(c,False)
         s.log.append(('switch',round(s.t,2),s.w.sw[c],s.on[c],tuple(s.sec),who))
     def push(s,c,who):
-        if s.t-s.cool.get(c,-99)<BTN_COOLDOWN: return
-        s.cool[c]=s.t; s.press(s.w.buttons[c])
+        if who=='player':
+            if s.t-s.cool.get(c,-99)<BTN_COOLDOWN: return
+            s.cool[c]=s.t
+        s.press(s.w.buttons[c])
     def triggers(s):
         now={c for c in s.w.sw if s.touch(c)}
         if s.w.buttons:

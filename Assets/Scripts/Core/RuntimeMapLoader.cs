@@ -224,6 +224,12 @@ public class RuntimeMapLoader : MonoBehaviour
                     GameObject obj = Instantiate(prefab, position, Quaternion.identity, parent);
                     obj.name = $"{MapSettings.GetSymbolDescription(symbol)}_{x}_{y}";
 
+                    if (symbol == 'N' || symbol == 'P')
+                    {
+                        var linkDoor = obj.GetComponent<StageDoor>();
+                        if (linkDoor != null) linkDoor.LinkDelta = symbol == 'N' ? 1 : -1;
+                    }
+
                     // 壁のコライダーをCompositeに使用
                     if (symbol == '#')
                     {
@@ -293,7 +299,7 @@ public class RuntimeMapLoader : MonoBehaviour
             }
         }
 
-        if (stageData.isHub) SetupDoors();
+        if (stageData.isHub) SetupDoors(stageData);
     }
 
     /// <summary>
@@ -319,18 +325,39 @@ public class RuntimeMapLoader : MonoBehaviour
     /// マップ部屋の扉に面を割り当てる。下の段の左から順に 1, 2, 3...
     /// 戻ってきたときは、直前に遊んだ面の扉の前に立たせる
     /// </summary>
-    private void SetupDoors()
+    private void SetupDoors(StageData hubData)
     {
-        var doors = new List<StageDoor>(objectsContainer.GetComponentsInChildren<StageDoor>());
+        StageDatabase database = StageDatabase.Instance;
+        int world = hubData != null && hubData.world > 0 ? hubData.world : StageManager.CurrentWorld;
+
+        var doors = new List<StageDoor>();
+        foreach (StageDoor door in objectsContainer.GetComponentsInChildren<StageDoor>())
+        {
+            if (door.LinkDelta == 0)
+            {
+                doors.Add(door);
+                continue;
+            }
+
+            // 別のワールドへの扉。行き先が無ければ消す
+            int target = world + door.LinkDelta;
+            bool exists = database != null && database.GetHubStage(target) != null;
+            if (!exists)
+            {
+                door.gameObject.SetActive(false);
+                continue;
+            }
+            door.SetupWorldLink(target, database.GetWorldName(target));
+            door.AttachTo(FindDoorBase(door.transform.position, out Vector2 linkOpen), linkOpen);
+        }
         doors.Sort((a, b) =>
         {
             int byY = a.transform.position.y.CompareTo(b.transform.position.y);
             return byY != 0 ? byY : a.transform.position.x.CompareTo(b.transform.position.x);
         });
 
-        StageDatabase database = StageDatabase.Instance;
-        List<StageData> stages = database != null ? database.GetBuiltInStages() : new List<StageData>();
-        int count = database != null ? database.CatalogStageCount : 0;
+        List<StageData> stages = database != null ? database.GetWorldStages(world) : new List<StageData>();
+        int count = stages.Count;
 
         for (int i = 0; i < doors.Count; i++)
         {

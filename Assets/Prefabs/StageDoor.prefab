@@ -452,7 +452,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Space
+  m_text: S
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1c54e9699f801984ab907dd44d603feb, type: 2}
   m_sharedMaterial: {fileID: 7116200298157875029, guid: 1c54e9699f801984ab907dd44d603feb, type: 2}

@@ -15,7 +15,8 @@
 - 移動の計算: `Assets/Scripts/Movement/SurfaceMotor.cs`。テスト: `Assets/Tests/EditMode`。
 - 調整値: `Assets/Resources/GameTuning.asset`。配色: `Assets/Resources/VisualTheme.asset`。
 - ステージの並び: `Assets/Resources/StageCatalog.asset`。マップ: `Assets/Maps`。
-- マップ部屋: `Assets/Maps/World1/hub.txt`。扉は `Assets/Prefabs/StageDoor.prefab`。
+- マップ部屋: `Assets/Maps/World1/hub.txt` と `Assets/Maps/World2/hub.txt`。扉は `Assets/Prefabs/StageDoor.prefab`。
+- ワールド2（箱とボタン）のマップ: `Assets/Maps/World2`。作るスクリプトは `tools/stage_check/world2.py`。
 - 画面の文字のフォント: `Assets/Fonts/NotoSansJP-SemiBold SDF.asset`。
 
 ## 守ること
@@ -23,6 +24,8 @@
 - 以前のステージ（`Assets/Maps` 直下と `Assets/Data/Maps`）は消さない。
 - 空中操作は入れない。無重力でも同じ。
 - ステージを足すときは、先に `tools/stage_check` で解けることと抜け道がないことを確かめる。
+- マップは `tools/stage_check` のスクリプトが書き出す。マップを直すときはスクリプトのほうを直す。
+- `StageCatalog.asset` はワールドごとに面を持つ。面を足すときは Editor のスクリプトで足す（YAML を手で書かない）。
 - `SurfaceMotor.cs` を変えたら EditMode テストを通し、`tools/stage_check/stage.py` も合わせる。
 - `SETUP_GUIDE.md` と `EDITOR_PLAN.md` は作り直す前の内容。参考にしない。
 
@@ -30,6 +33,7 @@
 
 - TitleScene から再生する。`StageDatabase` と `GameManager` が TitleScene にあるため。
 - キーボードなしで操作するには `CharacterBase.SetAutomation(move)` を使う。ジャンプは `AutomationJump(diagonal)`。
+- 自動操作はキー入力を通らない。キーの取り合い（扉とジャンプなど）は、ブラウザで実際のキーを送らないと見つからない。
 - スクリーンショットは同じ名前だと上書きされず、`-1` が付いた別名になる。
 - マップエディタの自動保存は PlayerPrefs にある。テストで上書きしないよう気を付ける。
 - 作業用のスクリプトをプロジェクトの `Temp/` に置かない。Editor の終了と起動で消える。

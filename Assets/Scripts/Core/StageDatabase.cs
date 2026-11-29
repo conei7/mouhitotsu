@@ -43,16 +43,33 @@ public class StageDatabase : MonoBehaviour
         var combined = new List<StageData>();
 
         StageCatalog catalog = Resources.Load<StageCatalog>(STAGE_CATALOG_RESOURCE);
-        if (catalog != null && catalog.stages != null)
+        worlds.Clear();
+        if (catalog != null)
         {
-            foreach (var stage in catalog.stages)
+            if (catalog.worlds != null && catalog.worlds.Length > 0)
             {
-                if (stage != null) combined.Add(stage.Clone());
+                foreach (var entry in catalog.worlds) worlds.Add(entry);
+            }
+            else if (catalog.stages != null && catalog.stages.Length > 0)
+            {
+                // ワールドに分ける前のデータ。全部をワールド1として読む
+                worlds.Add(new StageCatalog.WorldEntry { name = catalog.hubName, hubMap = catalog.hubMap, stages = catalog.stages });
+            }
+
+            for (int w = 0; w < worlds.Count; w++)
+            {
+                if (worlds[w].stages == null) continue;
+                foreach (var stage in worlds[w].stages)
+                {
+                    if (stage == null) continue;
+                    StageData copy = stage.Clone();
+                    copy.world = w + 1;
+                    combined.Add(copy);
+                }
             }
         }
 
         CatalogStageCount = combined.Count;
-        stageCatalog = catalog;
 
         if (inspectorBuiltInStages != null)
         {
@@ -107,7 +124,26 @@ public class StageDatabase : MonoBehaviour
         }
     }
 
-    private StageCatalog stageCatalog;
+    private readonly List<StageCatalog.WorldEntry> worlds = new List<StageCatalog.WorldEntry>();
+
+    /// <summary>ワールドの数</summary>
+    public int WorldCount => worlds.Count;
+
+    /// <summary>
+    /// そのワールドの面を、遊ぶ順に返す
+    /// </summary>
+    public List<StageData> GetWorldStages(int world)
+    {
+        return builtInStages.Where(s => s.world == world).OrderBy(s => s.stageNumber).ToList();
+    }
+
+    /// <summary>
+    /// ワールドの名前。無ければ空
+    /// </summary>
+    public string GetWorldName(int world)
+    {
+        return world >= 1 && world <= worlds.Count ? worlds[world - 1].name : "";
+    }
 
     /// <summary>
     /// 一覧データ（StageCatalog）から読んだ面の数。マップ部屋の扉はこの面に割り当てる
@@ -117,18 +153,18 @@ public class StageDatabase : MonoBehaviour
     /// <summary>
     /// マップ部屋のステージデータ。マップが設定されていなければ null
     /// </summary>
-    public StageData GetHubStage()
+    public StageData GetHubStage(int world)
     {
-        if (stageCatalog == null || stageCatalog.hubMap == null) return null;
-
+        if (world < 1 || world > worlds.Count || worlds[world - 1].hubMap == null) return null;
         return new StageData
         {
-            id = "hub",
-            name = stageCatalog.hubName,
+            id = "hub_" + world,
+            name = worlds[world - 1].name,
             mapText = "",
-            mapTextAsset = stageCatalog.hubMap,
+            mapTextAsset = worlds[world - 1].hubMap,
             isBuiltIn = false,
             isHub = true,
+            world = world,
             cameraSize = 0f,
         };
     }
@@ -252,8 +288,14 @@ public class StageDatabase : MonoBehaviour
         var current = builtInStages.FirstOrDefault(s => s.id == currentId);
         if (current == null) return null;
 
-        // ワールドの最後の面で止める。その後ろにある以前のステージへは自動で進まない
-        if (CatalogStageCount > 0 && current.stageNumber == CatalogStageCount) return null;
+        // ワールドの最後の面で止める。次のワールドへは、マップ部屋の扉から進む
+        if (current.world > 0)
+        {
+            return builtInStages
+                .Where(s => s.world == current.world)
+                .OrderBy(s => s.stageNumber)
+                .FirstOrDefault(s => s.stageNumber > current.stageNumber);
+        }
 
         return builtInStages
             .OrderBy(s => s.stageNumber)

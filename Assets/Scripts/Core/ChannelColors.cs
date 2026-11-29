@@ -6,19 +6,20 @@ using UnityEngine;
 /// </summary>
 public static class ChannelColors
 {
-    // 10チャンネル分の色パレット（赤・茶を回避）
+    // 10チャンネル分の色。画面全体の配色（VisualTheme）に合わせて、彩度を落としてある。
+    // プレイヤーの黄・ゴールの緑・トゲの赤・重力スイッチの水色とは、見分けが付く色にする。
     private static readonly Color[] colors = new Color[]
     {
-        new Color(0f, 0.81f, 0.82f),      // 0: シアン (#00CED1)
-        new Color(0.88f, 0.25f, 0.98f),   // 1: マゼンタ (#E040FB)
-        new Color(0.46f, 1f, 0.01f),      // 2: ライム (#76FF03)
-        new Color(1f, 0.84f, 0f),         // 3: ゴールド (#FFD600)
-        new Color(0.33f, 0.43f, 0.99f),   // 4: インディゴ (#536DFE)
-        new Color(1f, 0.44f, 0.26f),      // 5: コーラル (#FF7043)
-        new Color(1f, 0.25f, 0.51f),      // 6: ピンク (#FF4081)
-        new Color(0.25f, 0.77f, 1f),      // 7: スカイブルー (#40C4FF)
-        new Color(0.39f, 1f, 0.86f),      // 8: ミント (#64FFDA)
-        new Color(0.7f, 0.53f, 1f),       // 9: ラベンダー (#B388FF)
+        new Color32(0xFF, 0x9F, 0x5A, 0xFF),   // 0: オレンジ
+        new Color32(0xB4, 0x8C, 0xFF, 0xFF),   // 1: すみれ
+        new Color32(0xB6, 0xE3, 0x6A, 0xFF),   // 2: 黄緑
+        new Color32(0xFF, 0x8A, 0xD1, 0xFF),   // 3: ピンク
+        new Color32(0x7C, 0x8C, 0xFF, 0xFF),   // 4: 藍
+        new Color32(0xFF, 0xC2, 0xA8, 0xFF),   // 5: 桃
+        new Color32(0xE0, 0x7A, 0xF0, 0xFF),   // 6: 赤紫
+        new Color32(0x9F, 0xB4, 0xD9, 0xFF),   // 7: 灰青
+        new Color32(0xD9, 0xC7, 0xA3, 0xFF),   // 8: 砂
+        new Color32(0xC9, 0xB8, 0xFF, 0xFF),   // 9: 藤
     };
 
     /// <summary>
@@ -38,8 +39,10 @@ public static class ChannelColors
     /// </summary>
     public static Color GetDisabledColor(int channelId)
     {
+        // 開いている壁は、うっすら跡が見える程度にする。
+        // 色の計算がリニアなので、数字の割に濃く見える（0.18 だと半分近く塗ったように見えた）
         Color c = GetColor(channelId);
-        c.a = 0.18f;
+        c.a = 0.06f;
         return c;
     }
 
@@ -62,8 +65,8 @@ public static class ChannelColors
     /// </summary>
     public static string GetChannelName(int channelId)
     {
-        string[] names = { "シアン", "マゼンタ", "ライム", "ゴールド", "インディゴ", 
-                          "コーラル", "ピンク", "スカイ", "ミント", "ラベンダー" };
+        string[] names = { "オレンジ", "すみれ", "黄緑", "ピンク", "藍",
+                          "桃", "赤紫", "灰青", "砂", "藤" };
         if (channelId < 0 || channelId >= names.Length)
         {
             return "不明";

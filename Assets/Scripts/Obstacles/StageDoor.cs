@@ -2,8 +2,10 @@ using TMPro;
 using UnityEngine;
 
 /// <summary>
-/// マップ部屋の扉。前に立ってジャンプのキーを押すと、その面に入る。
+/// マップ部屋の扉。前に立って S か ↓ を押すと、その面に入る。
+/// ジャンプのキーとは分けてある。扉のそばで跳びたい場面が多く、同じキーだと跳べなくなる。
 /// どの面の扉かは、マップを読み込むときに並び順で割り当てる。
+/// 別のワールドのマップ部屋へつながる扉にもなる（マップの N と P）。
 /// </summary>
 public class StageDoor : MonoBehaviour
 {
@@ -11,7 +13,7 @@ public class StageDoor : MonoBehaviour
     [SerializeField] private TextMeshPro label;
     [Tooltip("クリア済みの印")]
     [SerializeField] private GameObject clearMark;
-    [Tooltip("前に立ったときに出す「Space」の表示")]
+    [Tooltip("前に立ったときに出す、入るキーの表示")]
     [SerializeField] private GameObject prompt;
     [Tooltip("画面に対してまっすぐに保つもの（文字など）の親")]
     [SerializeField] private Transform upright;
@@ -21,6 +23,10 @@ public class StageDoor : MonoBehaviour
     private const float PromptAboveLabel = 0.65f;
 
     private StageData stage;
+    private int linkWorld;      // 別のワールドへの扉なら、行き先のワールド（1から）。面の扉なら 0
+
+    /// <summary>マップの N（次のワールド）なら +1、P（前のワールド）なら -1、面の扉なら 0</summary>
+    public int LinkDelta { get; set; }
     private bool playerInside;
     private bool entering;
     private Vector2 labelDirection = Vector2.up;
@@ -39,6 +45,18 @@ public class StageDoor : MonoBehaviour
         stage = stageData;
         if (label != null) label.text = stageData.name;
         if (clearMark != null) clearMark.SetActive(cleared);
+        Refresh();
+    }
+
+    /// <summary>
+    /// 別のワールドのマップ部屋へつながる扉にする
+    /// </summary>
+    public void SetupWorldLink(int world, string worldName)
+    {
+        stage = null;
+        linkWorld = world;
+        if (label != null) label.text = worldName;
+        if (clearMark != null) clearMark.SetActive(false);
         Refresh();
     }
 
@@ -85,10 +103,9 @@ public class StageDoor : MonoBehaviour
 
     private void Update()
     {
-        if (!playerInside || entering || stage == null || Time.timeScale == 0f) return;
+        if (!playerInside || entering || (stage == null && linkWorld == 0) || Time.timeScale == 0f) return;
 
-        if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow)
-            || Input.GetKeyDown(KeyCode.Return))
+        if (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.Return))
         {
             Enter();
         }
@@ -99,11 +116,12 @@ public class StageDoor : MonoBehaviour
     /// </summary>
     public void Enter()
     {
-        if (entering || stage == null) return;
+        if (entering || (stage == null && linkWorld == 0)) return;
         entering = true;
         AudioManager.Instance?.PlayDoor();
         Effects.Pop(transform, 0.25f, 0.2f);
-        StageManager.GoToStage(stage);
+        if (linkWorld > 0) StageManager.GoToHub(linkWorld);
+        else StageManager.GoToStage(stage);
     }
 
     private void LateUpdate()

@@ -57,8 +57,12 @@ public class WallButton : MonoBehaviour
 
         if (isPlayer || isBox)
         {
-            // クールダウンチェック
-            if (Time.time - lastPressTime < cooldown) return;
+            // 待ち時間はプレイヤーが続けて踏んだときだけ。箱は通るたびに必ず切り替える
+            if (isPlayer)
+            {
+                if (Time.time - lastPressTime < cooldown) return;
+                lastPressTime = Time.time;
+            }
 
             // トグル：壁の状態を切り替え
             ToggleableWall.ToggleChannel(channelId);
@@ -66,8 +70,7 @@ public class WallButton : MonoBehaviour
             // ボタン自身の状態もトグル（見た目維持用）
             isActivated = !isActivated;
             
-            lastPressTime = Time.time;
-            AudioManager.Instance?.PlaySwitch();
+            AudioManager.Instance?.PlaySwitch(isActivated);
             Effects.Pop(transform);
             Effects.Burst(transform.position, ChannelColors.GetColor(channelId), 8, 5f, 0.35f, 0.14f);
             

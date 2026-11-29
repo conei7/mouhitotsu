@@ -108,10 +108,15 @@ public class GravitySwitch : MonoBehaviour
         if (isPlayer || isBox)
         {
             // クールダウンチェック
-            if (Time.time - lastToggleTime < COOLDOWN) return;
-            
+            // 待ち時間はプレイヤーが続けて踏んだときだけ。箱は通るたびに必ず切り替える。
+            // 箱まで待たせると、行って戻った箱が2回目だけ素通りして、重力の向きが読めなくなる
+            if (isPlayer)
+            {
+                if (Time.time - lastToggleTime < COOLDOWN) return;
+                lastToggleTime = Time.time;
+            }
+
             ToggleSwitch();
-            lastToggleTime = Time.time;
             
             // スイッチ音
             AudioManager.Instance?.PlaySwitch(isActive);

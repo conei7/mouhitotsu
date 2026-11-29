@@ -5,7 +5,8 @@
 #
 # 使い方:
 #   python tools/stage_check/search.py <マップ.txt> [...]           解けるかを調べる
-#   python tools/stage_check/search.py --drop-each <マップ.txt>     スイッチを1個ずつ外しても解けるか（要らないスイッチ探し）
+#   python tools/stage_check/search.py --drop-each <マップ.txt>     スイッチ・箱・ボタンを1個ずつ外しても解けるか（要らないもの探し）
+#   python tools/stage_check/search.py --dead-ends <マップ.txt>     そこからはもう解けない状態（やり直すしかない状態）を数える
 #
 # 注意: 歩く刻みは約0.33マス。見つからないことは「解けない」の証明ではない。
 #       スイッチの連続踏みの待ち時間（1秒）は再現している。
@@ -142,6 +143,60 @@ def search(text, limit=NODE_LIMIT):
     return None, len(seen), 'limit' if len(seen) >= limit else 'exhausted'
 
 
+def dead_ends(text, limit=NODE_LIMIT):
+    """届く状態をすべて調べ、そこからゴールへ行けない状態の数を返す。(届く状態の数, 行き止まりの数, 例)"""
+    w = World(text)
+    start = settle(P(w))
+    if start is None:
+        return 0, 0, None
+    states = {key(start): start}
+    back = {}                 # 状態 → その状態へ来られる状態
+    wins = set()              # 1手でゴールできる状態
+    queue = [start]
+    head = 0
+    while head < len(queue) and len(states) < limit:
+        p = queue[head]; head += 1
+        pk = key(p)
+        for act in actions(p):
+            q = apply(p, act)
+            if q is None:
+                continue
+            if q.won:
+                wins.add(pk)
+                continue
+            qk = key(q)
+            back.setdefault(qk, set()).add(pk)
+            if qk not in states:
+                states[qk] = q
+                queue.append(q)
+    good = set(wins)
+    stack = list(wins)
+    while stack:
+        k = stack.pop()
+        for prev in back.get(k, ()):
+            if prev not in good:
+                good.add(prev)
+                stack.append(prev)
+    dead = [k for k in states if k not in good]
+    example = states[dead[0]] if dead else None
+    return len(states), len(dead), example
+
+
+def drop_each(text):
+    """スイッチ・箱・ボタンを1個ずつ外して探し直す。(x, y, 文字, 見つかった手順か None) を返す"""
+    lines = text.split('\n')
+    H = len(lines)
+    out = []
+    for row, line in enumerate(lines):
+        for x, c in enumerate(line):
+            if c in '<>^vB' or '0' <= c <= '9':
+                dropped = lines[:]
+                dropped[row] = line[:x] + ' ' + line[x + 1:]
+                s2, _, _ = search('\n'.join(dropped))
+                out.append((x, H - 1 - row, c, s2))
+    return out
+
+
 def summarize(path):
     """手順を短くまとめる。跳んだ回数と、連続した歩きをまとめた列"""
     out = []
@@ -155,7 +210,15 @@ def summarize(path):
 
 
 def main(argv):
-    drop_each = '--drop-each' in argv
+    drop_flag = '--drop-each' in argv
+    if '--dead-ends' in argv:
+        for path in [a for a in argv if not a.startswith('--')]:
+            total, dead, ex = dead_ends(load(path))
+            where = ''
+            if ex is not None:
+                where = '  e.g. player=(%.1f,%.1f) boxes=%s' % (ex.pos[0], ex.pos[1], [(round(b[0], 1), round(b[1], 1)) for b in ex.boxes])
+            print('%-14s states=%d dead ends=%d%s' % (os.path.basename(path), total, dead, where))
+        return
     paths = [a for a in argv if not a.startswith('--')]
     for path in paths:
         text = load(path)
@@ -167,16 +230,9 @@ def main(argv):
             print('%-14s SOLVED  jumps=%d nodes=%d %.1fs  %s' % (name, jumps, nodes, time.time() - t0, summarize(sol)[:150]))
         else:
             print('%-14s NOT FOUND (%s) nodes=%d %.1fs' % (name, status, nodes, time.time() - t0))
-        if drop_each and sol is not None:
-            w = World(text)
-            lines = text.split('\n')
-            H = len(lines)
-            for (x, y), c in sorted(w.sw.items()):
-                row = H - 1 - y
-                dropped = lines[:]
-                dropped[row] = dropped[row][:x] + ' ' + dropped[row][x + 1:]
-                s2, n2, st2 = search('\n'.join(dropped))
-                verdict = 'still solvable -> this switch is not needed' if s2 is not None else 'needed'
+        if drop_flag and sol is not None:
+            for (x, y, c, s2) in drop_each(text):
+                verdict = 'still solvable -> not needed' if s2 is not None else 'needed'
                 print('    without %s at (%d,%d): %s' % (c, x, y, verdict))
 
 

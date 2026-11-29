@@ -37,13 +37,44 @@ public static class StageManager
     /// </summary>
     public static void GoToHub()
     {
-        StageData hub = StageDatabase.Instance != null ? StageDatabase.Instance.GetHubStage() : null;
+        GoToHub(CurrentWorld);
+    }
+
+    private const string LAST_WORLD_KEY = "LastWorld";
+
+    /// <summary>
+    /// 今いるワールド（1から）。最後に入ったマップ部屋か面のワールドを覚えておく
+    /// </summary>
+    public static int CurrentWorld
+    {
+        get => Mathf.Max(1, PlayerPrefs.GetInt(LAST_WORLD_KEY, 1));
+        private set
+        {
+            PlayerPrefs.SetInt(LAST_WORLD_KEY, Mathf.Max(1, value));
+            PlayerPrefs.Save();
+        }
+    }
+
+    /// <summary>
+    /// そのワールドのマップ部屋へ移動する
+    /// </summary>
+    public static void GoToHub(int world)
+    {
+        StageData hub = StageDatabase.Instance != null ? StageDatabase.Instance.GetHubStage(world) : null;
+        if (hub == null && world != 1 && StageDatabase.Instance != null)
+        {
+            world = 1;
+            hub = StageDatabase.Instance.GetHubStage(world);
+        }
         if (hub == null)
         {
             SceneFlow.Load("StageSelectScene");
             return;
         }
 
+        // 別のワールドから来たときは、前の面の扉ではなく部屋の入口に立たせる
+        if (world != CurrentWorld) HubReturnStage = 0;
+        CurrentWorld = world;
         CurrentStageData = hub;
         SceneFlow.Load(GAME_SCENE);
     }
@@ -241,6 +272,7 @@ public static class StageManager
         CurrentStageData = stageData;
         CurrentStage = stageData.stageNumber;
         if (stageData.isBuiltIn) HubReturnStage = stageData.stageNumber;
+        if (stageData.world > 0) CurrentWorld = stageData.world;
         SceneFlow.Load(GAME_SCENE);
     }
 

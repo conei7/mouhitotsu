@@ -53,6 +53,9 @@ public class CharacterBase : MonoBehaviour
     /// <summary>重力が変わった直後などで動きを止めているか</summary>
     public bool IsPaused => pauseTimer > 0f;
 
+    /// <summary>いま押している左右（-1 / 0 / 1）</summary>
+    public float MoveInput => horizontalInput;
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -102,11 +105,8 @@ public class CharacterBase : MonoBehaviour
             spriteRenderer.flipX = horizontalInput < 0f;
         }
 
-        if (StageDoor.Active != null)
-        {
-            // 扉の前では、ジャンプのキーは「入る」に使う（StageDoor が受け取る）
-        }
-        else if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow))
+        // 扉に入るキー（S / ↓）はジャンプと分けてある。扉の前でも普通に跳べる
+        if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow))
         {
             motor.QueueJump(0f);
         }

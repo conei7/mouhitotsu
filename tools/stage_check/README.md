@@ -12,6 +12,9 @@ python tools/stage_check/world1_8to9.py Assets/Maps/World1
 python tools/stage_check/world1_10.py Assets/Maps/World1
 python tools/stage_check/hub_world1.py Assets/Maps/World1
 python tools/stage_check/hub_doors.py Assets/Maps/World1/hub.txt
+python tools/stage_check/world2.py Assets/Maps/World2
+python tools/stage_check/hub_world2.py Assets/Maps/World2
+python tools/stage_check/search.py --dead-ends Assets/Maps/World2/2-3.txt
 ```
 
 - `CLEAR` はゴールに着いたこと、`DEAD` はトゲに当たったことを表す。`TIMEOUT` は時間切れ。
@@ -28,7 +31,8 @@ python tools/stage_check/hub_doors.py Assets/Maps/World1/hub.txt
 
 ## 注意
 
-- 箱、ボタン、切り替え壁はまだ再現していない。重力スイッチとトゲだけを扱う。
+- 箱・ボタン・切り替え壁も再現している。実機と同じ結果になることを、小さなマップで確かめてある。
+- 当たり判定の位置が1コマ遅れて更新されるところまで、Unity と同じにしてある。
 - `SurfaceMotor.cs` や `GameTuning` の値を変えたら、`stage.py` の先頭の数字も合わせる。
 
 ## 解き方を自動で探す

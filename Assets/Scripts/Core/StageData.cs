@@ -43,6 +43,11 @@ public class StageData
     public bool isHub;
 
     /// <summary>
+    /// どのワールドの面か（1から）。ワールドに入っていない面は 0。読み込むときに付ける
+    /// </summary>
+    [System.NonSerialized] public int world;
+
+    /// <summary>
     /// 組み込みステージかどうか
     /// </summary>
     public bool isBuiltIn;

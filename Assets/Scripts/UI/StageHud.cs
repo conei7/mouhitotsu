@@ -15,6 +15,11 @@ public class StageHud : MonoBehaviour
     [SerializeField] private CanvasGroup introGroup;
     [SerializeField] private float introHold = 0.55f;
     [SerializeField] private float introFade = 0.35f;
+    [Tooltip("しばらく解けずにいるときだけ隅に出す「R やり直し」")]
+    [SerializeField] private TextMeshProUGUI retryHintText;
+    [Tooltip("面に入ってから、やり直しの表示を出すまでの秒数")]
+    [SerializeField] private float retryHintDelay = 15f;
+    [SerializeField] private float retryHintAlpha = 0.55f;
 
     private StageData stage;
 
@@ -32,6 +37,13 @@ public class StageHud : MonoBehaviour
             if (hasHint) hintText.text = stage.hint;
         }
 
+        if (retryHintText != null)
+        {
+            Color c = retryHintText.color;
+            c.a = 0f;
+            retryHintText.color = c;
+        }
+
         if (introGroup != null)
         {
             // やり直すたびに出すとテンポが落ちる。ゴールが名前に隠れるのも毎回になる
@@ -45,6 +57,22 @@ public class StageHud : MonoBehaviour
                 StartCoroutine(PlayIntro());
             }
         }
+    }
+
+    /// <summary>
+    /// 詰んだときに R を思い出せるよう、時間がたってから隅に小さく出す。
+    /// 初めから出すと、画面下のヒントと合わせて2行になってしまう
+    /// </summary>
+    private void UpdateRetryHint()
+    {
+        if (retryHintText == null) return;
+
+        float target = Time.timeSinceLevelLoad >= retryHintDelay ? retryHintAlpha : 0f;
+        Color color = retryHintText.color;
+        if (Mathf.Approximately(color.a, target)) return;
+
+        color.a = Mathf.MoveTowards(color.a, target, Time.unscaledDeltaTime * 2f);
+        retryHintText.color = color;
     }
 
     private IEnumerator PlayIntro()
@@ -64,6 +92,8 @@ public class StageHud : MonoBehaviour
 
     private void Update()
     {
+        UpdateRetryHint();
+
         if (hintText == null || !hintText.gameObject.activeSelf) return;
 
         // ポーズ中は隠す。ポーズ画面の下の操作説明と同じ場所に出ているため

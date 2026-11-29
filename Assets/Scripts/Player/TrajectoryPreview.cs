@@ -30,9 +30,11 @@ public class TrajectoryPreview : MonoBehaviour
 
     private void LateUpdate()
     {
-        // 扉の前ではジャンプのキーが「入る」になるので、予告線は出さない
+        // 扉の前で立ち止まっている間は出さない。真上へ伸びる線が、扉の名前と入るキーの表示に重なる
+        bool waitingAtDoor = StageDoor.Active != null && character != null && character.MoveInput == 0f;
+
         bool show = character != null && character.isActiveAndEnabled && character.IsAlive
-            && character.IsGrounded && !character.IsPaused && StageDoor.Active == null
+            && character.IsGrounded && !character.IsPaused && !waitingAtDoor
             && Time.timeScale > 0f;      // ポーズ中はメニューの後ろに線が透けるので出さない
 
         if (!show)
