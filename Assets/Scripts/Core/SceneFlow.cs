@@ -21,6 +21,9 @@ public class SceneFlow : MonoBehaviour
     private static SceneFlow instance;
     private bool busy;
 
+    /// <summary>直前の切り替えが、やり直しのような速い切り替えだったか</summary>
+    public static bool LastLoadWasFast { get; private set; }
+
     private static SceneFlow Get()
     {
         if (instance != null) return instance;
@@ -42,11 +45,13 @@ public class SceneFlow : MonoBehaviour
         SceneFlow flow = Get();
         if (flow == null || flow.group == null)
         {
+            LastLoadWasFast = fast;
             SceneManager.LoadScene(sceneName);
             return;
         }
 
         if (flow.busy) return;
+        LastLoadWasFast = fast;
         flow.StartCoroutine(flow.Run(sceneName, fast));
     }
 

@@ -32,7 +32,8 @@ public class TrajectoryPreview : MonoBehaviour
     {
         // 扉の前ではジャンプのキーが「入る」になるので、予告線は出さない
         bool show = character != null && character.isActiveAndEnabled && character.IsAlive
-            && character.IsGrounded && !character.IsPaused && StageDoor.Active == null;
+            && character.IsGrounded && !character.IsPaused && StageDoor.Active == null
+            && Time.timeScale > 0f;      // ポーズ中はメニューの後ろに線が透けるので出さない
 
         if (!show)
         {

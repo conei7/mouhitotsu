@@ -18,6 +18,7 @@ MonoBehaviour:
     mapText: 
     mapTextAsset: {fileID: 4900000, guid: 8c186db910cdc1f448c3abed22f236f1, type: 3}
     hint: "Space \u3067\u30B8\u30E3\u30F3\u30D7"
+    hintAfterSwitch: 0
     isHub: 0
     isBuiltIn: 1
     stageNumber: 0
@@ -30,6 +31,7 @@ MonoBehaviour:
     mapText: 
     mapTextAsset: {fileID: 4900000, guid: 4c8f2b87e95b4cb44a18289c2abf31ef, type: 3}
     hint: "Space \u3067\u9762\u3092\u8E74\u308B"
+    hintAfterSwitch: 1
     isHub: 0
     isBuiltIn: 1
     stageNumber: 0
@@ -42,6 +44,7 @@ MonoBehaviour:
     mapText: 
     mapTextAsset: {fileID: 4900000, guid: 6c0e93d4cbaa1f94a9981fbd534fe300, type: 3}
     hint: 
+    hintAfterSwitch: 0
     isHub: 0
     isBuiltIn: 1
     stageNumber: 0
@@ -54,6 +57,7 @@ MonoBehaviour:
     mapText: 
     mapTextAsset: {fileID: 4900000, guid: e1fb3e466b05192448c84582c65a97c5, type: 3}
     hint: 
+    hintAfterSwitch: 0
     isHub: 0
     isBuiltIn: 1
     stageNumber: 0
@@ -66,6 +70,7 @@ MonoBehaviour:
     mapText: 
     mapTextAsset: {fileID: 4900000, guid: 4a6ad04ffd16d6f4da7a5a0fba8ad455, type: 3}
     hint: 
+    hintAfterSwitch: 0
     isHub: 0
     isBuiltIn: 1
     stageNumber: 0
@@ -78,6 +83,7 @@ MonoBehaviour:
     mapText: 
     mapTextAsset: {fileID: 4900000, guid: f5e9d9e53d3096b40aadeb491fd2e15c, type: 3}
     hint: 
+    hintAfterSwitch: 0
     isHub: 0
     isBuiltIn: 1
     stageNumber: 0
@@ -90,6 +96,7 @@ MonoBehaviour:
     mapText: 
     mapTextAsset: {fileID: 4900000, guid: 6a3ae5daa01d8194196fe8bd43497109, type: 3}
     hint: 
+    hintAfterSwitch: 0
     isHub: 0
     isBuiltIn: 1
     stageNumber: 0
@@ -102,6 +109,7 @@ MonoBehaviour:
     mapText: 
     mapTextAsset: {fileID: 4900000, guid: 7e4a66374e5d01a4999d1a613a2c9cf4, type: 3}
     hint: 
+    hintAfterSwitch: 0
     isHub: 0
     isBuiltIn: 1
     stageNumber: 0
@@ -114,6 +122,7 @@ MonoBehaviour:
     mapText: 
     mapTextAsset: {fileID: 4900000, guid: be7cd90473f8c4c49b2be903ab72b41e, type: 3}
     hint: 
+    hintAfterSwitch: 0
     isHub: 0
     isBuiltIn: 1
     stageNumber: 0
@@ -126,6 +135,7 @@ MonoBehaviour:
     mapText: 
     mapTextAsset: {fileID: 4900000, guid: cc0a52d3f587d5d4d9df6417906b6321, type: 3}
     hint: 
+    hintAfterSwitch: 0
     isHub: 0
     isBuiltIn: 1
     stageNumber: 0

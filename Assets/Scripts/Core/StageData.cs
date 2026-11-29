@@ -32,6 +32,12 @@ public class StageData
     public string hint;
 
     /// <summary>
+    /// true なら、重力スイッチを踏んだ後のジャンプでヒントを消す。
+    /// スイッチを踏んでからの操作を教えるヒントが、踏む前のジャンプで消えないようにする
+    /// </summary>
+    public bool hintAfterSwitch;
+
+    /// <summary>
     /// マップ部屋（扉から各面に入る場所）かどうか。ゴールが無くてもよい
     /// </summary>
     public bool isHub;

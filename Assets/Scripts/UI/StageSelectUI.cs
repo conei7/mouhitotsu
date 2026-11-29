@@ -65,11 +65,13 @@ public class StageSelectUI : MonoBehaviour
 
     private void OnStageClicked(string stageId)
     {
+        AudioManager.Instance?.PlaySelect();
         StageManager.GoToStage(stageId);
     }
 
     public void OnBackClicked()
     {
+        AudioManager.Instance?.PlaySelect();
         SceneFlow.Load(titleSceneName);
     }
 }

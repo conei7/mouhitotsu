@@ -16,6 +16,8 @@ class Handler(SimpleHTTPRequestHandler):
         path = self.path.split('?')[0]
         if path.endswith('.gz') or path.endswith('.br'):
             self.send_header('Content-Encoding', 'gzip' if path.endswith('.gz') else 'br')
+        # ビルドし直した後に古いファイルと新しいファイルが混ざると起動で止まる。毎回確かめ直させる
+        self.send_header('Cache-Control', 'no-cache')
         super().end_headers()
 
     def guess_type(self, path):
