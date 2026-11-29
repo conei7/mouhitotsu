@@ -40,6 +40,7 @@
 | `Assets/Maps` | ステージのテキスト |
 | `Assets/Tests/EditMode` | 移動のテスト |
 | `tools/stage_check` | ステージが解けるかを確かめる Python スクリプト |
+| `tools/sfx` | 効果音を作る Python スクリプト |
 | `docs/decisions` | 決めたことの記録 |
 
 仕様は [SPECIFICATION.md](SPECIFICATION.md) にまとめている。

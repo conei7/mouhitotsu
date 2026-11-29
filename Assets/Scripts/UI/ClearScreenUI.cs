@@ -73,6 +73,7 @@ public class ClearScreenUI : MonoBehaviour
     /// </summary>
     public void OnNextStageClick()
     {
+        AudioManager.Instance?.PlaySelect();
         StageManager.GoToNextStage();
     }
 
@@ -81,6 +82,7 @@ public class ClearScreenUI : MonoBehaviour
     /// </summary>
     public void OnRetryClick()
     {
+        AudioManager.Instance?.PlaySelect();
         StageManager.RetryCurrentStage();
     }
 
@@ -89,6 +91,7 @@ public class ClearScreenUI : MonoBehaviour
     /// </summary>
     public void OnHubClick()
     {
+        AudioManager.Instance?.PlaySelect();
         StageManager.GoToHub();
     }
 
@@ -97,6 +100,7 @@ public class ClearScreenUI : MonoBehaviour
     /// </summary>
     public void OnTitleClick()
     {
+        AudioManager.Instance?.PlaySelect();
         SceneFlow.Load(titleSceneName);
     }
 }

@@ -163,6 +163,7 @@ public class CharacterBase : MonoBehaviour
         if (events.Landed)
         {
             squash = Mathf.Clamp(events.LandingSpeed / 15f, 0.3f, 1f);
+            AudioManager.Instance?.PlayLand(Mathf.Clamp(events.LandingSpeed / 20f, 0.25f, 1f));
             // 着地した面に沿って左右へ粒を出す
             Vector2 n = motor.Normal;
             Vector2 feet = motor.Position - n * half;

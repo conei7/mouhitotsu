@@ -299,16 +299,20 @@ public class RuntimeMapLoader : MonoBehaviour
     /// <summary>
     /// 扉を付ける面の向きを探す。床 → 天井 → 左の壁 → 右の壁の順で、隣が壁になっている向きを返す
     /// </summary>
-    private Vector2 FindDoorBase(Vector3 worldPosition)
+    private Vector2 FindDoorBase(Vector3 worldPosition, out Vector2 openDirection)
     {
         float gridSize = mapSettings.gridSize;
         var cell = new Vector2Int(Mathf.RoundToInt(worldPosition.x / gridSize), Mathf.RoundToInt(worldPosition.y / gridSize));
         Vector2Int[] order = { Vector2Int.down, Vector2Int.up, Vector2Int.left, Vector2Int.right };
+        Vector2 baseDirection = Vector2.zero;
+        openDirection = Vector2.zero;
         foreach (Vector2Int dir in order)
         {
-            if (currentSolidCells.Contains(cell + dir)) return dir;
+            if (!currentSolidCells.Contains(cell + dir)) continue;
+            if (baseDirection == Vector2.zero) baseDirection = dir;
+            openDirection -= (Vector2)dir;      // 壁のある側の反対を足していくと、壁のない側が残る
         }
-        return Vector2.down;
+        return baseDirection == Vector2.zero ? Vector2.down : baseDirection;
     }
 
     /// <summary>
@@ -338,7 +342,8 @@ public class RuntimeMapLoader : MonoBehaviour
 
             StageData stage = stages[i];
             doors[i].Setup(stage, StageManager.IsCleared(stage));
-            doors[i].AttachTo(FindDoorBase(doors[i].transform.position));
+            Vector2 baseDirection = FindDoorBase(doors[i].transform.position, out Vector2 openDirection);
+            doors[i].AttachTo(baseDirection, openDirection);
 
             if (stage.stageNumber == StageManager.HubReturnStage)
             {

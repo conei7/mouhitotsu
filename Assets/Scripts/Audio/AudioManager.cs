@@ -17,6 +17,10 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private AudioClip jumpSound;
     [SerializeField] private AudioClip landSound;
     [SerializeField] private AudioClip switchSound;
+    [Tooltip("スイッチを切ったときの音。空なら入れたときと同じ音")]
+    [SerializeField] private AudioClip switchOffSound;
+    [SerializeField] private AudioClip doorSound;
+    [SerializeField] private AudioClip selectSound;
     [SerializeField] private AudioClip goalSound;
     [SerializeField] private AudioClip deathSound;
 
@@ -166,11 +170,12 @@ public class AudioManager : MonoBehaviour
 
     #region SFX
 
-    public void PlaySFX(AudioClip clip)
+    public void PlaySFX(AudioClip clip, float volume = 1f)
     {
         if (sfxSource == null || clip == null) return;
-        
-        sfxSource.PlayOneShot(clip, masterVolume * sfxVolume);
+
+        // 全体と効果音の音量は sfxSource.volume に入れてある。ここで掛けると二重になる
+        sfxSource.PlayOneShot(clip, volume);
     }
 
     // 便利メソッド
@@ -179,14 +184,25 @@ public class AudioManager : MonoBehaviour
         PlaySFX(jumpSound);
     }
 
-    public void PlayLand()
+    /// <summary>strength は着地の強さ（0〜1）。弱い着地ほど小さく鳴らす</summary>
+    public void PlayLand(float strength = 1f)
     {
-        PlaySFX(landSound);
+        PlaySFX(landSound, Mathf.Clamp01(strength));
     }
 
-    public void PlaySwitch()
+    public void PlaySwitch(bool turnedOn = true)
     {
-        PlaySFX(switchSound);
+        PlaySFX(turnedOn || switchOffSound == null ? switchSound : switchOffSound);
+    }
+
+    public void PlayDoor()
+    {
+        PlaySFX(doorSound != null ? doorSound : switchSound);
+    }
+
+    public void PlaySelect()
+    {
+        PlaySFX(selectSound);
     }
 
     public void PlayGoal()

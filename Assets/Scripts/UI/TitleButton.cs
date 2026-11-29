@@ -9,6 +9,7 @@ public class TitleButton : MonoBehaviour
 
     public void OnStartClick()
     {
+        AudioManager.Instance?.PlaySelect();
         // 一度でもクリアしていればマップ部屋へ。初めてなら最初の面をすぐ遊ばせる
         if (StageManager.MaxClearedStage > 0)
         {
@@ -33,6 +34,7 @@ public class TitleButton : MonoBehaviour
     /// </summary>
     public void OnContinueClick()
     {
+        AudioManager.Instance?.PlaySelect();
         int nextStage = StageManager.MaxClearedStage + 1;
         if (nextStage > StageManager.TotalStages)
         {
@@ -46,6 +48,7 @@ public class TitleButton : MonoBehaviour
     /// </summary>
     public void OnStageSelectClick()
     {
+        AudioManager.Instance?.PlaySelect();
         SceneFlow.Load("StageSelectScene");
     }
 
@@ -54,6 +57,7 @@ public class TitleButton : MonoBehaviour
     /// </summary>
     public void OnMapEditorClick()
     {
+        AudioManager.Instance?.PlaySelect();
         SceneFlow.Load(editorSceneName);
     }
 }

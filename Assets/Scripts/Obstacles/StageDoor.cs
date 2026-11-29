@@ -17,11 +17,14 @@ public class StageDoor : MonoBehaviour
     [SerializeField] private Transform upright;
 
     private const float LabelDistance = 0.95f;
-    private const float PromptDistance = 1.6f;
+    private const float CornerLabelDistance = 1.35f;
+    private const float PromptAboveLabel = 0.65f;
 
     private StageData stage;
     private bool playerInside;
     private bool entering;
+    private Vector2 labelDirection = Vector2.up;
+    private float labelDistance = LabelDistance;
 
     /// <summary>プレイヤーが前に立っている扉。無ければ null</summary>
     public static StageDoor Active { get; private set; }
@@ -40,12 +43,18 @@ public class StageDoor : MonoBehaviour
     }
 
     /// <summary>
-    /// 扉を面に付ける。baseDirection は扉の足元が向く先（床なら下、右の壁なら右）
+    /// 扉を面に付ける。baseDirection は扉の足元が向く先（床なら下、右の壁なら右）。
+    /// openDirection は壁のない側。角の扉では斜めになり、文字をそちらへ出す
     /// </summary>
-    public void AttachTo(Vector2 baseDirection)
+    public void AttachTo(Vector2 baseDirection, Vector2 openDirection)
     {
         float angle = Mathf.Atan2(baseDirection.x, -baseDirection.y) * Mathf.Rad2Deg;
         transform.rotation = Quaternion.Euler(0f, 0f, angle);
+
+        if (openDirection.sqrMagnitude < 0.01f) openDirection = -baseDirection;
+        bool corner = Mathf.Abs(openDirection.x) > 0.01f && Mathf.Abs(openDirection.y) > 0.01f;
+        labelDirection = openDirection.normalized;
+        labelDistance = corner ? CornerLabelDistance : LabelDistance;
     }
 
     private void Awake()
@@ -92,28 +101,28 @@ public class StageDoor : MonoBehaviour
     {
         if (entering || stage == null) return;
         entering = true;
-        AudioManager.Instance?.PlaySwitch();
+        AudioManager.Instance?.PlayDoor();
         Effects.Pop(transform, 0.25f, 0.2f);
         StageManager.GoToStage(stage);
     }
 
     private void LateUpdate()
     {
-        // 文字は面から離れる向きに並べ、画面に対してまっすぐに保つ
+        // 文字は壁のない側へ出し、画面に対してまっすぐに保つ。「Space」は面の名前のすぐ上に重ねて置く
         Camera cam = Camera.main;
         float angle = cam != null ? cam.transform.eulerAngles.z : 0f;
         Quaternion facing = Quaternion.Euler(0f, 0f, angle);
-        Vector3 away = transform.up;
+        Vector3 labelPosition = transform.position + (Vector3)(labelDirection * labelDistance);
 
         if (upright != null) upright.rotation = facing;
         if (label != null)
         {
-            label.transform.position = transform.position + away * LabelDistance;
+            label.transform.position = labelPosition;
             label.transform.rotation = facing;
         }
         if (prompt != null)
         {
-            prompt.transform.position = transform.position + away * PromptDistance;
+            prompt.transform.position = labelPosition + facing * Vector3.up * PromptAboveLabel;
             prompt.transform.rotation = facing;
         }
     }

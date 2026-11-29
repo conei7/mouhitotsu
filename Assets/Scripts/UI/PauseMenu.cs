@@ -57,23 +57,27 @@ public class PauseMenu : MonoBehaviour
 
     public void OnResumeClick()
     {
+        AudioManager.Instance?.PlaySelect();
         SetPaused(false);
     }
 
     public void OnRetryClick()
     {
+        AudioManager.Instance?.PlaySelect();
         SetPaused(false);
         StageManager.RetryCurrentStage();
     }
 
     public void OnHubClick()
     {
+        AudioManager.Instance?.PlaySelect();
         SetPaused(false);
         StageManager.GoToHub();
     }
 
     public void OnTitleClick()
     {
+        AudioManager.Instance?.PlaySelect();
         SetPaused(false);
         SceneFlow.Load("TitleScene");
     }

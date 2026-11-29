@@ -1,6 +1,6 @@
 # ワールド1の追加ステージを書き出し、想定の解き方と抜け道を再生で確かめる
 import io, os, sys
-sys.path.insert(0, sys.argv[1])   # stage.py の場所
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stage
 from stage import solve
 
@@ -35,7 +35,7 @@ S['1-5'] = room(22, 12, block(12, 1, 20, 4) + block(1, 6, 10, 6) + [(2, 1, 'S'),
 # 1-6: 無重力。歩く道はトゲでふさがれていて、壁から壁へまっすぐ飛ぶ
 S['1-6'] = room(20, 12, block(15, 6, 18, 6) + [(5, 1, 'S'), (3, 1, '^'), (14, 6, 'X'), (10, 10, 'X'), (18, 8, 'G')])
 
-out = sys.argv[2]
+out = sys.argv[1]
 for k, v in S.items():
     io.open(os.path.join(out, k + '.txt'), 'w', newline='\n').write(v)
     print(k); print(v); print()

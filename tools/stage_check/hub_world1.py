@@ -3,6 +3,7 @@
 #
 # 扉は下にあるものから順に 1, 2, 3... と面を割り当てる（同じ高さなら左から）。
 # 高い所の扉ほど後の面で、その面までに覚えたことを使わないと届かない。
+# いちばん上の3つは天井の高さにある。棚の上から普通に跳んでも届かない（自動探索で確かめた）。
 import io, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stage
@@ -32,13 +33,12 @@ DOORS = [
     (2, 1), (5, 1),              # 1-1, 1-2: 床。何も要らない
     (13, 5), (15, 5), (19, 5),   # 1-3〜1-5: 崖の上。右を足して崖を上がる
     (6, 7), (8, 7),              # 1-6, 1-7: 棚の上。左で打ち消してから跳ぶ
-    (1, 9),                      # 1-8: 左の壁。浮いて壁を歩く
-    (10, 10),                    # 1-9: ぶら下がった足場の下。浮いて棚から真上へ飛ぶ
-    (20, 10),                    # 1-10: 右の壁の高い所。壁から壁へまっすぐ飛ぶ
+    (1, 11),                     # 1-8: 左の壁のいちばん上。浮いて壁を歩く
+    (10, 11),                    # 1-9: 天井。浮いて棚から真上へ飛ぶ
+    (20, 11),                    # 1-10: 右の壁のいちばん上。壁から壁へまっすぐ飛ぶ
 ]
 STRUCTURE = (block(12, 1, 20, 4) +      # 崖（4マス。跳んでは上がれない）
              block(1, 6, 10, 6) +       # 左上の棚
-             [(10, 11, '#')] +          # 天井からぶら下がった足場
              [(3, 1, 'S'),
               (8, 1, '>'),              # 床: 右を足す
               (17, 5, '<'),             # 崖の上: 左を足して打ち消す
@@ -81,15 +81,16 @@ for i in (2, 3, 4):
 for i in (5, 6):
     solve('door %d (shelf): cancel, jump to the shelf' % (i + 1), with_goal(i), to_shelf, maxt=12)
 solve('door 8 (left wall): float, walk up the wall', with_goal(7), to_shelf, maxt=16)
-solve('door 9 (under the hanging block): float, jump straight up from the shelf', with_goal(8), to_shelf + [
+solve('door 9 (ceiling): float, jump straight up from the shelf', with_goal(8), to_shelf + [
     (floating, ('h', 1)),
     (lambda p: floating(p) and on_shelf(p) and p.pos[0] >= 9.7, ('h', 0)),
     (lambda p: floating(p) and on_shelf(p) and p.h == 0 and p.pos[0] >= 9.7, ('jump', 0)),
 ], maxt=16)
-for y0 in (9.4, 9.8):
+for y0 in (9.0, 9.6, 10.0):
     solve('door 10 (right wall): fly from the left wall at y>=%.1f' % y0, with_goal(9), to_shelf + [
         (lambda p, y0=y0: floating(p) and p.gr and p.n == (1, 0) and p.pos[1] >= y0, ('h', 0)),
         (lambda p: floating(p) and p.h == 0 and p.gr and p.n == (1, 0), ('jump', 0)),
+        (lambda p: floating(p) and p.gr and p.n == (-1, 0), ('h', 1)),
     ], maxt=20)
 
 print('--- 手順を飛ばすと届かないこと')

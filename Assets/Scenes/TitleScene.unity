@@ -2356,9 +2356,12 @@ MonoBehaviour:
   bgmSource: {fileID: 0}
   sfxSource: {fileID: 0}
   jumpSound: {fileID: 8300000, guid: 6786d7e9a066f4a4e962ea6731ce7d26, type: 3}
-  landSound: {fileID: 0}
-  switchSound: {fileID: 0}
-  goalSound: {fileID: 0}
+  landSound: {fileID: 8300000, guid: 3d626ea1d63086d438df953e3d075f0e, type: 3}
+  switchSound: {fileID: 8300000, guid: a42e4c2379687b9478537267c0ea0b34, type: 3}
+  switchOffSound: {fileID: 8300000, guid: 24dc0fa1d9fe0d14a82d0a00dec0fcb8, type: 3}
+  doorSound: {fileID: 8300000, guid: f6c4d0f2d98a8224ea6f16b15fb8a861, type: 3}
+  selectSound: {fileID: 8300000, guid: 4b8af7bfcda8bde44866fa3eb5b9ad52, type: 3}
+  goalSound: {fileID: 8300000, guid: 585c0eaebe36ba7478c4c9d3c00d467d, type: 3}
   deathSound: {fileID: 8300000, guid: 7cde7d9fcd1c181489e6db0cca4d39cc, type: 3}
   mainBGM: {fileID: 8300000, guid: ce68b4f9647832044a07c826e8f6c36e, type: 3}
 --- !u!4 &1307726276

@@ -6,7 +6,7 @@
 
 ```
 python tools/stage_check/world1_1to3.py Assets/Maps/World1
-python tools/stage_check/world1_4to6.py tools/stage_check Assets/Maps/World1
+python tools/stage_check/world1_4to6.py Assets/Maps/World1
 python tools/stage_check/world1_7.py Assets/Maps/World1
 python tools/stage_check/world1_8to9.py Assets/Maps/World1
 python tools/stage_check/world1_10.py Assets/Maps/World1
@@ -31,15 +31,15 @@ python tools/stage_check/hub_world1.py Assets/Maps/World1
 
 ## 解き方を自動で探す
 
-`search.py` は、歩く・跳ぶの組み合わせを順に試して、ゴールに届く手順があるかを調べる。
+`search.py` は歩く・跳ぶの組み合わせを順に試して、ゴールに届く手順があるかを調べる。
 
 ```
 python tools/stage_check/search.py Assets/Maps/World1/1-5.txt
 python tools/stage_check/search.py --drop-each Assets/Maps/World1/1-5.txt
 ```
 
-- `SOLVED` は手順が見つかったこと。後ろの文字は手順の要約（`R` 右へ歩く、`JR` 右へ走って跳ぶ、`J` その場で跳ぶ）。
+- `SOLVED` は手順が見つかったこと。後ろの文字は手順の要約。`R` は右へ歩く。`JR` は右向きの走りジャンプ。`J` はその場ジャンプ。
 - `--drop-each` はスイッチを1個ずつ外して探し直す。外しても解けるなら、そのスイッチ無しの抜け道がある。
 - 空中でスイッチに触れるような、手で考えると見落とす経路も見つかる。
-- 歩く刻みは約0.33マス。見つからなくても解けないとは限らない。
+- 歩く刻みは約0.33マス。もっと細かい位置合わせが要る手順は見つけられない。
 - 圧縮形式（`M2|...`）のマップもそのまま読める。
