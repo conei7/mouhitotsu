@@ -52,7 +52,7 @@ public class StageSelectUI : MonoBehaviour
             Transform clearMark = btnObj.transform.Find("ClearMark");
             if (clearMark != null)
             {
-                bool cleared = stage.isBuiltIn && stage.stageNumber <= StageManager.MaxClearedStage;
+                bool cleared = StageManager.IsCleared(stage);
                 clearMark.gameObject.SetActive(cleared);
             }
 

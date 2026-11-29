@@ -15,6 +15,8 @@
 - 移動の計算: `Assets/Scripts/Movement/SurfaceMotor.cs`。テスト: `Assets/Tests/EditMode`。
 - 調整値: `Assets/Resources/GameTuning.asset`。配色: `Assets/Resources/VisualTheme.asset`。
 - ステージの並び: `Assets/Resources/StageCatalog.asset`。マップ: `Assets/Maps`。
+- マップ部屋: `Assets/Maps/World1/hub.txt`。扉は `Assets/Prefabs/StageDoor.prefab`。
+- 画面の文字のフォント: `Assets/Fonts/NotoSansJP-SemiBold SDF.asset`。
 
 ## 守ること
 
@@ -30,3 +32,6 @@
 - キーボードなしで操作するには `CharacterBase.SetAutomation(move)` を使う。ジャンプは `AutomationJump(diagonal)`。
 - スクリーンショットは同じ名前だと上書きされず、`-1` が付いた別名になる。
 - マップエディタの自動保存は PlayerPrefs にある。テストで上書きしないよう気を付ける。
+- 作業用のスクリプトをプロジェクトの `Temp/` に置かない。Editor の終了と起動で消える。
+- スクリプトを足すときは、Editor が起動する前にコンパイルが通る状態にしておく。通らないと起動時の確認で止まる。
+- クリアの記録は PlayerPrefs の `Cleared_<面のID>`。確認で付けた記録は消しておく。

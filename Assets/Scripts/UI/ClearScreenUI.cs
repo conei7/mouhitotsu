@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using TMPro;
 
@@ -11,6 +12,8 @@ public class ClearScreenUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI stageText;
     [SerializeField] private TextMeshProUGUI messageText;
     [SerializeField] private GameObject nextStageButton;
+    [Tooltip("次の面が無いときに選んでおくボタン")]
+    [SerializeField] private GameObject hubButton;
 
     [Header("Scene Names")]
     [SerializeField] private string titleSceneName = "TitleScene";
@@ -49,6 +52,12 @@ public class ClearScreenUI : MonoBehaviour
         {
             nextStageButton.SetActive(hasNextStage);
         }
+
+        // 次の面が無いときは「マップへ」を選んでおく。キーボードだけで進めるように
+        if (!hasNextStage && hubButton != null && EventSystem.current != null)
+        {
+            EventSystem.current.SetSelectedGameObject(hubButton);
+        }
     }
 
     private void Update()
@@ -73,6 +82,14 @@ public class ClearScreenUI : MonoBehaviour
     public void OnRetryClick()
     {
         StageManager.RetryCurrentStage();
+    }
+
+    /// <summary>
+    /// マップ部屋へ戻るボタン
+    /// </summary>
+    public void OnHubClick()
+    {
+        StageManager.GoToHub();
     }
 
     /// <summary>

@@ -30,8 +30,9 @@ public class TrajectoryPreview : MonoBehaviour
 
     private void LateUpdate()
     {
+        // 扉の前ではジャンプのキーが「入る」になるので、予告線は出さない
         bool show = character != null && character.isActiveAndEnabled && character.IsAlive
-            && character.IsGrounded && !character.IsPaused;
+            && character.IsGrounded && !character.IsPaused && StageDoor.Active == null;
 
         if (!show)
         {

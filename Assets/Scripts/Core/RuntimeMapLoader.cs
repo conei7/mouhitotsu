@@ -130,7 +130,7 @@ public class RuntimeMapLoader : MonoBehaviour
 
         // 現在のステージ情報を保存
         currentStageId = stageData.id;
-        StageManager.CurrentStageId = stageData.id;
+        if (!stageData.isHub) StageManager.CurrentStageId = stageData.id;
         StageManager.CurrentStageData = stageData;
         StageManager.LastPlayedScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
 
@@ -286,6 +286,44 @@ public class RuntimeMapLoader : MonoBehaviour
             if (group != null)
             {
                 group.InitializeFromChildren();
+            }
+        }
+
+        if (stageData.isHub) SetupDoors();
+    }
+
+    /// <summary>
+    /// マップ部屋の扉に面を割り当てる。下の段の左から順に 1, 2, 3...
+    /// 戻ってきたときは、直前に遊んだ面の扉の前に立たせる
+    /// </summary>
+    private void SetupDoors()
+    {
+        var doors = new List<StageDoor>(objectsContainer.GetComponentsInChildren<StageDoor>());
+        doors.Sort((a, b) =>
+        {
+            int byY = a.transform.position.y.CompareTo(b.transform.position.y);
+            return byY != 0 ? byY : a.transform.position.x.CompareTo(b.transform.position.x);
+        });
+
+        StageDatabase database = StageDatabase.Instance;
+        List<StageData> stages = database != null ? database.GetBuiltInStages() : new List<StageData>();
+        int count = database != null ? database.CatalogStageCount : 0;
+
+        for (int i = 0; i < doors.Count; i++)
+        {
+            if (i >= count || i >= stages.Count)
+            {
+                doors[i].gameObject.SetActive(false);
+                continue;
+            }
+
+            StageData stage = stages[i];
+            doors[i].Setup(stage, StageManager.IsCleared(stage));
+
+            if (stage.stageNumber == StageManager.HubReturnStage)
+            {
+                var player = objectsContainer.GetComponentInChildren<CharacterBase>();
+                if (player != null) player.transform.position = doors[i].transform.position;
             }
         }
     }

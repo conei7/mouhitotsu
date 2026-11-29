@@ -76,7 +76,7 @@ public class GameManager : MonoBehaviour
     private void Update()
     {
         // Esc: タイトルではアプリ終了、それ以外はタイトルへ戻る（エディタのテストプレイ中は EditorManager が扱う）
-        if (Input.GetKeyDown(KeyCode.Escape) && !StageManager.IsEditorTestPlay)
+        if (Input.GetKeyDown(KeyCode.Escape) && !StageManager.IsEditorTestPlay && PauseMenu.Instance == null)
         {
             string active = SceneManager.GetActiveScene().name;
             if (active == titleSceneName)
@@ -100,7 +100,7 @@ public class GameManager : MonoBehaviour
         }
 
         // リトライ（いつでも可能）
-        if (Input.GetKeyDown(KeyCode.R))
+        if (Input.GetKeyDown(KeyCode.R) && Time.timeScale > 0f)
         {
             Retry();
             return;

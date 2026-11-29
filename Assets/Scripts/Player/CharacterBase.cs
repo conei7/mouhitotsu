@@ -89,7 +89,7 @@ public class CharacterBase : MonoBehaviour
 
     private void Update()
     {
-        if (!IsAlive) return;
+        if (!IsAlive || Time.timeScale == 0f) return;
 
         horizontalInput = 0f;
         if (automated) horizontalInput = automatedMove;
@@ -102,7 +102,11 @@ public class CharacterBase : MonoBehaviour
             spriteRenderer.flipX = horizontalInput < 0f;
         }
 
-        if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow))
+        if (StageDoor.Active != null)
+        {
+            // 扉の前では、ジャンプのキーは「入る」に使う（StageDoor が受け取る）
+        }
+        else if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow))
         {
             motor.QueueJump(0f);
         }

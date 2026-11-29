@@ -23,6 +23,32 @@ public static class StageManager
     public const string GAME_SCENE = "GameScene";
 
     /// <summary>
+    /// マップ部屋に戻ったとき、どの面の扉の前に立たせるか
+    /// </summary>
+    public static int HubReturnStage { get; set; }
+
+    /// <summary>
+    /// 今いるのがマップ部屋かどうか
+    /// </summary>
+    public static bool IsInHub => CurrentStageData != null && CurrentStageData.isHub;
+
+    /// <summary>
+    /// マップ部屋へ移動する。マップ部屋が無ければステージ選択の画面へ
+    /// </summary>
+    public static void GoToHub()
+    {
+        StageData hub = StageDatabase.Instance != null ? StageDatabase.Instance.GetHubStage() : null;
+        if (hub == null)
+        {
+            SceneFlow.Load("StageSelectScene");
+            return;
+        }
+
+        CurrentStageData = hub;
+        SceneFlow.Load(GAME_SCENE);
+    }
+
+    /// <summary>
     /// 現在のステージID（動的生成用）
     /// </summary>
     public static string CurrentStageId
@@ -96,8 +122,25 @@ public static class StageManager
     /// <summary>
     /// 現在のステージをクリア
     /// </summary>
+    private const string CLEARED_PREFIX = "Cleared_";
+
+    /// <summary>
+    /// その面をクリアしたことがあるか。面ごとに覚えておく（好きな順で遊べるため）
+    /// </summary>
+    public static bool IsCleared(StageData stage)
+    {
+        return stage != null && !string.IsNullOrEmpty(stage.id)
+            && PlayerPrefs.GetInt(CLEARED_PREFIX + stage.id, 0) == 1;
+    }
+
     public static void ClearCurrentStage()
     {
+        if (CurrentStageData != null && !CurrentStageData.isHub && !string.IsNullOrEmpty(CurrentStageData.id))
+        {
+            PlayerPrefs.SetInt(CLEARED_PREFIX + CurrentStageData.id, 1);
+            PlayerPrefs.Save();
+        }
+
         if (CurrentStageData != null && CurrentStageData.isBuiltIn)
         {
             if (CurrentStageData.stageNumber > MaxClearedStage)
@@ -197,6 +240,7 @@ public static class StageManager
         CurrentStageId = stageData.id;
         CurrentStageData = stageData;
         CurrentStage = stageData.stageNumber;
+        if (stageData.isBuiltIn) HubReturnStage = stageData.stageNumber;
         SceneFlow.Load(GAME_SCENE);
     }
 

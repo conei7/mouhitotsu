@@ -316,6 +316,7 @@ MonoBehaviour:
   stageText: {fileID: 1717813122}
   messageText: {fileID: 540595046}
   nextStageButton: {fileID: 577160529}
+  hubButton: {fileID: 2012339339}
   titleSceneName: TitleScene
   editorSceneName: EditorScene
 --- !u!4 &90221444
@@ -484,14 +485,14 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u30AF\u30EA\u30A2"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b32925a8988f5814793a5d67bc3b826a, type: 2}
-  m_sharedMaterial: {fileID: 1223161518342562581, guid: b32925a8988f5814793a5d67bc3b826a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 1c54e9699f801984ab907dd44d603feb, type: 2}
+  m_sharedMaterial: {fileID: 7116200298157875029, guid: 1c54e9699f801984ab907dd44d603feb, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4281435904
+    rgba: 4290965614
   m_fontColor: {r: 0.43137255, g: 0.9411765, b: 0.7607843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -1102,14 +1103,14 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u3082\u30461\u56DE"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b32925a8988f5814793a5d67bc3b826a, type: 2}
-  m_sharedMaterial: {fileID: 1223161518342562581, guid: b32925a8988f5814793a5d67bc3b826a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 1c54e9699f801984ab907dd44d603feb, type: 2}
+  m_sharedMaterial: {fileID: 7116200298157875029, guid: 1c54e9699f801984ab907dd44d603feb, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4281479730
+    rgba: 4294964722
   m_fontColor: {r: 0.9490196, g: 0.9607843, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -1133,7 +1134,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 1
+  m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -1236,14 +1237,14 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u3064\u304E\u3078"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b32925a8988f5814793a5d67bc3b826a, type: 2}
-  m_sharedMaterial: {fileID: 1223161518342562581, guid: b32925a8988f5814793a5d67bc3b826a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 1c54e9699f801984ab907dd44d603feb, type: 2}
+  m_sharedMaterial: {fileID: 7116200298157875029, guid: 1c54e9699f801984ab907dd44d603feb, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4281479730
+    rgba: 4281013778
   m_fontColor: {r: 0.07058824, g: 0.08627451, b: 0.16862746, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -1267,7 +1268,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 1
+  m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -1370,14 +1371,14 @@ MonoBehaviour:
       m_Calls: []
   m_text: 1-1
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b32925a8988f5814793a5d67bc3b826a, type: 2}
-  m_sharedMaterial: {fileID: 1223161518342562581, guid: b32925a8988f5814793a5d67bc3b826a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 1c54e9699f801984ab907dd44d603feb, type: 2}
+  m_sharedMaterial: {fileID: 7116200298157875029, guid: 1c54e9699f801984ab907dd44d603feb, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4281501440
+    rgba: 4290286474
   m_fontColor: {r: 0.5411765, g: 0.5764706, b: 0.72156864, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -1401,7 +1402,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 1
+  m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -1502,16 +1503,16 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u30BF\u30A4\u30C8\u30EB\u3078"
+  m_text: "\u30DE\u30C3\u30D7\u3078"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b32925a8988f5814793a5d67bc3b826a, type: 2}
-  m_sharedMaterial: {fileID: 1223161518342562581, guid: b32925a8988f5814793a5d67bc3b826a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 1c54e9699f801984ab907dd44d603feb, type: 2}
+  m_sharedMaterial: {fileID: 7116200298157875029, guid: 1c54e9699f801984ab907dd44d603feb, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4281479730
+    rgba: 4294964722
   m_fontColor: {r: 0.9490196, g: 0.9607843, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -1535,7 +1536,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 1
+  m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -1678,11 +1679,11 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 90221443}
         m_TargetAssemblyTypeName: ClearScreenUI, Assembly-CSharp
-        m_MethodName: OnTitleClick
-        m_Mode: 1
+        m_MethodName: OnHubClick
+        m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_ObjectArgumentAssemblyTypeName: 
           m_IntArgument: 0
           m_FloatArgument: 0
           m_StringArgument: 

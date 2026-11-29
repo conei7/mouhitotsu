@@ -32,6 +32,11 @@ public class StageData
     public string hint;
 
     /// <summary>
+    /// マップ部屋（扉から各面に入る場所）かどうか。ゴールが無くてもよい
+    /// </summary>
+    public bool isHub;
+
+    /// <summary>
     /// 組み込みステージかどうか
     /// </summary>
     public bool isBuiltIn;
@@ -152,7 +157,7 @@ public class StageData
             return false;
         }
 
-        if (!hasGoal)
+        if (!hasGoal && !isHub)
         {
             errorMessage = "ゴール(G)がありません";
             return false;

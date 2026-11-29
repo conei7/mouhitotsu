@@ -9,6 +9,13 @@ public class TitleButton : MonoBehaviour
 
     public void OnStartClick()
     {
+        // 一度でもクリアしていればマップ部屋へ。初めてなら最初の面をすぐ遊ばせる
+        if (StageManager.MaxClearedStage > 0)
+        {
+            StageManager.GoToHub();
+            return;
+        }
+
         if (GameManager.Instance != null)
         {
             GameManager.Instance.StartGame();

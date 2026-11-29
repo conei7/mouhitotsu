@@ -51,6 +51,9 @@ public class StageDatabase : MonoBehaviour
             }
         }
 
+        CatalogStageCount = combined.Count;
+        stageCatalog = catalog;
+
         if (inspectorBuiltInStages != null)
         {
             for (int i = 0; i < inspectorBuiltInStages.Length; i++)
@@ -102,6 +105,32 @@ public class StageDatabase : MonoBehaviour
             Debug.LogWarning("Built-in stages file not found. Creating default stages.");
             CreateDefaultBuiltInStages();
         }
+    }
+
+    private StageCatalog stageCatalog;
+
+    /// <summary>
+    /// 一覧データ（StageCatalog）から読んだ面の数。マップ部屋の扉はこの面に割り当てる
+    /// </summary>
+    public int CatalogStageCount { get; private set; }
+
+    /// <summary>
+    /// マップ部屋のステージデータ。マップが設定されていなければ null
+    /// </summary>
+    public StageData GetHubStage()
+    {
+        if (stageCatalog == null || stageCatalog.hubMap == null) return null;
+
+        return new StageData
+        {
+            id = "hub",
+            name = stageCatalog.hubName,
+            mapText = "",
+            mapTextAsset = stageCatalog.hubMap,
+            isBuiltIn = false,
+            isHub = true,
+            cameraSize = 0f,
+        };
     }
 
     /// <summary>
@@ -222,6 +251,9 @@ public class StageDatabase : MonoBehaviour
     {
         var current = builtInStages.FirstOrDefault(s => s.id == currentId);
         if (current == null) return null;
+
+        // ワールドの最後の面で止める。その後ろにある以前のステージへは自動で進まない
+        if (CatalogStageCount > 0 && current.stageNumber == CatalogStageCount) return null;
 
         return builtInStages
             .OrderBy(s => s.stageNumber)
