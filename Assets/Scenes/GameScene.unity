@@ -143,7 +143,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!212 &149314613
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -374,6 +374,8 @@ MonoBehaviour:
   mapSettings: {fileID: 11400000, guid: cbe8e4ceabfe86c498b46debb19b9a37, type: 2}
   mainCamera: {fileID: 2105185151}
   cameraPadding: 1
+  maxRoomCameraSize: 14
+  followCameraSize: 7
   isLoaded: 0
   currentStageId: 
 --- !u!1 &1788642082
@@ -514,8 +516,8 @@ Camera:
   m_GameObject: {fileID: 2105185149}
   m_Enabled: 1
   serializedVersion: 2
-  m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.101960786, g: 0.101960786, b: 0.18039216, a: 0}
+  m_ClearFlags: 2
+  m_BackGroundColor: {r: 0.07058824, g: 0.08627451, b: 0.16862746, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -586,6 +588,8 @@ MonoBehaviour:
   rotationSpeed: 5
   followPlayer: 1
   followSpeed: 5
+  roomPadding: 1
+  zoomSpeed: 6
   player: {fileID: 0}
 --- !u!1001 &7149226684852298166
 PrefabInstance:

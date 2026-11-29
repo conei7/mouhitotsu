@@ -31,6 +31,10 @@ public class CharacterBase : MonoBehaviour
     private Vector2 visualOffset;
     private bool automated;
     private float automatedMove;
+    private float squash;          // 正: つぶれる（着地）、負: 伸びる（ジャンプ）
+    private float deathTime;
+    private const float DeathAnimTime = 0.25f;
+    private Vector3 visualBaseScale = Vector3.one;
 
     public bool IsGrounded => motor != null && motor.Grounded;
     public bool IsZeroGravity { get; private set; }
@@ -51,6 +55,7 @@ public class CharacterBase : MonoBehaviour
         rb.freezeRotation = true;
 
         if (spriteRenderer == null) spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        if (visual != null) visualBaseScale = visual.localScale;
 
         tuning = GameTuning.Instance;
         half = boxCollider.size.x * Mathf.Abs(transform.lossyScale.x) * 0.5f;
@@ -71,6 +76,7 @@ public class CharacterBase : MonoBehaviour
         hasLastGravity = false;
         pauseTimer = 0f;
         visualOffset = Vector2.zero;
+        squash = 0f;
     }
 
     private void Update()
@@ -131,7 +137,15 @@ public class CharacterBase : MonoBehaviour
         SurfaceMotor.StepEvents events = motor.Step(horizontalInput, slowInput, gravity, dt);
         transform.position = new Vector3(motor.Position.x, motor.Position.y, transform.position.z);
 
-        if (events.Jumped) AudioManager.Instance?.PlayJump();
+        if (events.Jumped)
+        {
+            AudioManager.Instance?.PlayJump();
+            squash = -0.8f;
+        }
+        if (events.Landed)
+        {
+            squash = Mathf.Clamp(events.LandingSpeed / 15f, 0.3f, 1f);
+        }
     }
 
     private void LateUpdate()
@@ -154,6 +168,15 @@ public class CharacterBase : MonoBehaviour
             return;
         }
 
+        if (!IsAlive)
+        {
+            // やられたら少しふくらんで消える
+            float k = Mathf.Clamp01((Time.time - deathTime) / DeathAnimTime);
+            visual.localScale = visualBaseScale * (1f + 0.8f * k);
+            SetVisualAlpha(1f - k);
+            return;
+        }
+
         Vector2 gravity = GetCurrentGravity();
         Vector2 target = Vector2.zero;
         if (motor.Grounded && gravity.sqrMagnitude >= 0.01f)
@@ -164,8 +187,18 @@ public class CharacterBase : MonoBehaviour
         }
         visualOffset = Vector2.Lerp(visualOffset, target, 1f - Mathf.Exp(-20f * Time.deltaTime));
 
+        // つぶれ・伸び。つぶれたぶん足元へ寄せて、浮いて見えないようにする
+        squash = Mathf.Lerp(squash, 0f, 1f - Mathf.Exp(-12f * Time.deltaTime));
+        float stretch = 0.25f * squash;
+        Vector3 scale = visualBaseScale;
+        scale.x *= 1f + stretch;
+        scale.y *= 1f - stretch;
+        Vector2 screenUp = rotation * Vector3.up;
+        Vector2 squashOffset = -screenUp * (half * stretch);
+
         visual.rotation = rotation;
-        visual.position = transform.position + (Vector3)visualOffset;
+        visual.localScale = scale;
+        visual.position = transform.position + (Vector3)(visualOffset + squashOffset);
     }
 
     /// <summary>
@@ -183,6 +216,14 @@ public class CharacterBase : MonoBehaviour
         motor.Position = transform.position;
         return motor.PredictJump(horizontalInput, slowInput, 0f, GetCurrentGravity(), Time.fixedDeltaTime, maxSteps,
             points, out landNormal);
+    }
+
+    private void SetVisualAlpha(float alpha)
+    {
+        if (spriteRenderer == null) return;
+        Color c = spriteRenderer.color;
+        c.a = alpha;
+        spriteRenderer.color = c;
     }
 
     private Vector2 GetCurrentGravity()
@@ -222,6 +263,7 @@ public class CharacterBase : MonoBehaviour
     {
         if (!IsAlive) return;
         IsAlive = false;
+        deathTime = Time.time;
         AudioManager.Instance?.PlayDeath();
 
         // テストプレイ中は EditorManager が死亡を検知してリトライする
@@ -241,6 +283,8 @@ public class CharacterBase : MonoBehaviour
         IsAlive = true;
         IsInGoal = false;
         gameObject.SetActive(true);
+        SetVisualAlpha(1f);
+        if (visual != null) visual.localScale = visualBaseScale;
         ResetMotion();
     }
 }

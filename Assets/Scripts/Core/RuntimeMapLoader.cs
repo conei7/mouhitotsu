@@ -19,6 +19,12 @@ public class RuntimeMapLoader : MonoBehaviour
     [Tooltip("カメラの余白")]
     public float cameraPadding = 1f;
 
+    [Tooltip("部屋全体を映すモードにする上限。45°傾けたときに必要な大きさがこれ以下なら全体を映す")]
+    public float maxRoomCameraSize = 14f;
+
+    [Tooltip("部屋全体が入らないステージでプレイヤーを追うときの大きさ")]
+    public float followCameraSize = 7f;
+
     [Header("Generated Objects Container")]
     private Transform objectsContainer;
 
@@ -166,6 +172,9 @@ public class RuntimeMapLoader : MonoBehaviour
         // 切替壁用のCompositeCollider2Dコンテナ（チャンネル別）
         Dictionary<int, GameObject> toggleWallContainers = new Dictionary<int, GameObject>();
 
+        // 壁のマス（乗れる面のふちを光らせるのに使う）
+        var solidCells = new HashSet<Vector2Int>();
+
         for (int x = 0; x < width; x++)
         {
             for (int y = 0; y < height; y++)
@@ -182,6 +191,7 @@ public class RuntimeMapLoader : MonoBehaviour
                     if (symbol == '#')
                     {
                         parent = wallContainer.transform;
+                        solidCells.Add(new Vector2Int(x, y));
                     }
                     else if (MapSettings.IsToggleableWall(symbol))
                     {
@@ -257,6 +267,8 @@ public class RuntimeMapLoader : MonoBehaviour
             }
         }
 
+        SurfaceHighlighter.Create(objectsContainer, solidCells, gridSize, Vector2.zero);
+
         // 切替壁グループを一括初期化
         foreach (var container in toggleWallContainers.Values)
         {
@@ -283,6 +295,30 @@ public class RuntimeMapLoader : MonoBehaviour
         float gridSize = mapSettings.gridSize;
         float mapWidth = stageData.Width * gridSize;
         float mapHeight = stageData.Height * gridSize;
+
+        mainCamera.backgroundColor = VisualTheme.Instance.background;
+
+        // cameraSize が 0 のステージは部屋全体を映す。傾けても入りきる大きさのときだけ
+        var gravityCamera = mainCamera.GetComponent<GravityCamera>();
+        if (gravityCamera != null)
+        {
+            float tilted = (mapWidth + mapHeight) / (2f * Mathf.Sqrt(2f)) + cameraPadding;
+            if (stageData.cameraSize <= 0 && tilted <= maxRoomCameraSize)
+            {
+                Vector2 center = new Vector2(
+                    (mapWidth / 2f) - (gridSize / 2f) + stageData.cameraOffsetX,
+                    (mapHeight / 2f) - (gridSize / 2f) + stageData.cameraOffsetY);
+                gravityCamera.FrameRoom(center, new Vector2(mapWidth, mapHeight));
+                return;
+            }
+
+            gravityCamera.FollowPlayer();
+            if (stageData.cameraSize <= 0)
+            {
+                mainCamera.orthographicSize = followCameraSize;
+                return;
+            }
+        }
 
         // カメラサイズ（自動計算または手動設定）
         float cameraSize;

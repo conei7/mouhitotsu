@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -17,6 +18,10 @@ public class GameManager : MonoBehaviour
     [SerializeField] private string gameOverSceneName = "GameOverScene";
     [SerializeField] private string titleSceneName = "TitleScene";
     [SerializeField] private string editorSceneName = "EditorScene";
+
+    [Header("Retry")]
+    [Tooltip("やられてから同じステージをやり直すまでの時間（秒）")]
+    [SerializeField] private float deathRetryDelay = 0.6f;
 
     private bool isGameOver = false;
     private CharacterBase currentPlayer;
@@ -102,7 +107,17 @@ public class GameManager : MonoBehaviour
     {
         if (isGameOver) return;
         isGameOver = true;
-        SceneManager.LoadScene(gameOverSceneName);
+        StartCoroutine(RetryAfterDeath());
+    }
+
+    /// <summary>
+    /// やられたら同じステージをすぐやり直す。画面を挟まず、試行のテンポを保つ
+    /// </summary>
+    private IEnumerator RetryAfterDeath()
+    {
+        yield return new WaitForSeconds(deathRetryDelay);
+        isGameOver = false;
+        StageManager.RetryCurrentStage();
     }
 
     public void GameClear()

@@ -16,11 +16,61 @@ public class GravityCamera : MonoBehaviour
     [Tooltip("追従のスムーズさ")]
     [SerializeField] private float followSpeed = 5f;
 
+    [Header("Room")]
+    [Tooltip("部屋全体を映すときの外側の余白（マス）")]
+    [SerializeField] private float roomPadding = 1f;
+    [Tooltip("拡大縮小のスムーズさ")]
+    [SerializeField] private float zoomSpeed = 6f;
+
     [Header("References")]
     [SerializeField] private Transform player;
 
     private CharacterBase character;
+    private Camera cam;
     private float targetRotation = 0f;
+    private bool roomMode;
+    private Vector2 roomCenter;
+    private Vector2 roomSize;
+
+    private void Awake()
+    {
+        cam = GetComponent<Camera>();
+    }
+
+    /// <summary>
+    /// 部屋全体を映す。傾いても全体が入るように自動で引く
+    /// </summary>
+    public void FrameRoom(Vector2 center, Vector2 size)
+    {
+        roomMode = true;
+        roomCenter = center;
+        roomSize = size;
+        transform.position = new Vector3(center.x, center.y, transform.position.z);
+        if (cam == null) cam = GetComponent<Camera>();
+        if (cam != null) cam.orthographicSize = RequiredSize(targetRotation);
+    }
+
+    /// <summary>
+    /// プレイヤーを追うモードに戻す
+    /// </summary>
+    public void FollowPlayer()
+    {
+        roomMode = false;
+    }
+
+    /// <summary>
+    /// その角度で部屋全体が画面に入る大きさ
+    /// </summary>
+    public float RequiredSize(float rotationDegrees)
+    {
+        float rad = rotationDegrees * Mathf.Deg2Rad;
+        float sin = Mathf.Abs(Mathf.Sin(rad));
+        float cos = Mathf.Abs(Mathf.Cos(rad));
+        float halfHeight = (roomSize.x * sin + roomSize.y * cos) * 0.5f + roomPadding;
+        float halfWidth = (roomSize.x * cos + roomSize.y * sin) * 0.5f + roomPadding;
+        float aspect = cam != null ? cam.aspect : 16f / 9f;
+        return Mathf.Max(halfHeight, halfWidth / aspect);
+    }
 
     private void Start()
     {
@@ -52,9 +102,26 @@ public class GravityCamera : MonoBehaviour
 
         UpdateRotation();
 
-        if (followPlayer && player != null)
+        if (roomMode)
+        {
+            UpdateRoom();
+        }
+        else if (followPlayer && player != null)
         {
             UpdatePosition();
+        }
+    }
+
+    private void UpdateRoom()
+    {
+        Vector3 targetPos = new Vector3(roomCenter.x, roomCenter.y, transform.position.z);
+        float t = 1f - Mathf.Exp(-followSpeed * Time.deltaTime);
+        transform.position = Vector3.Lerp(transform.position, targetPos, t);
+
+        if (cam != null)
+        {
+            float z = 1f - Mathf.Exp(-zoomSpeed * Time.deltaTime);
+            cam.orthographicSize = Mathf.Lerp(cam.orthographicSize, RequiredSize(targetRotation), z);
         }
     }
 

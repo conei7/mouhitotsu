@@ -656,6 +656,12 @@ public class EditorManager : MonoBehaviour
             boxCollider.usedByComposite = true;
         }
 
+        if (tileType == '#')
+        {
+            SurfaceHighlighter.Create(compositeWallObject.transform, new HashSet<Vector2Int>(positions), 1f,
+                GridSystem.Instance.GridToWorld(Vector2Int.zero));
+        }
+
         Debug.Log($"壁を結合しました: {positions.Count}ブロック");
     }
 

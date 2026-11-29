@@ -85,7 +85,8 @@ public class GravitySwitch : MonoBehaviour
         if (onSprite != null && offSprite != null)
         {
             spriteRenderer.sprite = isActive ? onSprite : offSprite;
-            spriteRenderer.color = Color.white; // スプライトの色をそのまま使う
+            VisualTheme theme = VisualTheme.Instance;
+            spriteRenderer.color = isActive ? theme.switchOn : theme.switchOff;
         }
         else
         {

@@ -19,7 +19,7 @@ MonoBehaviour:
     mapTextAsset: {fileID: 4900000, guid: 8c186db910cdc1f448c3abed22f236f1, type: 3}
     isBuiltIn: 1
     stageNumber: 0
-    cameraSize: 7
+    cameraSize: 0
     cameraOffsetX: 0
     cameraOffsetY: 0
     createdAt: 0
@@ -29,7 +29,7 @@ MonoBehaviour:
     mapTextAsset: {fileID: 4900000, guid: 4c8f2b87e95b4cb44a18289c2abf31ef, type: 3}
     isBuiltIn: 1
     stageNumber: 0
-    cameraSize: 7
+    cameraSize: 0
     cameraOffsetX: 0
     cameraOffsetY: 0
     createdAt: 0
@@ -39,7 +39,7 @@ MonoBehaviour:
     mapTextAsset: {fileID: 4900000, guid: 6c0e93d4cbaa1f94a9981fbd534fe300, type: 3}
     isBuiltIn: 1
     stageNumber: 0
-    cameraSize: 7
+    cameraSize: 0
     cameraOffsetX: 0
     cameraOffsetY: 0
     createdAt: 0
