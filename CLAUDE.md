@@ -38,4 +38,5 @@
 - WebGL ビルドは `Builds/WebGL` に出す。`.claude/launch.json` の `webgl-build` でアプリ内のブラウザに開ける。
 - ブラウザでは実際のキー入力で動かせる。`KeyboardEvent` を canvas と window の両方へ送る。押しっぱなしは keydown と keyup の間を空ける。
 - ブラウザでボタンを押すときは、先にマウスを動かしてからクリックする。動かさないと押せない。
+- ブラウザで確かめ終えたら、サーバーを止めるだけでなくタブも閉じる。閉じないと BGM が鳴り続ける。
 - ビルド中は Editor が応答しない。`umcp build status` は終わってから読む。
