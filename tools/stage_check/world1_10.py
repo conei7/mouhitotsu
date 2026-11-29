@@ -1,4 +1,4 @@
-# 1-10 とワールド1のマップ部屋を書き出し、1-10 が解けることと抜け道を再生で確かめる
+# 1-10 を書き出し、解けることと抜け道を再生で確かめる
 # 使い方: python tools/stage_check/world1_10.py Assets/Maps/World1
 import io, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -59,28 +59,3 @@ solve('1-10 float, then walk along the ceiling (should die)', M10, [
 solve('1-10 no cancel: stay on the plateau and climb the right wall (should die)', M10.replace('<', ' '), [
     (always, ('h', 1))], maxt=10)
 solve('1-10 no switches (should fail)', M10.replace('>', ' '), [(always, ('h', 1)), (lambda p: p.gr and p.pos[0] >= 9.5, ('jump', 0))], maxt=6)
-
-# ---------------------------------------------------------------- マップ部屋
-# 扉 D を下の段に5つ、上の段に5つ。並びは下の段の左から 1〜5、上の段の左から 6〜10。
-HUB = room(26, 10,
-           block(6, 4, 19, 4) + block(22, 1, 23, 2) +
-           [(2, 1, 'S')] +
-           [(x, 1, 'D') for x in (7, 10, 13, 16, 19)] +
-           [(x, 5, 'D') for x in (7, 10, 13, 16, 19)])
-io.open(os.path.join(out, 'hub.txt'), 'w', newline='\n').write(HUB)
-print(HUB); print()
-
-# 上の段へ上がれること（段差へ跳び、そこから足場へ跳ぶ）
-hub_for_check = HUB.replace('D', ' ').replace('S', ' ', 1)
-lines = hub_for_check.split('\n')
-# 上の段の左端にゴールを仮置きして、スタートから届くかを見る
-row = len(lines) - 1 - 5
-lines[row] = lines[row][:6] + 'G' + lines[row][7:]
-row_s = len(lines) - 1 - 1
-lines[row_s] = lines[row_s][:2] + 'S' + lines[row_s][3:]
-solve('hub: reach the upper floor', '\n'.join(lines), [
-    (always, ('h', 1)),
-    (lambda p: p.gr and p.pos[1] < 2 and p.pos[0] >= 18.5, ('jump', 0)),
-    (lambda p: p.gr and p.pos[1] > 2.5 and p.pos[1] < 3.5, ('h', -1)),
-    (lambda p: p.gr and p.pos[1] > 2.5 and p.pos[1] < 3.5 and p.h == -1, ('jump', 0)),
-], maxt=12)

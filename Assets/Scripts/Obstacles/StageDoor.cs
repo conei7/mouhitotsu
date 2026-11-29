@@ -16,6 +16,9 @@ public class StageDoor : MonoBehaviour
     [Tooltip("画面に対してまっすぐに保つもの（文字など）の親")]
     [SerializeField] private Transform upright;
 
+    private const float LabelDistance = 0.95f;
+    private const float PromptDistance = 1.6f;
+
     private StageData stage;
     private bool playerInside;
     private bool entering;
@@ -34,6 +37,15 @@ public class StageDoor : MonoBehaviour
         if (label != null) label.text = stageData.name;
         if (clearMark != null) clearMark.SetActive(cleared);
         Refresh();
+    }
+
+    /// <summary>
+    /// 扉を面に付ける。baseDirection は扉の足元が向く先（床なら下、右の壁なら右）
+    /// </summary>
+    public void AttachTo(Vector2 baseDirection)
+    {
+        float angle = Mathf.Atan2(baseDirection.x, -baseDirection.y) * Mathf.Rad2Deg;
+        transform.rotation = Quaternion.Euler(0f, 0f, angle);
     }
 
     private void Awake()
@@ -87,11 +99,23 @@ public class StageDoor : MonoBehaviour
 
     private void LateUpdate()
     {
-        // 文字は画面に対してまっすぐに保つ
-        if (upright == null) return;
+        // 文字は面から離れる向きに並べ、画面に対してまっすぐに保つ
         Camera cam = Camera.main;
         float angle = cam != null ? cam.transform.eulerAngles.z : 0f;
-        upright.rotation = Quaternion.Euler(0f, 0f, angle);
+        Quaternion facing = Quaternion.Euler(0f, 0f, angle);
+        Vector3 away = transform.up;
+
+        if (upright != null) upright.rotation = facing;
+        if (label != null)
+        {
+            label.transform.position = transform.position + away * LabelDistance;
+            label.transform.rotation = facing;
+        }
+        if (prompt != null)
+        {
+            prompt.transform.position = transform.position + away * PromptDistance;
+            prompt.transform.rotation = facing;
+        }
     }
 
     private void Refresh()

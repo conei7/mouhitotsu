@@ -28,6 +28,9 @@ public class RuntimeMapLoader : MonoBehaviour
     [Header("Generated Objects Container")]
     private Transform objectsContainer;
 
+    // 今読み込んでいるマップの壁のマス
+    private HashSet<Vector2Int> currentSolidCells = new HashSet<Vector2Int>();
+
     [Header("Runtime State")]
     [SerializeField] private bool isLoaded = false;
     [SerializeField] private string currentStageId;
@@ -267,6 +270,7 @@ public class RuntimeMapLoader : MonoBehaviour
             }
         }
 
+        currentSolidCells = solidCells;
         SurfaceHighlighter.Create(objectsContainer, solidCells, gridSize, Vector2.zero);
 
         // 背景のマス目。距離をマスで数えられるようにする
@@ -290,6 +294,21 @@ public class RuntimeMapLoader : MonoBehaviour
         }
 
         if (stageData.isHub) SetupDoors();
+    }
+
+    /// <summary>
+    /// 扉を付ける面の向きを探す。床 → 天井 → 左の壁 → 右の壁の順で、隣が壁になっている向きを返す
+    /// </summary>
+    private Vector2 FindDoorBase(Vector3 worldPosition)
+    {
+        float gridSize = mapSettings.gridSize;
+        var cell = new Vector2Int(Mathf.RoundToInt(worldPosition.x / gridSize), Mathf.RoundToInt(worldPosition.y / gridSize));
+        Vector2Int[] order = { Vector2Int.down, Vector2Int.up, Vector2Int.left, Vector2Int.right };
+        foreach (Vector2Int dir in order)
+        {
+            if (currentSolidCells.Contains(cell + dir)) return dir;
+        }
+        return Vector2.down;
     }
 
     /// <summary>
@@ -319,6 +338,7 @@ public class RuntimeMapLoader : MonoBehaviour
 
             StageData stage = stages[i];
             doors[i].Setup(stage, StageManager.IsCleared(stage));
+            doors[i].AttachTo(FindDoorBase(doors[i].transform.position));
 
             if (stage.stageNumber == StageManager.HubReturnStage)
             {
