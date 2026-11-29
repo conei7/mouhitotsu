@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "webgl-build",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-u", "tools/webgl_serve/serve.py", "Builds/WebGL"],
+      "port": 8791
+    }
+  ]
+}

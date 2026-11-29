@@ -337,9 +337,12 @@ public sealed class SurfaceMotor
             return false;
         }
 
-        // 立てない面: 当たった向きの速度だけ消して沿って進む
+        // 立てない面: 沿って進む。
+        // 重力がその面から引き離す向きなら、当たった向きの速度を消す（天井に頭を打つ）。
+        // 重力と平行な面（ふつうの重力での壁）では横の速さを残す。
+        // 段差に突き当たったまま跳んでも、段差の高さを越えたところでそのまま前へ進める。
         pos += dir * travel;
-        vel -= Vector2.Dot(vel, hitNormal) * hitNormal;
+        if (Vector2.Dot(gravity, hitNormal) > 0.01f) vel -= Vector2.Dot(vel, hitNormal) * hitNormal;
         return false;
     }
 

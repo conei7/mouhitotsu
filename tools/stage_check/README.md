@@ -11,11 +11,13 @@ python tools/stage_check/world1_7.py Assets/Maps/World1
 python tools/stage_check/world1_8to9.py Assets/Maps/World1
 python tools/stage_check/world1_10.py Assets/Maps/World1
 python tools/stage_check/hub_world1.py Assets/Maps/World1
+python tools/stage_check/hub_doors.py Assets/Maps/World1/hub.txt
 ```
 
 - `CLEAR` はゴールに着いたこと、`DEAD` はトゲに当たったことを表す。`TIMEOUT` は時間切れ。
 - 名前に `should fail` や `should die` と付いた行は抜け道の確認。ここが `CLEAR` になったら設計を見直す。
 - `world1_4to6.py` は 1-4 から 1-6 のマップも書き出す。
+- `hub_doors.py` はマップ部屋の扉ごとに、届くかどうかと要るスイッチを調べる。
 
 ## 書き方
 

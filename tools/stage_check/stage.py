@@ -99,7 +99,9 @@ class P:
         if s.st(r[1],g): s.pos=add(s.pos,mul(d,r[0])); s.land(r[1]); return True
         if s.corner(d,dist): return False
         s.pos=add(s.pos,mul(d,r[0]))
-        s.v=add(s.v,mul(r[1],-dot(s.v,r[1]))); return False
+        # 重力と平行な面（ふつうの重力での壁）では横の速さを残す。壁を越えたらそのまま進む
+        if dot(g,r[1])>0.01: s.v=add(s.v,mul(r[1],-dot(s.v,r[1])))
+        return False
     def corner(s,d,dist):
         side=(d[1],-d[0]); off=0.1
         while off<=CORNER+1e-4:

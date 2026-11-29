@@ -367,6 +367,86 @@ public class SurfaceMotorTests
     }
 
     [Test]
+    public void 段差に突き当たったまま跳ぶと段差を越える()
+    {
+        // 1マスの段差（x=4, y=1）へ歩いて突き当たり、右を押したまま跳ぶ
+        const string stepMap =
+            "########\n" +
+            "#      #\n" +
+            "#      #\n" +
+            "#      #\n" +
+            "#      #\n" +
+            "#   #  #\n" +
+            "########";
+        var stepWorld = new TileWorld(stepMap);
+        var m = new SurfaceMotor(stepWorld, Half, tuning);
+        m.Reset(new Vector2(2f, 1f));
+        for (int i = 0; i < 100; i++) m.Step(1f, false, Down, Dt);
+        Assert.IsTrue(m.Grounded);
+        Assert.AreEqual(3.1f, m.Position.x, 0.03f, "段差の手前で止まっているはず");
+
+        // 予告も同じ動きを見せる
+        List<Vector2> preview = new List<Vector2>();
+        bool predicted = m.PredictJump(1f, false, 0f, Down, Dt, 300, preview, out Vector2 predictedNormal);
+
+        m.QueueJump(0f);
+        bool landed = false;
+        for (int i = 0; i < 300 && !landed; i++)
+        {
+            landed = m.Step(1f, false, Down, Dt).Landed;
+            Assert.IsFalse(stepWorld.Overlaps(m.Position, Half - tuning.skin));
+        }
+
+        Assert.IsTrue(landed);
+        Assert.AreEqual(Vector2.up, m.Normal);
+        Assert.Greater(m.Position.x, 4.9f, "段差の向こうへ出ているはず");
+        Assert.IsTrue(predicted);
+        Assert.AreEqual(Vector2.up, predictedNormal);
+        Assert.AreEqual(m.Position.x, preview[preview.Count - 1].x, 0.05f);
+    }
+
+    [Test]
+    public void 高い壁に突き当たったまま跳ぶと元の場所に降りる()
+    {
+        Steps(300, -1f, Down);
+        Assert.AreEqual(0.9f, motor.Position.x, 0.03f);
+
+        motor.QueueJump(0f);
+        StepUntilLanded(-1f, Down);
+
+        Assert.AreEqual(Vector2.up, motor.Normal);
+        Assert.AreEqual(0.9f, motor.Position.x, 0.03f);
+        Assert.AreEqual(FloorY, motor.Position.y, 0.03f);
+    }
+
+    [Test]
+    public void 天井に頭を打つと上向きの速さが消える()
+    {
+        // 天井まで 2 マスしかない部屋。跳ぶと頭を打ち、決めた高さまで上がる前に落ち始める
+        const string lowMap =
+            "#####\n" +
+            "#   #\n" +
+            "#   #\n" +
+            "#####";
+        var lowWorld = new TileWorld(lowMap);
+        var m = new SurfaceMotor(lowWorld, Half, tuning);
+        m.Reset(new Vector2(2f, 1f));
+        for (int i = 0; i < 30; i++) m.Step(0f, false, Down, Dt);
+        Assert.IsTrue(m.Grounded);
+
+        m.QueueJump(0f);
+        int airSteps = 0;
+        for (int i = 0; i < 300; i++)
+        {
+            airSteps++;
+            if (m.Step(0f, false, Down, Dt).Landed) break;
+        }
+
+        int fullJumpSteps = Mathf.RoundToInt(2f * tuning.timeToApex / Dt);
+        Assert.Less(airSteps, fullJumpSteps - 5, "頭を打ったら、すぐ落ち始めるはず");
+    }
+
+    [Test]
     public void 落下の速さは上限を超えない()
     {
         motor.Reset(new Vector2(3f, 11f));
