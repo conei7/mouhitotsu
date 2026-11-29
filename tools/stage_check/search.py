@@ -8,49 +8,19 @@
 #   python tools/stage_check/search.py --drop-each <マップ.txt>     スイッチを1個ずつ外しても解けるか（要らないスイッチ探し）
 #
 # 注意: 歩く刻みは約0.33マス。見つからないことは「解けない」の証明ではない。
-#       スイッチの連続踏みの待ち時間（1秒）は再現している。箱・ボタン・切り替え壁は扱わない。
+#       スイッチの連続踏みの待ち時間（1秒）は再現している。
+#       箱・ボタン・切り替え壁も扱う。ただし、箱が止まるのを待ってから次の手を選ぶ。
+#       箱が動いている最中に動く手順（動く箱に飛び乗るなど）は見つけられない。
 import copy, math, sys, time, io
 import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stage
-from stage import World, P, HALF, SKIN, DT
+from stage import World, P
 
 stage.SPIKE_HALF = 0.3
 WALK_STEPS = 2          # 歩く1手の長さ（コマ）
 AIR_LIMIT = 500         # 空中にいられる上限（コマ）。これを超えたら行き止まり扱い
 NODE_LIMIT = 150000
-
-
-def fast_cast(self, o, d, dist):
-    """World.cast と同じ結果を、近くのマスだけ見て出す"""
-    hs = HALF - SKIN
-    D = dist + SKIN
-    ax = 0 if d[0] != 0 else 1
-    pe = 1 - ax
-    sg = d[ax]
-    lead = o[ax] + sg * hs
-    trail = o[ax] - sg * hs
-    a0 = min(trail, lead + sg * D)
-    a1 = max(trail, lead + sg * D)
-    best = None
-    for ta in range(int(math.floor(a0 - 0.5)), int(math.ceil(a1 + 0.5)) + 1):
-        for tp in range(int(math.floor(o[pe] - hs - 0.5)), int(math.ceil(o[pe] + hs + 0.5)) + 1):
-            t = (ta, tp) if ax == 0 else (tp, ta)
-            if t not in self.solid:
-                continue
-            if abs(o[pe] - t[pe]) >= hs + 0.5 - 1e-6:
-                continue
-            gap = (t[ax] - sg * 0.5 - lead) * sg
-            far = (t[ax] + sg * 0.5 - trail) * sg
-            if far <= 1e-6 or gap > D:
-                continue
-            g = max(gap, 0.0)
-            if best is None or g < best:
-                best = g
-    return None if best is None else (max(0.0, best - SKIN), (-d[0], -d[1]))
-
-
-World.cast = fast_cast
 
 
 def decode(text):
@@ -78,21 +48,34 @@ def load(path):
 def clone(p):
     q = copy.copy(p)
     q.sec = list(p.sec); q.on = dict(p.on); q.cool = dict(p.cool); q.inside = set(p.inside); q.log = []
+    q.boxes = list(p.boxes); q.bv = list(p.bv); q.binside = set(p.binside)
+    q.tog = dict(p.tog); q.pend = set(p.pend); q.dyn = list(p.dyn)
     return q
 
 
 def key(p):
-    return (round(p.pos[0] * 4), round(p.pos[1] * 4), p.n, tuple(p.sec), frozenset(c for c, v in p.on.items() if v))
+    base = (round(p.pos[0] * 4), round(p.pos[1] * 4), p.n, tuple(p.sec), frozenset(c for c, v in p.on.items() if v))
+    if not p.boxes and not p.w.toggle:
+        return base
+    boxes = tuple((round(b[0] * 4), round(b[1] * 4)) for b in p.boxes)
+    return base + (boxes, frozenset(c for c, v in p.tog.items() if v), frozenset(p.pend))
 
 
 def settle(p):
-    """面に立つか、やられるか、ゴールするまで進める。立てなければ None"""
+    """面に立って箱も止まるか、やられるか、ゴールするまで進める。そうならなければ None"""
+    still = 0
     for _ in range(AIR_LIMIT):
         if p.dead:
             return None
-        if p.won or p.gr:
+        if p.won:
+            return p
+        if p.gr and not p.boxes and p.pause <= 1e-9:
             return p
         p.step()
+        # 箱がある面では、箱が2コマ続けて動かなくなるまで待つ
+        still = 0 if (p.moving or not p.gr or p.pause > 1e-9) else still + 1
+        if p.boxes and still >= 2 and not p.dead:
+            return p
     return None
 
 

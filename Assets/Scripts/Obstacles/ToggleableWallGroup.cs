@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.Collections;
 
 /// <summary>
-/// 結合された切替壁グループを管理
-/// チャンネルごとにオン/オフを制御
+/// 結合された切替壁グループ。
+/// 当たり判定の入り切りは、壁1枚ずつが自分の状態で決める（ToggleableWall）。
+/// 同じチャンネルに「初めは閉じている壁」と「初めは開いている壁」が混ざっていてもよい。
+/// ここでは結合用のコライダーを有効にしておくだけ。
 /// </summary>
 public class ToggleableWallGroup : MonoBehaviour
 {
@@ -98,16 +100,16 @@ public class ToggleableWallGroup : MonoBehaviour
     /// </summary>
     private void UpdateState()
     {
-        // コライダーの有効/無効を切り替え
         if (compositeCollider != null)
         {
-            compositeCollider.enabled = isEnabled;
+            compositeCollider.enabled = true;
         }
 
-        // 子のBoxCollider2Dも切り替え
-        foreach (var collider in GetComponentsInChildren<BoxCollider2D>())
+        // 子の当たり判定は、それぞれの壁の状態に合わせる
+        foreach (var wall in GetComponentsInChildren<ToggleableWall>())
         {
-            collider.enabled = isEnabled;
+            var collider = wall.GetComponent<BoxCollider2D>();
+            if (collider != null) collider.enabled = wall.IsSolid;
         }
     }
 

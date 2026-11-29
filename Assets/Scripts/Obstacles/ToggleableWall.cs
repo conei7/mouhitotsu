@@ -26,6 +26,14 @@ public class ToggleableWall : MonoBehaviour
     private Collider2D wallCollider;
     private bool isEnabled;
 
+    // 閉まりたいが、中にプレイヤーか箱がいるので待っている
+    private bool waitingToClose;
+    private static readonly Collider2D[] overlapBuffer = new Collider2D[8];
+    private const float OccupiedCheckSize = 0.9f;
+
+    /// <summary>当たり判定が入っているか（閉じていて、待ってもいない）</summary>
+    public bool IsSolid => isEnabled && !waitingToClose;
+
     // 全てのToggleableWallを管理（チャンネルID別）
     private static Dictionary<int, List<ToggleableWall>> allWalls = new Dictionary<int, List<ToggleableWall>>();
 
@@ -110,7 +118,32 @@ public class ToggleableWall : MonoBehaviour
     public void Toggle()
     {
         isEnabled = !isEnabled;
+        waitingToClose = isEnabled && IsOccupied();
         UpdateVisual();
+    }
+
+    private void FixedUpdate()
+    {
+        if (!waitingToClose) return;
+        if (IsOccupied()) return;
+
+        waitingToClose = false;
+        UpdateVisual();
+    }
+
+    /// <summary>
+    /// このマスの中にプレイヤーか箱がいるか。いる間に閉めると、中に埋まって動けなくなる
+    /// </summary>
+    private bool IsOccupied()
+    {
+        int count = Physics2D.OverlapBoxNonAlloc(transform.position, Vector2.one * OccupiedCheckSize, 0f, overlapBuffer);
+        for (int i = 0; i < count; i++)
+        {
+            Collider2D other = overlapBuffer[i];
+            if (other == null || other == wallCollider) continue;
+            if (other.GetComponentInParent<CharacterBase>() != null || other.GetComponentInParent<Box>() != null) return true;
+        }
+        return false;
     }
 
     /// <summary>
@@ -119,6 +152,7 @@ public class ToggleableWall : MonoBehaviour
     public void SetEnabled(bool enabled)
     {
         isEnabled = enabled;
+        waitingToClose = false;
         UpdateVisual();
     }
 
@@ -129,6 +163,7 @@ public class ToggleableWall : MonoBehaviour
     {
         startEnabled = enabled;
         isEnabled = enabled;
+        waitingToClose = false;
         UpdateVisual();
     }
 
@@ -138,6 +173,7 @@ public class ToggleableWall : MonoBehaviour
     public void ResetToInitial()
     {
         isEnabled = startEnabled;
+        waitingToClose = false;
         UpdateVisual();
     }
 
@@ -146,7 +182,7 @@ public class ToggleableWall : MonoBehaviour
         // コライダーの有効/無効
         if (wallCollider != null)
         {
-            wallCollider.enabled = isEnabled;
+            wallCollider.enabled = IsSolid;
         }
 
         if (spriteRenderer == null) return;

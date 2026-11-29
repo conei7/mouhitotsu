@@ -25,7 +25,7 @@ public class Box : MonoBehaviour
 
         float half = boxCollider.size.x * Mathf.Abs(transform.lossyScale.x) * 0.5f;
         var world = new PhysicsSurfaceWorld(blockingLayers, boxCollider);
-        body = new SlidingBody(world, half, GameTuning.Instance.skin);
+        body = new SlidingBody(world, half, GameTuning.Instance.skin, GameTuning.Instance.maxFallSpeed);
         body.Reset(transform.position);
     }
 

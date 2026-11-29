@@ -10,15 +10,18 @@ public sealed class SlidingBody
     private readonly ISurfaceWorld world;
     private readonly float half;
     private readonly float skin;
+    private readonly float maxFallSpeed;
 
     public Vector2 Position;
     public Vector2 Velocity;
 
-    public SlidingBody(ISurfaceWorld world, float half, float skin)
+    /// <param name="maxFallSpeed">重力の向きへ落ちる速さの上限。プレイヤーと揃えると動きを目で追える</param>
+    public SlidingBody(ISurfaceWorld world, float half, float skin, float maxFallSpeed = float.PositiveInfinity)
     {
         this.world = world;
         this.half = half;
         this.skin = skin;
+        this.maxFallSpeed = maxFallSpeed;
     }
 
     public void Reset(Vector2 position)
@@ -32,6 +35,13 @@ public sealed class SlidingBody
         if (gravity.sqrMagnitude < 0.01f) gravity = Vector2.zero;
 
         Velocity += gravity * dt;
+        if (gravity != Vector2.zero)
+        {
+            Vector2 down = gravity.normalized;
+            float falling = Vector2.Dot(Velocity, down);
+            if (falling > maxFallSpeed) Velocity -= down * (falling - maxFallSpeed);
+        }
+
         Vector2 delta = Velocity * dt;
         MoveAxis(new Vector2(delta.x, 0f));
         MoveAxis(new Vector2(0f, delta.y));
