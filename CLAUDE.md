@@ -17,7 +17,8 @@
 - ステージの並び: `Assets/Resources/StageCatalog.asset`。マップ: `Assets/Maps`。
 - マップ部屋: `Assets/Maps/World1/hub.txt` と `Assets/Maps/World2/hub.txt`。扉は `Assets/Prefabs/StageDoor.prefab`。
 - ワールド2（箱とボタン）のマップ: `Assets/Maps/World2`。作るスクリプトは `tools/stage_check/world2.py`。
-- 画面の文字のフォント: `Assets/Fonts/NotoSansJP-SemiBold SDF.asset`。
+- 画面の文字のフォント: `Assets/Fonts/NotoSansJP-SemiBold SDF.asset`。入っている字だけを持つ。
+- 画面に出す文字を増やしたら `tools/font` の2つを順に実行して、足りない字を足す。足さないと細い別の字で出る。
 
 ## 守ること
 

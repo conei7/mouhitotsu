@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 2644793220498703547}
   - component: {fileID: 2758015743729826400}
   - component: {fileID: 6109474140255763042}
+  - component: {fileID: 6831764019250602185}
   m_Layer: 8
   m_Name: Box
   m_TagString: Untagged
@@ -174,3 +175,18 @@ MonoBehaviour:
   blockingLayers:
     serializedVersion: 2
     m_Bits: 768
+--- !u!114 &6831764019250602185
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7484851622655942808}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e35daa87442678f41819e9c576e3b248, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  solidLayers:
+    serializedVersion: 2
+    m_Bits: 256
