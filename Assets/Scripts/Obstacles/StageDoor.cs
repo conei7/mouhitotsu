@@ -28,6 +28,7 @@ public class StageDoor : MonoBehaviour
     /// <summary>マップの N（次のワールド）なら +1、P（前のワールド）なら -1、面の扉なら 0</summary>
     public int LinkDelta { get; set; }
     private bool playerInside;
+    private Transform visitor;      // 中にいるプレイヤー
     private bool entering;
     private Vector2 labelDirection = Vector2.up;
     private float labelDistance = LabelDistance;
@@ -70,6 +71,8 @@ public class StageDoor : MonoBehaviour
         transform.rotation = Quaternion.Euler(0f, 0f, angle);
 
         if (openDirection.sqrMagnitude < 0.01f) openDirection = -baseDirection;
+        // 床の扉は、横が壁でも文字を真上に出す。扉を隣り合わせに並べたとき、斜めに出すと隣の文字と重なる
+        if (baseDirection.y < -0.5f) openDirection = Vector2.up;
         bool corner = Mathf.Abs(openDirection.x) > 0.01f && Mathf.Abs(openDirection.y) > 0.01f;
         labelDirection = openDirection.normalized;
         labelDistance = corner ? CornerLabelDistance : LabelDistance;
@@ -84,7 +87,8 @@ public class StageDoor : MonoBehaviour
     {
         if (other.GetComponent<CharacterBase>() == null) return;
         playerInside = true;
-        Active = this;
+        visitor = other.transform;
+        if (Active == null || !Active.playerInside) Choose(this);
         Refresh();
     }
 
@@ -92,7 +96,8 @@ public class StageDoor : MonoBehaviour
     {
         if (other.GetComponent<CharacterBase>() == null) return;
         playerInside = false;
-        if (Active == this) Active = null;
+        visitor = null;
+        if (Active == this) Choose(null);
         Refresh();
     }
 
@@ -103,7 +108,12 @@ public class StageDoor : MonoBehaviour
 
     private void Update()
     {
-        if (!playerInside || entering || (stage == null && linkWorld == 0) || Time.timeScale == 0f) return;
+        if (!playerInside) return;
+
+        // 扉は隣り合わせに並ぶことがある。2つに同時に触れているときは、近いほうだけが反応する
+        if (Active != this && (Active == null || !Active.playerInside || DistanceTo(visitor) < Active.DistanceTo(visitor))) Choose(this);
+
+        if (Active != this || entering || (stage == null && linkWorld == 0) || Time.timeScale == 0f) return;
 
         if (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.Return))
         {
@@ -145,16 +155,31 @@ public class StageDoor : MonoBehaviour
         }
     }
 
+    private float DistanceTo(Transform target)
+    {
+        if (target == null) return float.MaxValue;
+        return ((Vector2)(target.position - transform.position)).sqrMagnitude;
+    }
+
+    private static void Choose(StageDoor door)
+    {
+        StageDoor previous = Active;
+        Active = door;
+        if (previous != null && previous != door) previous.Refresh();
+        if (door != null) door.Refresh();
+    }
+
     private void Refresh()
     {
-        if (prompt != null) prompt.SetActive(playerInside);
+        bool chosen = playerInside && Active == this;
+        if (prompt != null) prompt.SetActive(chosen);
 
         if (frame != null)
         {
             VisualTheme theme = VisualTheme.Instance;
             bool cleared = clearMark != null && clearMark.activeSelf;
             Color color = cleared ? theme.goal : theme.standableEdge;
-            color.a = playerInside ? 1f : 0.6f;
+            color.a = chosen ? 1f : 0.6f;
             frame.color = color;
         }
     }
