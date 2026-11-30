@@ -7,6 +7,7 @@ JUMP_H=3.0; T_APEX=0.36; JUMP_D=6.0
 GR=2*JUMP_H/(T_APEX*T_APEX); JUMP=2*JUMP_H/T_APEX; MOVE=JUMP_D/(2*T_APEX)
 ZJUMP=9.0; MINV=3.0; BOOST=1.1; MAXFALL=24.0; CORNER=0.3
 SPIKE_HALF=0.5
+SLOW=0.25           # Shift を押している間の歩く速さの倍率（GameTuning.slowMultiplier）
 BOX_HALF=0.5        # 箱は1マスちょうど
 BTN_HALF=0.4        # ボタンの当たり判定（WallButton.prefab のコライダー 0.8）
 SW_BOX_HALF=0.45    # 重力スイッチの当たり判定（プレハブの大きさ 0.9）。プレイヤーも箱もこの大きさで触れる
@@ -148,7 +149,7 @@ class P:
         return moved
     # ---------------------------------------------------------------- 1コマ
     def step(s):
-        g=s.gravity(); walk=s.h*MOVE
+        g=s.gravity(); walk=s.h*MOVE*(SLOW if getattr(s,'slow',False) else 1.0)
         if s.boxes or s.w.toggle:
             # Unity では当たり判定の位置が1コマ遅れて更新される。箱もプレイヤーも、相手の前のコマの位置を見る
             tiles=s.wall_rects(); snap=list(s.boxes); me=(s.pos[0],s.pos[1],HALF); s.moving=False

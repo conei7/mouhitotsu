@@ -33,6 +33,7 @@ public class CharacterBase : MonoBehaviour
     private Vector2 visualOffset;
     private bool automated;
     private float automatedMove;
+    private bool automatedSlow;
     private float squash;          // 正: つぶれる（着地）、負: 伸びる（ジャンプ）
     private float deathTime;
     private const float DeathAnimTime = 0.25f;
@@ -103,7 +104,7 @@ public class CharacterBase : MonoBehaviour
         if (automated) horizontalInput = automatedMove;
         else if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) horizontalInput = -1f;
         else if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) horizontalInput = 1f;
-        slowInput = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+        slowInput = automated ? automatedSlow : (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
 
         if (horizontalInput != 0f && spriteRenderer != null)
         {
@@ -337,7 +338,15 @@ public class CharacterBase : MonoBehaviour
     /// <summary>左右入力を外から与える。move は -1〜1</summary>
     public void SetAutomation(float move)
     {
+        SetAutomation(move, false);
+    }
+
+    /// <summary>自動操作。slow を true にすると、Shift を押したときと同じゆっくり歩きになる</summary>
+    public void SetAutomation(float move, bool slow)
+    {
         automated = true;
+        automatedSlow = slow;
+        slowInput = slow;
         automatedMove = Mathf.Clamp(move, -1f, 1f);
         // すぐに反映する。Update を待つと、同じコマで出した跳びが「その場跳び」になることがある
         horizontalInput = automatedMove;

@@ -22,6 +22,7 @@ stage.SPIKE_HALF = 0.3
 WALK_STEPS = 2          # 歩く1手の長さ（コマ）
 AIR_LIMIT = 500         # 空中にいられる上限（コマ）。これを超えたら行き止まり扱い
 NODE_LIMIT = 150000
+SLOW_MOVES = False      # True にすると、ゆっくり歩く・ゆっくり歩きながら跳ぶ手も試す（Shift）
 
 
 def decode(text):
@@ -104,12 +105,17 @@ def actions(p):
     acts = [('walk', -1), ('walk', 1), ('jump', 0), ('jumpwalk', -1), ('jumpwalk', 1)]
     if g == (0.0, 0.0):
         acts += [('diag', -1), ('diag', 1)]
+    if SLOW_MOVES:
+        acts += [('swalk', -1), ('swalk', 1), ('sjump', -1), ('sjump', 1)]
     return acts
 
 
 def apply(p, act):
     kind, v = act
     q = clone(p)
+    q.slow = kind in ('swalk', 'sjump')
+    if kind == 'swalk': kind = 'walk'
+    if kind == 'sjump': kind = 'jumpwalk'
     if kind == 'walk':
         q.h = v
         for _ in range(WALK_STEPS):
@@ -211,7 +217,7 @@ def plain(text, jump_cost=30, limit=NODE_LIMIT):
             q = apply(p, act)
             if q is None:
                 continue
-            c2 = cost + (1 if act[0] == 'walk' else jump_cost)
+            c2 = cost + (1 if act[0] in ('walk', 'swalk') else jump_cost)
             if act[0] != 'walk' and not q.won and shaky(q):
                 c2 += 200        # ふちに降りる跳びは、ほかに道が無いときだけ使う
             qk = ('won',) if q.won else key(q)
@@ -308,7 +314,7 @@ def summarize(path):
     """手順を短くまとめる。跳んだ回数と、連続した歩きをまとめた列"""
     out = []
     for kind, v in path:
-        name = {'walk': 'L' if v < 0 else 'R', 'jump': 'J', 'jumpwalk': 'JL' if v < 0 else 'JR', 'diag': 'QL' if v < 0 else 'QR'}[kind]
+        name = {'swalk': 'sL' if v < 0 else 'sR', 'sjump': 'sJL' if v < 0 else 'sJR', 'walk': 'L' if v < 0 else 'R', 'jump': 'J', 'jumpwalk': 'JL' if v < 0 else 'JR', 'diag': 'QL' if v < 0 else 'QR'}[kind]
         if out and out[-1][0] == name:
             out[-1][1] += 1
         else:
