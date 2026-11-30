@@ -1,7 +1,7 @@
-# ワールド2（箱とボタン）の面を書き出し、想定の解き方と抜け道を再生で確かめる
-# 使い方: python tools/stage_check/world2.py Assets/Maps/World2
+# ワールド7（箱とボタン）の面を書き出し、想定の解き方と抜け道を再生で確かめる
+# 使い方: python tools/stage_check/world7.py Assets/Maps/World7
 #
-# ワールド2の決まり
+# ワールド7の決まり
 # - 箱は重力のまま滑る。止まるのは壁・閉じた切り替え壁・プレイヤーに当たったときだけ。
 # - 箱はトゲの上を通れる。天井の低い通路（床がトゲ）は、箱だけが通れる道になる。
 # - ボタンと重力スイッチは、プレイヤーでも箱でも切り替わる。箱は通るたびに必ず切り替える。
@@ -31,10 +31,10 @@ def write(out, name, text):
 out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
 
-# ---------------------------------------------------------------- 2-1 ボタンを踏むと壁が消える
+# ---------------------------------------------------------------- 7-1 ボタンを踏むと壁が消える
 # 右へ行くと同じ色の壁でふさがっている。左の端のボタンを踏むと開く。
 # ボタンは壁ぎわに置く。通り抜けて戻ると2回踏んでしまうため。
-M1 = write(out, '2-1', '''
+M1 = write(out, '7-1', '''
 ######################
 #             #      #
 #             #      #
@@ -43,14 +43,14 @@ M1 = write(out, '2-1', '''
 #             a      #
 #0      S     a   G  #
 ######################''')
-solve('2-1 intended: button, then right', M1, [(always, ('h', -1)), (opened, ('h', 1))], maxt=10)
-solve('2-1 right only (should fail)', M1, [(always, ('h', 1))], maxt=5)
-solve('2-1 jump at the wall (should fail)', M1, [(always, ('h', 1)), (lambda p: p.gr and p.pos[0] >= 12.5, ('jump', 0))], maxt=5)
+solve('7-1 intended: button, then right', M1, [(always, ('h', -1)), (opened, ('h', 1))], maxt=10)
+solve('7-1 right only (should fail)', M1, [(always, ('h', 1))], maxt=5)
+solve('7-1 jump at the wall (should fail)', M1, [(always, ('h', 1)), (lambda p: p.gr and p.pos[0] >= 12.5, ('jump', 0))], maxt=5)
 
-# ---------------------------------------------------------------- 2-2 箱は重力のまま滑る
+# ---------------------------------------------------------------- 7-2 箱は重力のまま滑る
 # 床の低い通路はトゲで、プレイヤーは通れない。右を足すと箱が滑って通り抜け、奥のボタンを押す。
 # プレイヤーは通路の上へ跳び乗り、開いた壁を抜けてゴールへ。
-M2 = write(out, '2-2', '''
+M2 = write(out, '7-2', '''
 ######################
 #                    #
 #                    #
@@ -62,16 +62,16 @@ M2 = write(out, '2-2', '''
 # S  >   B   XXXXXX 0#
 ######################''')
 for x0 in (6.0, 7.0, 8.0, 9.0, 10.0):
-    solve('2-2 jump onto the roof at x>=%.1f' % x0, M2, [
+    solve('7-2 jump onto the roof at x>=%.1f' % x0, M2, [
         (always, ('h', 1)),
         (lambda p, x0=x0: diagonal(p) and on_floor(p) and p.pos[0] >= x0, ('jump', 0)),
     ], maxt=12)
-solve('2-2 walk into the tunnel (should die)', M2, [(always, ('h', 1))], maxt=6)
+solve('7-2 walk into the tunnel (should die)', M2, [(always, ('h', 1))], maxt=6)
 
-# ---------------------------------------------------------------- 2-3 箱に踏ませる
+# ---------------------------------------------------------------- 7-3 箱に踏ませる
 # ボタンを踏むと右の壁が開くが、手前の壁が閉まって閉じ込められる（同じ色の壁は入れ替わる）。
 # ボタンを跳び越えて先へ進み、右スイッチで箱を滑らせて踏ませる。
-M3 = write(out, '2-3', '''
+M3 = write(out, '7-3', '''
 ######################
 #         #      #   #
 #         #      #   #
@@ -81,22 +81,22 @@ M3 = write(out, '2-3', '''
 #B S   0  k   >  a G #
 ######################''')
 for x0 in (2.5, 3.5, 4.6, 5.0, 5.4):
-    solve('2-3 jump over the button at x>=%.1f' % x0, M3, [
+    solve('7-3 jump over the button at x>=%.1f' % x0, M3, [
         (always, ('h', 1)),
         (lambda p, x0=x0: on_floor(p) and p.pos[0] >= x0, ('jump', 0)),
     ], maxt=10)
-solve('2-3 jump too late, touch the button on the way up (should fail)', M3, [
+solve('7-3 jump too late, touch the button on the way up (should fail)', M3, [
     (always, ('h', 1)),
     (lambda p: on_floor(p) and p.pos[0] >= 5.8, ('jump', 0)),
 ], maxt=10)
-solve('2-3 walk over the button (should fail)', M3, [(always, ('h', 1))], maxt=6)
+solve('7-3 walk over the button (should fail)', M3, [(always, ('h', 1))], maxt=6)
 
-# ---------------------------------------------------------------- 2-4 箱を足場にする
+# ---------------------------------------------------------------- 7-4 箱を足場にする
 # 崖は4マスで、跳んでも届かない。箱を崖の下へ寄せて足場にする。
 # 右スイッチは左の段の上。箱は通路の中の左スイッチを踏んで重力を元に戻し、そのまま滑って崖の下で止まる。
 # スイッチには跳びながら触れることになり、斜め重力の間だけ右へ流される。
 # 流された先は床か通路の上で、トゲには落ちない（下の「どこから跳んでも」で確かめる）。
-M4 = write(out, '2-4', '''
+M4 = write(out, '7-4', '''
 ######################
 #                    #
 #                    #
@@ -147,20 +147,20 @@ def policy4(jump_x):
 
 
 for jx in (2.0, 2.3, 2.6, 2.9):
-    play('2-4 intended, jump to the switch at x<=%.1f' % jx, M4, policy4(jx), maxt=20)
+    play('7-4 intended, jump to the switch at x<=%.1f' % jx, M4, policy4(jx), maxt=20)
 
 
 def no_switch(p):
     climb(p)
 
 
-play('2-4 no switch: over the box, jump at the cliff (should fail)', M4, no_switch, maxt=10)
+play('7-4 no switch: over the box, jump at the cliff (should fail)', M4, no_switch, maxt=10)
 
 
-# ---------------------------------------------------------------- 2-5 先に箱の道を開ける
+# ---------------------------------------------------------------- 7-5 先に箱の道を開ける
 # 通路の出口が壁でふさがっている。箱を先に送ると通路の中で止まってしまう。
 # 先に奥のボタンで壁を開け、戻って箱を送る。順番を間違えても、右スイッチを踏み直せば箱は戻る。
-M5 = write(out, '2-5', '''
+M5 = write(out, '7-5', '''
 ######################
 #                    #
 #                    #
@@ -186,7 +186,7 @@ def policy5(p):
         climb(p)
 
 
-play('2-5 intended: open the gate, then send the box', M5, policy5, maxt=30)
+play('7-5 intended: open the gate, then send the box', M5, policy5, maxt=30)
 
 
 def box_first(p):
@@ -202,14 +202,14 @@ def box_first(p):
         if low(p) and p.pos[0] > 17.0: p.jq = 0
 
 
-play('2-5 box first, then straight to the cliff (should fail)', M5, box_first, maxt=14)
+play('7-5 box first, then straight to the cliff (should fail)', M5, box_first, maxt=14)
 
 
-# ---------------------------------------------------------------- 2-6 まとめ
+# ---------------------------------------------------------------- 7-6 まとめ
 # 箱は初めから左の高い段の足場になっている。段の上の右スイッチを踏むと、あとは箱がひとりで全部やる。
 # 通路の中で左スイッチを踏んで重力を戻し、ボタンを押してゴールの扉を開け、崖の下で止まって足場になる。
 # スイッチは壁ぎわ。段に乗ってから左へ進まないと触れない。
-M6 = write(out, '2-6', '''
+M6 = write(out, '7-6', '''
 ######################
 #                  # #
 #                  a #
@@ -236,7 +236,7 @@ def policy6(jump_x):
 
 
 for jx in (4.0, 3.95, 3.9):
-    play('2-6 intended, jump to the box at x<=%.1f' % jx, M6, policy6(jx), maxt=30)
+    play('7-6 intended, jump to the box at x<=%.1f' % jx, M6, policy6(jx), maxt=30)
 
 
 def no_box(p):
@@ -244,5 +244,5 @@ def no_box(p):
     if low(p) and p.pos[0] <= 3.0: p.jq = 0
 
 
-play('2-6 no box: jump at the left ledge (should fail)', M6.replace('B', ' '), no_box, maxt=6)
-play('2-6 go right first (should fail)', M6, lambda p: climb(p, 4.5), maxt=10)
+play('7-6 no box: jump at the left ledge (should fail)', M6.replace('B', ' '), no_box, maxt=6)
+play('7-6 go right first (should fail)', M6, lambda p: climb(p, 4.5), maxt=10)

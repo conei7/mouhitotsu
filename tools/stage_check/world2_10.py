@@ -1,5 +1,5 @@
-# 1-10 を書き出し、解けることと抜け道を再生で確かめる
-# 使い方: python tools/stage_check/world1_10.py Assets/Maps/World1
+# 2-10 を書き出し、解けることと抜け道を再生で確かめる
+# 使い方: python tools/stage_check/world2_10.py Assets/Maps/World2
 import io, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stage
@@ -27,7 +27,7 @@ def block(x0, y0, x1, y1, c='#'):
 always = lambda p: True
 out = sys.argv[1]
 
-# ---------------------------------------------------------------- 1-10 まとめ
+# ---------------------------------------------------------------- 2-10 まとめ
 # 1) 右を足して崖を上がる  2) 左を足して打ち消し、棚へ跳ぶ  3) 棚の上スイッチで浮き、壁から壁へ飛ぶ
 # ゴールは右の壁の上のほう。右の壁と天井はトゲでふさいであり、歩いては行けない。
 M10 = room(22, 13,
@@ -35,7 +35,7 @@ M10 = room(22, 13,
            [(2, 1, 'S'), (8, 1, '>'), (14, 5, '<'), (3, 7, '^'),
             (20, 7, 'X'), (20, 8, 'X'),   # 壁のトゲは2つ。斜め重力のジャンプで越えられない高さまで
             (12, 11, 'X'), (20, 10, 'G')])
-io.open(os.path.join(out, '1-10.txt'), 'w', newline='\n').write(M10)
+io.open(os.path.join(out, '2-10.txt'), 'w', newline='\n').write(M10)
 print(M10); print()
 
 cancelled = lambda p: p.on and p.sec == [0.0, 0.0]
@@ -51,12 +51,12 @@ def plan(y0):
     ]
 
 for y0 in (9.3, 9.7, 10.1):
-    solve('1-10 fly from the left wall at y>=%.1f' % y0, M10, plan(y0), maxt=20)
+    solve('2-10 fly from the left wall at y>=%.1f' % y0, M10, plan(y0), maxt=20)
 
-solve('1-10 float, then walk along the ceiling (should die)', M10, [
+solve('2-10 float, then walk along the ceiling (should die)', M10, [
     (always, ('h', 1)), (cancelled, ('h', -1)),
     (lambda p: cancelled(p) and p.pos[0] <= 13.0 and p.gr and p.pos[1] > 4, ('jump', 0)),
 ], maxt=20)
-solve('1-10 no cancel: stay on the plateau and climb the right wall (should die)', M10.replace('<', ' '), [
+solve('2-10 no cancel: stay on the plateau and climb the right wall (should die)', M10.replace('<', ' '), [
     (always, ('h', 1))], maxt=10)
-solve('1-10 no switches (should fail)', M10.replace('>', ' '), [(always, ('h', 1)), (lambda p: p.gr and p.pos[0] >= 9.5, ('jump', 0))], maxt=6)
+solve('2-10 no switches (should fail)', M10.replace('>', ' '), [(always, ('h', 1)), (lambda p: p.gr and p.pos[0] >= 9.5, ('jump', 0))], maxt=6)

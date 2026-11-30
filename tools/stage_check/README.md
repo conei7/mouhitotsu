@@ -5,25 +5,32 @@
 ## 使い方
 
 ```
-python tools/stage_check/world1_1to3.py Assets/Maps/World1
-python tools/stage_check/world1_4to6.py Assets/Maps/World1
-python tools/stage_check/world1_7.py Assets/Maps/World1
-python tools/stage_check/world1_8to9.py Assets/Maps/World1
-python tools/stage_check/world1_10.py Assets/Maps/World1
+python tools/stage_check/world1.py Assets/Maps/World1
 python tools/stage_check/hub_world1.py Assets/Maps/World1
-python tools/stage_check/hub_doors.py Assets/Maps/World1/hub.txt
-python tools/stage_check/world2.py Assets/Maps/World2
-python tools/stage_check/world2_7to10.py Assets/Maps/World2
+python tools/stage_check/world2_1to3.py Assets/Maps/World2
+python tools/stage_check/world2_4to6.py Assets/Maps/World2
+python tools/stage_check/world2_7.py Assets/Maps/World2
+python tools/stage_check/world2_8to9.py Assets/Maps/World2
+python tools/stage_check/world2_10.py Assets/Maps/World2
 python tools/stage_check/hub_world2.py Assets/Maps/World2
-python tools/stage_check/search.py --dead-ends Assets/Maps/World2/2-3.txt
+python tools/stage_check/hub_doors.py Assets/Maps/World2/hub.txt
+python tools/stage_check/world7.py Assets/Maps/World7
+python tools/stage_check/world7_7to10.py Assets/Maps/World7
+python tools/stage_check/hub_world7.py Assets/Maps/World7
+python tools/stage_check/search.py --dead-ends Assets/Maps/World7/7-3.txt
 ```
 
 - `CLEAR` はゴールに着いたこと、`DEAD` はトゲに当たったことを表す。`TIMEOUT` は時間切れ。
 - 名前に `should fail` や `should die` と付いた行は抜け道の確認。ここが `CLEAR` になったら設計を見直す。
-- `world1_4to6.py` は 1-4 から 1-6 のマップも書き出す。
+- スクリプトの名前はワールドの番号で始まる。どれもマップを書き出してから確かめる。
+- `world1.py` は面ごとに3つを見る。解けること、詰む状態の無いこと、部屋全体が映る大きさであること。
+- `world1.py` の「takeoff window」は、踏み切ってよい場所の幅（マス）。狭いほど場所を選ぶ面になる。
+- `world1.py` の最後は想定の道すじの再生。踏み切りを前後に0.15マスずらしても通ることを見る。
+- `world1.py` に2つめの引数でファイル名を渡すと、道すじを書き出す。Editor の自動操作で同じ道すじを使える。
 - `hub_doors.py` はマップ部屋の扉ごとに、届くかどうかと要るスイッチを調べる。
-- どの扉の前からでも初めの場所へ戻れるかは `hub_doors.returns` が調べる。`hub_world2.py` が呼ぶ。
-- `world2_7to10.py` と `hub_world2.py` は最後に結果を1行で出す。`ALL OK` か `SOMETHING FAILED`。
+- どの扉の前からでも初めの場所へ戻れるかは `hub_doors.returns` が調べる。`hub_world1.py` と `hub_world7.py` が呼ぶ。
+- 最後に結果を1行で出すスクリプトが4つある。`world1.py`・`hub_world1.py`・`world7_7to10.py`・`hub_world7.py`。
+  出るのは `ALL OK` か `SOMETHING FAILED`。
 
 ## 書き方
 
@@ -45,8 +52,8 @@ python tools/stage_check/search.py --dead-ends Assets/Maps/World2/2-3.txt
 `search.py` は歩く・跳ぶの組み合わせを順に試して、ゴールに届く手順があるかを調べる。
 
 ```
-python tools/stage_check/search.py Assets/Maps/World1/1-5.txt
-python tools/stage_check/search.py --drop-each Assets/Maps/World1/1-5.txt
+python tools/stage_check/search.py Assets/Maps/World2/2-5.txt
+python tools/stage_check/search.py --drop-each Assets/Maps/World2/2-5.txt
 ```
 
 - `SOLVED` は手順が見つかったこと。後ろの文字は手順の要約。`R` は右へ歩く。`JR` は右向きの走りジャンプ。`J` はその場ジャンプ。
@@ -60,7 +67,7 @@ python tools/stage_check/search.py --drop-each Assets/Maps/World1/1-5.txt
 
 届く状態と手を全部並べて返すのが `search.explore(マップ)`。
 「ボタンを押すとき、箱は必ず通路の外にある」のような決まりを、破っている手が1つも無いことで確かめられる。
-使い方は `world2_7to10.py` の `check_all` を見る。
+使い方は `world7_7to10.py` の `check_all` を見る。
 
 箱のある面では `--drop-each`（箱を外して探し直す方法）が当てにならない。
 箱が無いと重力を戻す人がいなくなり、壁を歩いて上がれてしまう。

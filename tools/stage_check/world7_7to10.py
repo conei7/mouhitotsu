@@ -1,8 +1,8 @@
-# ワールド2の後半（2-7〜2-10）を書き出し、想定の解き方を再生し、全部の手順について決まりを確かめる
-# 使い方: python tools/stage_check/world2_7to10.py Assets/Maps/World2
+# ワールド7の後半（7-7〜7-10）を書き出し、想定の解き方を再生し、全部の手順について決まりを確かめる
+# 使い方: python tools/stage_check/world7_7to10.py Assets/Maps/World7
 #
 # 後半の決まり
-# - 右スイッチは通路の屋根の上に置く。歩いて踏むので、踏んだときに流されない（2-4〜2-6 は跳びながら触れていた）。
+# - 右スイッチは通路の屋根の上に置く。歩いて踏むので、踏んだときに流されない（7-4〜7-6 は跳びながら触れていた）。
 # - 右スイッチをもう一度踏むと右が消え、通路の中の左スイッチだけが残る。重力が左へ傾き、箱が帰ってくる。
 #   箱は帰り道でも左スイッチを踏むので、重力は元に戻る。3回目に踏めば、箱はまた右へ行く。
 # - 箱は止まっているプレイヤーにも当たって止まる。途中で止めてしまっても、踏み直せば呼び戻せる。
@@ -10,7 +10,7 @@
 #   遅いと、プレイヤーが先に崖へ着いて箱を体で止めてしまい、箱と崖の間にすき間が残る。
 # - 箱がくぐる出入口は高さ2マス。箱が中で止まっても、上を乗り越えて戻れる。
 # - 部屋全体が映るのは、幅と高さの合計が36マスまで。それより大きいとカメラがプレイヤーを追い、仕掛けの全体が見えなくなる。
-# - 2-8 からは、右スイッチの奥も壁にする。踏んだら引き返すしかないので、1回の出入りで1回だけ切り替わる。
+# - 7-8 からは、右スイッチの奥も壁にする。踏んだら引き返すしかないので、1回の出入りで1回だけ切り替わる。
 #   奥が通れると、行き止まりまで歩いて戻るだけで2回踏んでしまい、送った箱が帰ってくる。
 # - 右スイッチの真上に壁を1マス置く。スイッチの範囲では高く跳べないので、跳びながら触れて右へ飛ばされることがない。
 # - 箱を落とすボタンは、下の箱に乗らないと届かない高さに置く。先に落としてしまう失敗を、うっかりでは起こさない。
@@ -61,10 +61,10 @@ results = []
 out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
 
-# ---------------------------------------------------------------- 2-7 箱を呼び戻す
+# ---------------------------------------------------------------- 7-7 箱を呼び戻す
 # ゴールは左の崖の上。箱を崖の下へ寄せたいが、スイッチは右向きしかない。
 # 1回踏むと箱は右の通路の奥へ行く。もう1回踏むと箱が帰ってきて、元の場所を通り過ぎ、崖の下で止まる。
-M7 = write(out, '2-7', '''
+M7 = write(out, '7-7', '''
 ##########################
 #                        #
 #                        #
@@ -97,9 +97,9 @@ def policy7(keep_right=False, turn_at=20.5):
     return policy
 
 
-results.append(play('2-7 intended: touch twice, climb the box', M7, policy7()))
-results.append(play('2-7 keep walking right after the first touch', M7, policy7(keep_right=True)))
-results.append(play('2-7 turn back at once (waits out the cooldown)', M7, policy7(turn_at=19.2)))
+results.append(play('7-7 intended: touch twice, climb the box', M7, policy7()))
+results.append(play('7-7 keep walking right after the first touch', M7, policy7(keep_right=True)))
+results.append(play('7-7 turn back at once (waits out the cooldown)', M7, policy7(turn_at=19.2)))
 
 
 def once7(p, s):
@@ -113,12 +113,12 @@ def once7(p, s):
         if low(p) and p.pos[0] <= 4.2: p.jq = 0
 
 
-results.append(play('2-7 touch once only (should fail)', M7, once7, maxt=12, expect='TIMEOUT'))
+results.append(play('7-7 touch once only (should fail)', M7, once7, maxt=12, expect='TIMEOUT'))
 
-# ---------------------------------------------------------------- 2-8 箱で上がって、箱の道を開ける
+# ---------------------------------------------------------------- 7-8 箱で上がって、箱の道を開ける
 # 箱を送ると、出入口をふさぐ壁の前で止まる。その箱に乗って壁の上のくぼみへ上がり、ボタンで出入口を開ける。
 # 開けても箱は動かない。スイッチを踏み直して呼び戻し、もう一度送ると、箱は出入口を抜けて崖の下まで行く。
-M8 = write(out, '2-8', '''
+M8 = write(out, '7-8', '''
 ##########################
 #                  #     #
 #                  #     #
@@ -132,7 +132,7 @@ SW8 = (6, 3)
 
 
 def left_part(p, s, gate_x, base_x, after):
-    """2-8 と 2-10 の前半。箱を壁の前へ送り、くぼみのボタンを押し、呼び戻してもう一度送る。終わったら after の段階へ"""
+    """7-8 と 7-10 の前半。箱を壁の前へ送り、くぼみのボタンを押し、呼び戻してもう一度送る。終わったら after の段階へ"""
     ph = s['phase']
     if ph == 0:                                      # 左へ跳んで屋根に乗り、スイッチを踏む
         p.h = -1
@@ -169,7 +169,7 @@ def policy8(p, s):
         if at_height(p, 1.9) and p.pos[0] > 21.3: p.jq = 0
 
 
-results.append(play('2-8 intended: climb, open, recall, send again', M8, policy8))
+results.append(play('7-8 intended: climb, open, recall, send again', M8, policy8))
 
 
 def no_button8(p, s):
@@ -184,13 +184,13 @@ def no_button8(p, s):
         p.h = 1
 
 
-results.append(play('2-8 recall without the button (should fail)', M8, no_button8, maxt=25, expect='TIMEOUT'))
+results.append(play('7-8 recall without the button (should fail)', M8, no_button8, maxt=25, expect='TIMEOUT'))
 
-# ---------------------------------------------------------------- 2-9 箱を重ねる
+# ---------------------------------------------------------------- 7-9 箱を重ねる
 # 崖は5マス。箱1個では届かない。崖の下の真上に、もう1個の箱が壁に乗っている。
 # 下の箱に乗って左へ跳ぶと、宙のボタンに届く。壁が開いて上の箱が落ち、下の箱に重なる。
 # ボタンは床からは届かない高さ。下の箱が来る前に落としてしまうことは、うっかりでは起きない。
-M9 = write(out, '2-9', '''
+M9 = write(out, '7-9', '''
 ##########################
 #                   #B#  #
 #                   #a#  #
@@ -259,8 +259,8 @@ def policy9(run_ahead=False):
     return policy
 
 
-results.append(play('2-9 intended: send, climb, hit the button, climb', M9, policy9()))
-results.append(play('2-9 run ahead, the box stops halfway, send it again', M9, policy9(run_ahead=True)))
+results.append(play('7-9 intended: send, climb, hit the button, climb', M9, policy9()))
+results.append(play('7-9 run ahead, the box stops halfway, send it again', M9, policy9(run_ahead=True)))
 
 
 def one_box9(p, s):
@@ -279,13 +279,13 @@ def one_box9(p, s):
         if at_height(p, 1.9) and p.pos[0] > 20.3: p.jq = 0
 
 
-results.append(play('2-9 one box only (should fail)', M9, one_box9, maxt=14, expect='TIMEOUT'))
+results.append(play('7-9 one box only (should fail)', M9, one_box9, maxt=14, expect='TIMEOUT'))
 
-# ---------------------------------------------------------------- 2-10 まとめ
-# 2-8 の出入口と 2-9 の重ねる箱を続けて使う。
+# ---------------------------------------------------------------- 7-10 まとめ
+# 7-8 の出入口と 7-9 の重ねる箱を続けて使う。
 # 箱を壁の前へ送る → 箱に乗ってくぼみのボタンで出入口を開ける → 呼び戻して送り直す →
 # 出入口をくぐり、崖の下の箱に乗って宙のボタンを押す → 重なった箱から崖へ。
-M10 = write(out, '2-10', '''
+M10 = write(out, '7-10', '''
 ##########################
 #                  # #B# #
 #                  # #b# #
@@ -306,7 +306,7 @@ def policy10(p, s):
         stack_part(p, s, 22.0, 6)
 
 
-results.append(play('2-10 intended', M10, policy10, maxt=90))
+results.append(play('7-10 intended', M10, policy10, maxt=90))
 
 
 # ---------------------------------------------------------------- 全部の手順について確かめる
@@ -333,31 +333,31 @@ def check_all(name, text, rules):
 
 pressed = lambda ch: (lambda p, q: not p.tog.get(ch) and q.tog.get(ch, False))
 
-# 2-7: ゴールするとき、箱は必ず崖の下にある
-results.append(check_all('2-7', M7, [
+# 7-7: ゴールするとき、箱は必ず崖の下にある
+results.append(check_all('7-7', M7, [
     ('win needs the box at the cliff', lambda p, q: q.won and not box_at(p, 0, 3, 1)),
 ]))
-# 2-8: ボタンを押すとき箱は通路の外（送った後）。ゴールするとき箱は崖の下
+# 7-8: ボタンを押すとき箱は通路の外（送った後）。ゴールするとき箱は崖の下
 # 箱を体で止めて、壁の手前の箱からくぼみへ跳ぶ手もある。それでも送る・押す・呼び戻す・送り直すは要る
-results.append(check_all('2-8', M8, [
+results.append(check_all('7-8', M8, [
     ('button needs the box out of the tunnel', lambda p, q: pressed(0)(p, q) and p.boxes[0][0] < 10),
     ('win needs the box at the cliff', lambda p, q: q.won and not box_at(p, 0, 22, 1)),
 ]))
-# 2-9: ゴールするとき、箱は崖の下で重なっている（箱の番号は上の段が 0）
-results.append(check_all('2-9', M9, [
+# 7-9: ゴールするとき、箱は崖の下で重なっている（箱の番号は上の段が 0）
+results.append(check_all('7-9', M9, [
     ('win needs the stack', lambda p, q: q.won and not (box_at(p, 1, 21, 1) and box_at(p, 0, 21, 2))),
 ]))
-# 2-10: 出入口のボタンは箱を送った後。箱を落とすボタンは、下の箱が出入口を抜けた後。ゴールは上の箱を落とした後
+# 7-10: 出入口のボタンは箱を送った後。箱を落とすボタンは、下の箱が出入口を抜けた後。ゴールは上の箱を落とした後
 # 重ねた後に呼び戻すと、2個の箱が左スイッチを続けて踏み、重力が左へ傾いたままになる。
 # そうなると台の右の壁を歩いて上がり、崖へ跳べる。重ねた後でしか起きないので、近道にはならない
-results.append(check_all('2-10', M10, [
+results.append(check_all('7-10', M10, [
     ('doorway button needs the box out of the tunnel', lambda p, q: pressed(0)(p, q) and p.boxes[1][0] < 10),
     ('drop button needs the box past the doorway', lambda p, q: pressed(1)(p, q) and p.boxes[0][1] > 7 and p.boxes[1][0] < 19.5),
     ('win needs the upper box dropped', lambda p, q: q.won and p.boxes[0][1] > 7),
 ]))
 
 # 詰む状態の数
-for name, text in (('2-7', M7), ('2-8', M8), ('2-9', M9), ('2-10', M10)):
+for name, text in (('7-7', M7), ('7-8', M8), ('7-9', M9), ('7-10', M10)):
     total, dead, ex = search.dead_ends(text)
     print('%-6s states=%d dead ends=%d' % (name, total, dead))
 
