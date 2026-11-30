@@ -134,6 +134,7 @@ public class GameManager : MonoBehaviour
         isGameOver = true;
 
         StageManager.ClearCurrentStage();
+        if (StageHud.Instance != null) StageHud.Instance.ShowClear();
         StartCoroutine(ClearAfterCelebration());
     }
 

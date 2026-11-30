@@ -270,7 +270,9 @@ public class CharacterBase : MonoBehaviour
             {
                 celebrateLanded = true;
                 AudioManager.Instance?.PlayLand(0.5f);
-                Effects.Ring(celebrateTarget, VisualTheme.Instance.goal, 8, 3.5f, 0.3f, 0.12f);
+                Effects.Ring(celebrateTarget, VisualTheme.Instance.goal, 16, 9f, 0.55f, 0.2f);
+                Effects.Ring(celebrateTarget, VisualTheme.Instance.player, 10, 4.5f, 0.4f, 0.14f);
+                GravityCamera.Shake(0.12f, 0.18f);
             }
             float since = t - CelebrateSlideTime - hopTime;
             stretch = -0.3f * Mathf.Exp(-14f * since);
@@ -368,6 +370,7 @@ public class CharacterBase : MonoBehaviour
         celebrateTarget = goalPosition;
         celebrateTime = Time.time;
         Effects.Ring(goalPosition, VisualTheme.Instance.goal, 12, 6.5f, 0.45f, 0.18f);
+        Effects.Ring(goalPosition, VisualTheme.Instance.goal, 20, 11f, 0.6f, 0.12f);
     }
 
     public void ExitGoal()

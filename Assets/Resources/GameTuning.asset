@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9d4a805329dddb8418714a80b5ba27fd, type: 3}
   m_Name: GameTuning
   m_EditorClassIdentifier: 
-  gravity: 25
   jumpHeight: 3
+  timeToApex: 0.36
   jumpDistance: 6
   diagonalJumpBoost: 1.1
   zeroGravityJumpSpeed: 9
@@ -21,6 +21,14 @@ MonoBehaviour:
   slowMultiplier: 0.25
   coyoteTime: 0.1
   jumpBufferTime: 0.1
+  jumpSteerTime: 0.1
+  trajectoryDelay: 1
+  maxFallSpeed: 24
+  cornerCorrection: 0.3
+  screenShake: 1
   gravityChangePause: 0.15
+  goalCelebrateTime: 1.1
+  goalHopHeight: 0.9
+  goalHopTime: 0.34
   skin: 0.02
   supportProbe: 0.04

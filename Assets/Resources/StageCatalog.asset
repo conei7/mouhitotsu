@@ -34,9 +34,9 @@ MonoBehaviour:
       name: 1-2
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: a8c4d9bafb1d24b4a88fa7702083674e, type: 3}
-      hint: 
+      hint: "Tab \u3067\u5168\u4F53\u3092\u898B\u308B"
       hintAfterSwitch: 0
-      hintUntilOverview: 0
+      hintUntilOverview: 1
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -62,7 +62,7 @@ MonoBehaviour:
       name: 1-4
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: d8c71ec91cff6f14f95857fb14094151, type: 3}
-      hint: 
+      hint: "Shift \u3067\u3086\u3063\u304F\u308A\u6B69\u304F"
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
@@ -104,9 +104,9 @@ MonoBehaviour:
       name: 1-7
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: 6c8093f3aff9cf8408c43916de2c89d9, type: 3}
-      hint: "Tab \u3067\u5168\u4F53\u3092\u898B\u308B"
+      hint: 
       hintAfterSwitch: 0
-      hintUntilOverview: 1
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0

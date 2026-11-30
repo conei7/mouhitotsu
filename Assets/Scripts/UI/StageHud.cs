@@ -22,6 +22,83 @@ public class StageHud : MonoBehaviour
     [SerializeField] private float retryHintAlpha = 0.55f;
 
     private StageData stage;
+    private CharacterBase player;
+    private Vector2 hintAnchor;
+    private float hintStill;
+
+    [Tooltip("ヒントが消えた後、同じ場所にこの秒数とどまったらもう一度出す")]
+    [SerializeField] private float hintAgainDelay = 5f;
+    [Tooltip("この距離（マス）より遠くへ進んだら、とどまっていないと見なす")]
+    [SerializeField] private float hintAgainRange = 3f;
+
+    public static StageHud Instance { get; private set; }
+
+    private void Awake()
+    {
+        Instance = this;
+    }
+
+    /// <summary>
+    /// ゴールしたとき、面の名前を出す所に「クリア」を大きく出す。場面が切り替わるまで残す
+    /// </summary>
+    public void ShowClear()
+    {
+        if (introGroup == null || introText == null) return;
+        StopAllCoroutines();
+        introText.text = "クリア";
+        StartCoroutine(PlayClear());
+    }
+
+    private IEnumerator PlayClear()
+    {
+        introGroup.alpha = 1f;
+        Transform t = introText.transform;
+        Vector3 rest = t.localScale;
+        float time = 0f;
+        while (time < 0.25f)
+        {
+            time += Time.deltaTime;
+            float k = Mathf.Clamp01(time / 0.25f);
+            // 大きく出て、少し行き過ぎてから落ち着く
+            t.localScale = rest * (1f + 0.5f * (1f - k) * (1f - k) - 0.08f * Mathf.Sin(k * Mathf.PI));
+            yield return null;
+        }
+        t.localScale = rest;
+    }
+
+    /// <summary>
+    /// 消えたヒントを、同じ場所にとどまっていたらもう一度出す。操作を忘れて止まっている人に見せる
+    /// </summary>
+    private void UpdateHintAgain()
+    {
+        if (hintText == null || hintText.gameObject.activeSelf) return;
+        if (stage == null || string.IsNullOrEmpty(stage.hint) || Time.timeScale == 0f) return;
+        if (player == null) player = FindObjectOfType<CharacterBase>();
+        if (player == null || player.IsInGoal) return;
+
+        Vector2 now = player.transform.position;
+        if (Vector2.Distance(now, hintAnchor) > hintAgainRange)
+        {
+            hintAnchor = now;
+            hintStill = 0f;
+            return;
+        }
+
+        hintStill += Time.deltaTime;
+        if (hintStill >= hintAgainDelay)
+        {
+            hintStill = 0f;
+            hintText.gameObject.SetActive(true);
+        }
+    }
+
+    private void HideHint()
+    {
+        hintText.gameObject.SetActive(false);
+        hintStill = 0f;
+        if (player == null) player = FindObjectOfType<CharacterBase>();
+        if (player != null) hintAnchor = player.transform.position;
+    }
 
     private void Start()
     {
@@ -93,6 +170,7 @@ public class StageHud : MonoBehaviour
     private void Update()
     {
         UpdateRetryHint();
+        UpdateHintAgain();
 
         if (hintText == null || !hintText.gameObject.activeSelf) return;
 
@@ -111,14 +189,15 @@ public class StageHud : MonoBehaviour
         // 全体を見るキーを教えるヒントは、そのキーを押すまで残す
         if (stage != null && stage.hintUntilOverview)
         {
-            if (Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.M)) hintText.gameObject.SetActive(false);
+            if (Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.M)) HideHint();
             return;
         }
 
         if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow)
-            || Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.E))
+            || Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.E)
+            || Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift))
         {
-            hintText.gameObject.SetActive(false);
+            HideHint();
         }
     }
 }
