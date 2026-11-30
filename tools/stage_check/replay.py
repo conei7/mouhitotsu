@@ -17,9 +17,13 @@ def steps(text):
     thin = stage.SPIKE_HALF
     stage.SPIKE_HALF = 0.45
     sol = search.plain(text)
+    if sol is None:
+        sol, _, _ = search.search(text)
     stage.SPIKE_HALF = thin
     if sol is None:
         sol = search.plain(text)
+    if sol is None:
+        sol, _, _ = search.search(text)
     if sol is None:
         return None
     p = search.settle(P(World(text)))

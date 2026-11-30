@@ -163,8 +163,26 @@ def search(text, limit=NODE_LIMIT):
     return None, len(seen), 'limit' if len(seen) >= limit else 'exhausted'
 
 
+def shaky(p):
+    """足場のふちに立っているか。まん中から左右0.25マスの足もとに、どちらか床が無ければ True。
+    Editor の跳びは計算より約0.17マス手前に降りるので、ふちに降りる手順は実機で落ちる"""
+    if not p.gr:
+        return False
+    n = p.n
+    t = (n[1], -n[0])
+    closed = set((int(round(r[0])), int(round(r[1]))) for r in p.wall_rects())
+    for s in (-0.25, 0.25):
+        x = p.pos[0] - n[0] * 0.6 + t[0] * s
+        y = p.pos[1] - n[1] * 0.6 + t[1] * s
+        c = (int(round(x)), int(round(y)))
+        if c not in p.w.solid and c not in closed:
+            return True
+    return False
+
+
 def plain(text, jump_cost=30, limit=NODE_LIMIT):
     """人が遊ぶときに近い手順を探す。歩きを1、跳びを jump_cost と数えて、合計がいちばん小さい手順を返す。
+    足場のふちに降りる跳びは、さらに200を足して避ける。
     search は手数だけを数えるので、歩けば済む所でも跳ぶ。手順を Editor で再生するときと、跳ぶ回数を数えるときはこちらを使う"""
     import heapq
     w = World(text)
@@ -194,6 +212,8 @@ def plain(text, jump_cost=30, limit=NODE_LIMIT):
             if q is None:
                 continue
             c2 = cost + (1 if act[0] == 'walk' else jump_cost)
+            if act[0] != 'walk' and not q.won and shaky(q):
+                c2 += 200        # ふちに降りる跳びは、ほかに道が無いときだけ使う
             qk = ('won',) if q.won else key(q)
             if c2 < best.get(qk, 1e18):
                 best[qk] = c2

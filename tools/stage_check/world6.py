@@ -11,15 +11,15 @@
 # - 置いたものが全部要ることは、1個ずつ外して自動探索にかけて確かめる。6-3 のボタンだけは、じゃまをする役。
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from stagekit import staged, finish
+from stagekit import Canvas, rising, staged, finish
 
 out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
 MAPS = {}
 
 
-def stage(name, text, expected, obstacles='', dead_ok=False, each=True):
-    staged(out, MAPS, name, text, expected, obstacles, dead_ok, each)
+def stage(name, text, expected, obstacles='', dead_ok=False, each=True, wide=False):
+    staged(out, MAPS, name, text, expected, obstacles, dead_ok, each, wide)
 
 
 # ---------------------------------------------------------------- 6-1 壁のボタン
@@ -165,23 +165,21 @@ stage('6-9', '''
 ######################
 ''', '> 1 > < 0')
 
-# ---------------------------------------------------------------- 6-10 まとめ
-# ゴールは左の壁の上。途中の出っ張りは、床のボタンで引っ込む。同じボタンで右の壁に出っ張りが出る。
-# 床のボタンを先に踏むと、かごを開けるボタンへ上がれなくなる。もう一度踏めば戻る。
-stage('6-10', '''
-######################
-#G                   #
-#                   1#
-#                    #
-#aa                kk#
-#                    #
-#                    #
-#                    #
-#           bbb      #
-#           b<b      #
-#0   S      b b   >  #
-######################
-''', '> 1 > < 0')
+# ---------------------------------------------------------------- 6-10 3つの部屋
+# 一画面に入らない面。部屋が3つ並び、仕切りの扉をボタンで開けて進む。
+# 1つめ: 右を足して仕切りの面を上がり、上のボタンで面の途中の扉を開ける。降りる途中で扉から次の部屋へ落ちる。
+#        高い所から斜めに落ちるので、10マスのトゲを越えられる。床からは越えられないので、戻れない。
+# 2つめ: 次の仕切りの面を上がり、ボタンで床の扉を開ける。
+# 3つめ: ゴールは仕切りの右の面の高い所。右が入ったままなので、左を2つ足して左へ傾ける（2-6）。
+c = Canvas(50, 12)
+c.put(11, 2, 'S').put(11, 10, '>')
+c.box(0, 11, 16, 16).box(5, 7, 16, 16, 'a').put(2, 15, '0')
+c.span(11, 17, 26, 'X')
+c.box(0, 8, 34, 34).box(9, 11, 34, 34, 'b').put(4, 33, '1')
+c.put(3, 35, 'G').put(11, 42, '<').put(11, 47, '<')
+stage('6-10', c.text(), '> 0 1 < <', wide=True)
+
+rising(['6-10'], [10])
 
 if len(sys.argv) > 2:
     import replay

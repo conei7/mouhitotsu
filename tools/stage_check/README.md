@@ -37,7 +37,7 @@ python tools/stage_check/search.py --dead-ends Assets/Maps/World7/7-3.txt
 - `hub_doors.py` はマップ部屋の扉ごとに、届くかどうかと要るスイッチを調べる。
 - どの扉の前からでも初めの場所へ戻れるかは `hub_doors.returns` が調べる。`hub_world1.py` と `hub_world7.py` が呼ぶ。
 - 共通の部品は `stagekit.py` にある。マップの書き出し、解けるかの確認、道すじの再生。
-- `world4.py` は自動探索の手順でボタンを踏んだ順も出す。4-6 は 0 1 0、4-9 は 2 1 0 1 2 になる。
+- `world4.py` は自動探索の手順でボタンを踏んだ順も出す。4-5 は 0 1 0、4-8 は 2 1 0 1 2 になる。
 - `world2.py`・`world6.py`・`world8.py` は置いたものを1個ずつ外す。全部が要ることを見る。
 - この3つは自動探索の手順で触れた順も出す。決めた順と違えば NG になる。
 - `world8.py`・`hub_world7.py`・`hub_world8.py` は終わるまで1〜3分かかる。調べる状態が多い。
@@ -57,7 +57,7 @@ echo w6_6_3 > Library/stage_check/stage_id.txt
 
 - TitleScene から再生し、`go_stage.cs` で面へ移る。行き先は `stage_id.txt` に書いた面のID。
 - `follow.cs` は `world1.py` と `world4.py` が書き出した道すじを再生する。床を歩く面に使う。
-- `world1.py` は引数の3つめに、1-7 から後ろの手順を書き出す。こちらは `replay.cs` で再生する。
+- `world1.py` は引数の3つめに、1-7 から後ろの手順を書き出す。こちらは `replay.cs` で再生する。`world4.py` も同じで、4-9 と 4-10 を書き出す。
 - `replay.cs` は自動探索の手順をそのまま再生する。壁や天井を歩く面に使う。手順は `world2.py`・`world6.py`・`world8.py` か `replay.py` が書き出す。
 - どちらも結果を `read_log.cs` で読む。`GOAL` が出れば通っている。
 - 書き出す手順は `search.plain` のもの。歩けば済む所は歩き、トゲを太らせても通る道を選ぶ。

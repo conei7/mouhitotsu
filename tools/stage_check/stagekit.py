@@ -33,7 +33,8 @@ def check(name, text, dead_ok=False, wide=False, margin=False):
     total, dead, _ = search.dead_ends(text)
     fits = size > 36 if wide else size <= 36
     ok = sol is not None and (dead == 0 or dead_ok) and fits
-    human = search.plain(text) if sol else None
+    # 歩く手順は、場所を0.25マスに丸めて見分けるせいで見つからないことがある。そのときは手数だけの手順で代える
+    human = (search.plain(text) or sol) if sol else None
     count = sum(1 for a in human if a[0] != 'walk') if human else 0
     jumps[name] = count
     seconds = 0.0

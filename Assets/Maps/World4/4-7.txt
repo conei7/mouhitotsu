@@ -1,8 +1,10 @@
 ##########################
 #                        #
 #                        #
-#   kkkkkkkkkkkkkkkkkkkk #
 #                        #
+#      0     0           #
 #                        #
-#0 S    XX  XX  XX  XX G #
+# S                    G #
+######   kkk   aaa   #####
+######XXXXXXXXXXXXXXX#####
 ##########################

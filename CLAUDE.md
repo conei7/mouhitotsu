@@ -19,6 +19,7 @@
   いまあるのは 1・2・4・6・7・8。上スイッチ（無重力）はワールド8まで出さない。表は `SPECIFICATION.md` の「ワールドの並び」。
 - マップ: `Assets/Maps/World<番号>`。面は `1-3.txt` の形、マップ部屋は `hub.txt`。扉は `Assets/Prefabs/StageDoor.prefab`。
 - マップを作るスクリプトは `tools/stage_check` にあり、名前がワールドの番号で始まる。
+  面ごとの考えと番号の変わり方は `docs/decisions/2026-11-30-面の並べ直しと広い面.md` にある。
   ワールド1は `world1.py` と `hub_world1.py`。ワールド2は `world2.py` と `hub_world2.py`。
   ワールド4は `world4.py` と `hub_world4.py`。ワールド6は `world6.py` と `hub_world6.py`。共通の部品は `stagekit.py`。
   ワールド7は `world7.py`（7-1〜7-6）、`world7_7to10.py`、`hub_world7.py`。ワールド8は `world8.py` と `hub_world8.py`。
