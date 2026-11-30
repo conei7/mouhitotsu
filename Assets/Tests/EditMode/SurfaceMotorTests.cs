@@ -201,6 +201,7 @@ public class SurfaceMotorTests
         Steps(50, 0f, Down);
         motor.QueueJump(0f);
         Step(0f, Down);
+        Steps(8, 0f, Down);          // 跳んだ直後の0.1秒は左右を受け付けるので、それを過ぎてから入れる
         StepUntilLanded(1f, Down);
 
         Assert.AreEqual(6f, motor.Position.x, 0.01f);
@@ -499,5 +500,37 @@ public class SurfaceMotorTests
         StepUntilLanded(0f, right);
         Assert.AreEqual(Vector2.left, motor.Normal);
         Assert.AreEqual(17.1f, motor.Position.x, 0.03f);
+    }
+    [Test]
+    public void その場で跳んだ直後に右を入れると歩きながらの跳びと同じ所に降りる()
+    {
+        Steps(300, -1f, Down);
+        float start = motor.Position.x;
+
+        motor.QueueJump(0f);
+        Step(0f, Down);
+        Steps(3, 0f, Down);          // 0.08秒遅れて右を入れる
+        StepUntilLanded(1f, Down);
+        float late = motor.Position.x;
+
+        Steps(300, -1f, Down);
+        Assert.AreEqual(start, motor.Position.x, 0.03f);
+        motor.QueueJump(0f);
+        StepUntilLanded(1f, Down);   // 初めから右を入れて跳ぶ
+        Assert.AreEqual(motor.Position.x, late, 0.05f);
+        Assert.Greater(late, start + 5f);
+    }
+
+    [Test]
+    public void 跳んでから時間がたつと左右を入れても動かない()
+    {
+        Steps(300, -1f, Down);
+        float start = motor.Position.x;
+
+        motor.QueueJump(0f);
+        Step(0f, Down);
+        Steps(10, 0f, Down);         // 0.2秒たってから右を入れる
+        for (int i = 0; i < 200 && !motor.Grounded; i++) motor.Step(1f, false, Down, Dt);
+        Assert.AreEqual(start, motor.Position.x, 0.2f);
     }
 }

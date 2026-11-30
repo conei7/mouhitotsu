@@ -36,6 +36,9 @@ public sealed class SurfaceMotor
     private bool jumpQueued;
     private int jumpTicks;
     private float jumpDiagonal;
+    private int steerTicks;        // その場跳びの直後、左右の入力を受け付ける残りコマ
+    private int steerElapsed;      // 跳んでから過ぎたコマ
+    private Vector2 steerSide;     // 跳んだときの「横」の向き
     private int coyoteTicks;
     private Vector2 coyoteNormal = Vector2.up;
     private StepEvents events;
@@ -68,6 +71,7 @@ public sealed class SurfaceMotor
         jumpQueued = false;
         jumpTicks = 0;
         jumpDiagonal = 0f;
+        steerTicks = 0;
         coyoteTicks = 0;
     }
 
@@ -207,6 +211,13 @@ public sealed class SurfaceMotor
     {
         velocity = LaunchVelocity(fromNormal, walk, jumpDiagonal, gravity);
         grounded = false;
+
+        // その場で真上へ跳んだときは、少しの間だけ左右の入力を待つ。斜めジャンプは対象にしない
+        bool diagonalJump = jumpDiagonal != 0f && gravity == Vector2.zero;
+        steerTicks = (walk == 0f && !diagonalJump) ? Ticks(tuning.jumpSteerTime, 0.02f) : 0;
+        steerElapsed = 0;
+        Vector2 up = gravity == Vector2.zero ? fromNormal : -gravity.normalized;
+        steerSide = new Vector2(up.y, -up.x);
         jumpTicks = 0;
         coyoteTicks = 0;
         events.Jumped = true;
@@ -270,6 +281,24 @@ public sealed class SurfaceMotor
             else
             {
                 velocity = ApplyMinSpeed(velocity);
+            }
+        }
+
+        if (steerTicks > 0)
+        {
+            if (walk != 0f)
+            {
+                // 跳んだ直後に左右が入った。歩きながら跳んだときの軌道へ乗せる。
+                // 速さを足し、跳んでから今までに進んでいたはずのぶんも横へ動かす
+                velocity += steerSide * walk;
+                Vector2 scratch = velocity;
+                MoveAxis(ref Position, ref scratch, steerSide * (walk * steerElapsed * dt), gravity, out _);
+                steerTicks = 0;
+            }
+            else
+            {
+                steerTicks--;
+                steerElapsed++;
             }
         }
 

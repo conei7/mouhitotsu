@@ -32,6 +32,10 @@ public class GameTuning : ScriptableObject
     public float coyoteTime = 0.1f;
     [Tooltip("着地前のジャンプ入力を覚えておく時間（秒）")]
     public float jumpBufferTime = 0.1f;
+    [Tooltip("その場で跳んだ直後に左右を入れても、歩きながら跳んだのと同じ軌道にする時間（秒）")]
+    public float jumpSteerTime = 0.1f;
+    [Tooltip("立ち止まってから軌道の線を出すまでの時間（秒）。歩いている間は出さない")]
+    public float trajectoryDelay = 1f;
 
     [Header("落下")]
     [Tooltip("重力の向きへ落ちる速さの上限（マス/秒）。1コマで半マス以上進まない値にする")]

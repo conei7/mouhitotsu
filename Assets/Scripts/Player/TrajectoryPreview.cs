@@ -22,6 +22,7 @@ public class TrajectoryPreview : MonoBehaviour
     private LineRenderer line;
     private readonly List<Vector2> points = new List<Vector2>();
     private Vector3[] buffer = new Vector3[0];
+    private float stillTime;
 
     private void Awake()
     {
@@ -39,7 +40,10 @@ public class TrajectoryPreview : MonoBehaviour
             && character.IsGrounded && !character.IsPaused && !waitingAtDoor
             && Time.timeScale > 0f;      // ポーズ中はメニューの後ろに線が透けるので出さない
 
-        if (!show)
+        // 立ち止まってしばらくしてから出す。歩いている間や止まった直後は出さない。いつも出ていると目ざわりになる
+        bool still = show && character.MoveInput == 0f;
+        stillTime = still ? stillTime + Time.deltaTime : 0f;
+        if (!show || stillTime < GameTuning.Instance.trajectoryDelay)
         {
             Hide();
             return;

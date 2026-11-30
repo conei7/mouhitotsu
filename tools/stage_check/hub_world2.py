@@ -29,7 +29,7 @@ HUB = '''
 #        ####        #
 #        ####       D#
 #        ####        #
-#PS D D >####D < <   #
+#PS D D >####D < <  >#
 ######################'''.strip()
 
 rows = HUB.split('\n')
@@ -47,6 +47,8 @@ print()
 ok &= hub_doors.returns(path)
 print()
 ok &= hub_doors.spacing(path)
+print()
+ok &= hub_doors.tour(path)
 print()
 
 # 扉ごとに、要るスイッチが決めたとおりかを見る。左スイッチは2つあるので、片方を外しても届く扉がある

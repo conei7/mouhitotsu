@@ -135,3 +135,44 @@ def expect_needs(path, expected):
 
 if __name__ == '__main__':
     main(sys.argv[1])
+
+
+def _places(lines):
+    height = len(lines)
+    doors = sorted(((height - 1 - r, x) for r, line in enumerate(lines) for x, c in enumerate(line) if c == 'D'))
+    links = sorted(((height - 1 - r, x, c) for r, line in enumerate(lines) for x, c in enumerate(line) if c in 'NP'))
+    start = [(height - 1 - r, x) for r, line in enumerate(lines) for x, c in enumerate(line) if c == 'S']
+    names = ['door %d' % (i + 1) for i in range(len(doors))] + [c for (_, _, c) in links] + ['S']
+    spots = doors + [(y, x) for (y, x, _) in links] + start
+    return names, spots
+
+
+def _from(lines, spot):
+    """扉や初めの場所の文字を消し、spot に S を置いたマップ"""
+    height = len(lines)
+    rows = []
+    for r, line in enumerate(lines):
+        y = height - 1 - r
+        rows.append(''.join(('S' if (y, x) == spot else ' ') if c in 'DNPS' else c for x, c in enumerate(line)))
+    return chr(10).join(rows)
+
+
+def tour(path):
+    """面から戻ると、その面の扉の前に立つ。仕掛けは初めの状態に戻っている。
+    どの扉の前からでも、ほかの全部の扉と、前後のワールドへの扉へ行けるかを調べる。
+    returns は初めの場所へ戻れるかしか見ない。戻った先で仕掛けが元に戻らず、どこへも行けなくなる部屋を見逃した"""
+    lines = search.load(path).splitlines()
+    names, spots = _places(lines)
+    ok = True
+    for i, spot in enumerate(spots):
+        seen = set()
+        moves = search.explore(_from(lines, spot))
+        for (p, a, q) in moves:
+            for j, (y, x) in enumerate(spots):
+                if j not in seen and abs(q.pos[0] - x) < 0.9 and abs(q.pos[1] - y) < 0.9:
+                    seen.add(j)
+        seen.add(i)
+        missing = [names[j] for j in range(len(spots)) if j not in seen]
+        ok &= not missing
+        print('from %-7s at (%d,%d): %s' % (names[i], spot[1], spot[0], 'can reach every door' if not missing else 'CANNOT REACH ' + ', '.join(missing)))
+    return ok
