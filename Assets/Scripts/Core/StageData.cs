@@ -38,6 +38,11 @@ public class StageData
     public bool hintAfterSwitch;
 
     /// <summary>
+    /// true なら、全体を見るキー（Tab か M）を押すまでヒントを残す。広い面で、そのキーを教えるヒントに使う
+    /// </summary>
+    public bool hintUntilOverview;
+
+    /// <summary>
     /// マップ部屋（扉から各面に入る場所）かどうか。ゴールが無くてもよい
     /// </summary>
     public bool isHub;

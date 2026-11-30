@@ -108,6 +108,13 @@ public class StageHud : MonoBehaviour
             return;
         }
 
+        // 全体を見るキーを教えるヒントは、そのキーを押すまで残す
+        if (stage != null && stage.hintUntilOverview)
+        {
+            if (Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.M)) hintText.gameObject.SetActive(false);
+            return;
+        }
+
         if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow)
             || Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.E))
         {

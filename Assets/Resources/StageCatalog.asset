@@ -22,6 +22,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 899f747c03eef134abe7f0ca583d91af, type: 3}
       hint: "Space \u3067\u30B8\u30E3\u30F3\u30D7"
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -35,6 +36,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: a8c4d9bafb1d24b4a88fa7702083674e, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -48,6 +50,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 65e1495226dfe10448eb32e01f04a809, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -61,6 +64,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: d8c71ec91cff6f14f95857fb14094151, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -74,6 +78,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: c8d8f652ef8605443a52db29581b678a, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -87,6 +92,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: e86dee749b124a9409f7a9b2294ff154, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -100,6 +106,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 6c8093f3aff9cf8408c43916de2c89d9, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -111,8 +118,9 @@ MonoBehaviour:
       name: 1-8
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: 994594dc5a0d8f746836487a315b02b0, type: 3}
-      hint: 
+      hint: "Tab \u3067\u5168\u4F53\u3092\u898B\u308B"
       hintAfterSwitch: 0
+      hintUntilOverview: 1
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -126,6 +134,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: d5b23794b7123f045b2e4c7a58369328, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -139,6 +148,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 3e23a9ec35b3f6044aaef58dbff6bb8d, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -155,6 +165,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 8c186db910cdc1f448c3abed22f236f1, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -168,6 +179,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 0d9d1487ac112ec44b86c6b9014f9e03, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -181,6 +193,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 6c0e93d4cbaa1f94a9981fbd534fe300, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -194,6 +207,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: e1fb3e466b05192448c84582c65a97c5, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -207,6 +221,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 4a6ad04ffd16d6f4da7a5a0fba8ad455, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -220,6 +235,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 349b29fe6e1c7c74ca42093810bac895, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -233,6 +249,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: c402fbcf5b7e8f747b3171253c1ef6ef, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -246,6 +263,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: ad32cea96d189584a9c148f329db0419, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -259,6 +277,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: c40511046e4648e4286b4486aca8f554, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -272,6 +291,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: aa09e9205741bf44bb41b59aa7348d5d, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -288,6 +308,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 9401fdad29eaa914f989d15d248347eb, type: 3}
       hint: "\u30DC\u30BF\u30F3\u3067\u540C\u3058\u8272\u306E\u58C1\u304C\u958B\u304F"
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -301,6 +322,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 1785080c83a53094da2f950bfd3b02fe, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -314,6 +336,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: bc7e85db06e47da439ff8c4fa3c8a9da, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -327,6 +350,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 2a6a503cbbbde6144b101f6f78fc3c0c, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -340,6 +364,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 94fa7f1a63e94054ebe157790c576b15, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -353,6 +378,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: a91a33da094136c44b075318ea695fdd, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -366,6 +392,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 3af0b5e68d999d148a4202ebe582bf70, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -379,6 +406,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: d3e0e6590dbd00e4d837eda14bcae896, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -392,6 +420,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: b529ad6704606e5428cb78876c51b69d, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -405,6 +434,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 02ee009f17f6c3947a0c98226acddcb7, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -421,6 +451,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: a6570f5df995215419163f95aa92eae9, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -434,6 +465,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 0a237a90c4e94ef4abe4af136941c835, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -447,6 +479,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: b240d14b32d443740ac34ea4b76e021f, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -460,6 +493,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: c88ea6b0e8d36194bb5b26be6fc80b25, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -473,6 +507,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 4bcd7af6f28e5f64dabb40f60c1b4e3b, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -486,6 +521,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 8c04651138239e342808638f8ffd5b04, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -499,6 +535,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 7112c063cbd95f845a4a990193f9ec94, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -512,6 +549,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 9f10081390f1f724e9aa103b036ca57f, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -525,6 +563,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: e25310ec6e5538b4fb6a83121656684c, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -538,6 +577,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 06a7e9ddce7c14e418883f8ab20017c3, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -554,6 +594,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 844c109fba444464db087c54a47f4a4e, type: 3}
       hint: "\u30DC\u30BF\u30F3\u3067\u540C\u3058\u8272\u306E\u58C1\u304C\u958B\u304F"
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -567,6 +608,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 764b904e6a14f5c408a11b5a1924a0f5, type: 3}
       hint: "\u7BB1\u306F\u91CD\u529B\u306E\u307E\u307E\u6ED1\u308B"
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -580,6 +622,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: af4930f7ece74a140a3458a08d557817, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -593,6 +636,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 3390993af03da7849a983c7c2357b060, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -606,6 +650,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 66f2a5bdefdd9ed4a958bdf54b5b2bf4, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -619,6 +664,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: e31b0feddb41bb64d8c6f521347fddc2, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -632,6 +678,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 2383b4f8ff17a3c40b1aea6c58893109, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -645,6 +692,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: f20e417c5bc63374b8da032e366022cb, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -658,6 +706,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: e2d2a87945214484f8e7315b3cb22a0a, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -671,6 +720,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 8a4fd3d1966aef94891dd3fa54c83f0e, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -687,6 +737,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 4c8f2b87e95b4cb44a18289c2abf31ef, type: 3}
       hint: "Space \u3067\u9762\u3092\u8E74\u308B"
       hintAfterSwitch: 1
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -700,6 +751,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: f5e9d9e53d3096b40aadeb491fd2e15c, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -713,6 +765,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 564cba610e2bcc54f9feeda7947ba2b2, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -726,6 +779,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: f5c12979da7f1cf4699fe56c89aa94b3, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -739,6 +793,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 6a3ae5daa01d8194196fe8bd43497109, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -752,6 +807,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 7e4a66374e5d01a4999d1a613a2c9cf4, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -765,6 +821,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 6acbb7238b089ac49ba06938ae459adb, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -778,6 +835,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: be7cd90473f8c4c49b2be903ab72b41e, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -791,6 +849,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: 653601e003d1f724995063197830b688, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -804,6 +863,7 @@ MonoBehaviour:
       mapTextAsset: {fileID: 4900000, guid: cc0a52d3f587d5d4d9df6417906b6321, type: 3}
       hint: 
       hintAfterSwitch: 0
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0

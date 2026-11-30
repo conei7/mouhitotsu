@@ -443,12 +443,16 @@ public class RuntimeMapLoader : MonoBehaviour
                 return;
             }
 
-            gravityCamera.FollowPlayer();
             if (stageData.cameraSize <= 0)
             {
-                mainCamera.orthographicSize = followCameraSize;
+                Vector2 wideCenter = new Vector2(
+                    (mapWidth / 2f) - (gridSize / 2f) + stageData.cameraOffsetX,
+                    (mapHeight / 2f) - (gridSize / 2f) + stageData.cameraOffsetY);
+                gravityCamera.FollowPlayer(wideCenter, new Vector2(mapWidth, mapHeight), followCameraSize);
                 return;
             }
+
+            gravityCamera.FollowPlayer();
         }
 
         // カメラサイズ（自動計算または手動設定）

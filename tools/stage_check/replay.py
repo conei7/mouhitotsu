@@ -7,12 +7,19 @@
 # 待つ秒数は、スイッチやボタンを続けて踏めない時間が過ぎるのを待ったぶん。
 import io, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import search
+import search, stage
 from stage import World, P
 
 
 def steps(text):
-    sol, _, _ = search.search(text)
+    # トゲを太らせて探した手順を先に使う。ぎりぎりを通る手順は、Editor で0.1マスずれただけで当たる
+    # 歩けば済む所は歩く手順にする（search.plain）。人の遊び方に近く、角の扱いの違いにも当たりにくい
+    thin = stage.SPIKE_HALF
+    stage.SPIKE_HALF = 0.45
+    sol = search.plain(text)
+    stage.SPIKE_HALF = thin
+    if sol is None:
+        sol = search.plain(text)
     if sol is None:
         return None
     p = search.settle(P(World(text)))

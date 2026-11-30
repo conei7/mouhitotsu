@@ -18,18 +18,50 @@ def write(out, name, text):
     return text
 
 
-def check(name, text, dead_ok=False):
-    """解けること、詰む状態が無いこと、部屋全体が映る大きさであること。
-    dead_ok は、やり直し（R）で戻る前提の面。詰む状態の数は出すが、あっても通す"""
+jumps = {}      # 面の名前 → 歩けば済む所は歩く手順（search.plain）で跳んだ回数
+times = {}      # 面の名前 → その手順を止まらずに通したときの秒数。面の長さの目安
+
+
+def check(name, text, dead_ok=False, wide=False, margin=False):
+    """解けること、詰む状態が無いこと、大きさが決まりどおりであること。
+    dead_ok は、やり直し（R）で戻る前提の面。詰む状態の数は出すが、あっても通す。
+    wide は一画面に入らない広い面。幅と高さの合計が36を超えていること（カメラが追う）を見る。
+    margin は、トゲを0.15マス太らせても解けること（踏み切りに余裕があること）も見る"""
     rows = text.split('\n')
     size = len(rows[0]) + len(rows)
     sol, nodes, status = search.search(text)
     total, dead, _ = search.dead_ends(text)
-    ok = sol is not None and (dead == 0 or dead_ok) and size <= 36
-    print('%-5s %dx%d (sum %d)  %s  dead ends=%d  %s' % (
-        name, len(rows[0]), len(rows), size,
-        'SOLVED ' + search.summarize(sol) if sol else 'NOT FOUND (%s)' % status, dead, 'ok' if ok else 'NG'))
+    fits = size > 36 if wide else size <= 36
+    ok = sol is not None and (dead == 0 or dead_ok) and fits
+    human = search.plain(text) if sol else None
+    count = sum(1 for a in human if a[0] != 'walk') if human else 0
+    jumps[name] = count
+    seconds = 0.0
+    if human:
+        q = search.settle(P(World(text)))
+        for act in human:
+            q = search.apply(q, act)
+        seconds = q.t
+    times[name] = seconds
+    note = ''
+    if margin and sol is not None:
+        stage.SPIKE_HALF = 0.45
+        fat, _, _ = search.search(text)
+        stage.SPIKE_HALF = 0.3
+        ok &= fat is not None
+        note = '  margin ' + ('ok' if fat is not None else 'NG')
+    print('%-5s %dx%d (sum %d%s)  %s  jumps=%d  %.1fs  dead ends=%d%s  %s' % (
+        name, len(rows[0]), len(rows), size, ', wide' if wide else '',
+        ('SOLVED ' + search.summarize(human))[:150] if sol else 'NOT FOUND (%s)' % status, count, seconds, dead, note, 'ok' if ok else 'NG'))
     results.append(ok)
+
+
+def rising(names, least):
+    """後ろの面ほど長いかを見る。names の順に、止まらずに通した秒数が least 以上であること"""
+    for name, need in zip(names, least):
+        ok = times.get(name, 0) >= need
+        print('    %-58s %.1fs, jumps=%d (at least %.0fs)  %s' % (name + ': length', times.get(name, 0), jumps.get(name, 0), need, 'ok' if ok else 'NG'))
+        results.append(ok)
 
 
 def order(name, text, expected):
@@ -72,12 +104,12 @@ def needed(name, text, obstacles=''):
     results.append(ok)
 
 
-def staged(out, maps, name, text, expected, obstacles='', dead_ok=False, each=True):
+def staged(out, maps, name, text, expected, obstacles='', dead_ok=False, each=True, wide=False):
     """面を書き出して、解けること・詰まないこと・触れる順・置いたものが全部要ることを見る。
     each を False にすると、1個ずつ外す調べを飛ばす。わざと要らないスイッチを置いた面に使う"""
     text = write(out, name, text)
     maps[name] = text
-    check(name, text, dead_ok)
+    check(name, text, dead_ok, wide=wide, margin=wide)
     order(name, text, expected)
     if each:
         needed(name, text, obstacles)
@@ -235,3 +267,33 @@ def expect_unsolvable(name, text):
 def finish():
     print()
     print('ALL OK' if all(results) else 'SOMETHING FAILED')
+
+
+class Canvas:
+    """広い面を、行と列の番号で組み立てる。外枠は text() が足す。行は上から、列は左から 0 始まり"""
+
+    def __init__(self, width, height):
+        self.w = width
+        self.h = height
+        self.g = [[' '] * width for _ in range(height)]
+
+    def put(self, row, col, s):
+        """row 行の col 列から、文字列 s を右へ置く"""
+        for i, c in enumerate(s):
+            assert 0 <= row < self.h and 0 <= col + i < self.w, (row, col, s)
+            self.g[row][col + i] = c
+        return self
+
+    def span(self, row, c0, c1, ch='#'):
+        """row 行の c0 列から c1 列までを ch で埋める"""
+        return self.put(row, c0, ch * (c1 - c0 + 1))
+
+    def box(self, r0, r1, c0, c1, ch='#'):
+        """r0〜r1 行、c0〜c1 列の四角を ch で埋める"""
+        for r in range(r0, r1 + 1):
+            self.span(r, c0, c1, ch)
+        return self
+
+    def text(self):
+        edge = '#' * (self.w + 2)
+        return chr(10).join([edge] + ['#' + ''.join(r) + '#' for r in self.g] + [edge])

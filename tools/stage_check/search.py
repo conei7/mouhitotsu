@@ -163,6 +163,46 @@ def search(text, limit=NODE_LIMIT):
     return None, len(seen), 'limit' if len(seen) >= limit else 'exhausted'
 
 
+def plain(text, jump_cost=30, limit=NODE_LIMIT):
+    """人が遊ぶときに近い手順を探す。歩きを1、跳びを jump_cost と数えて、合計がいちばん小さい手順を返す。
+    search は手数だけを数えるので、歩けば済む所でも跳ぶ。手順を Editor で再生するときと、跳ぶ回数を数えるときはこちらを使う"""
+    import heapq
+    w = World(text)
+    if w.start is None or w.goal is None:
+        return None
+    start = settle(P(w))
+    if start is None:
+        return None
+    sk = key(start)
+    best = {sk: 0}
+    came = {sk: (None, None)}
+    heap = [(0, 0, start)]
+    tick = 0
+    while heap and len(best) < limit:
+        cost, _, p = heapq.heappop(heap)
+        pk = key(p)
+        if cost > best.get(pk, 1e18):
+            continue
+        if p.won:
+            path = []
+            k = ('won',)
+            while came[k][0] is not None:
+                path.append(came[k][1]); k = came[k][0]
+            return list(reversed(path))
+        for act in actions(p):
+            q = apply(p, act)
+            if q is None:
+                continue
+            c2 = cost + (1 if act[0] == 'walk' else jump_cost)
+            qk = ('won',) if q.won else key(q)
+            if c2 < best.get(qk, 1e18):
+                best[qk] = c2
+                came[qk] = (pk, act)
+                tick += 1
+                heapq.heappush(heap, (c2, tick, q))
+    return None
+
+
 def dead_ends(text, limit=NODE_LIMIT):
     """届く状態をすべて調べ、そこからゴールへ行けない状態の数を返す。(届く状態の数, 行き止まりの数, 例)"""
     w = World(text)

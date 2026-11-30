@@ -50,9 +50,26 @@ public static class StageManager
     /// 1面だけ飛ばせるので、1つの面で止まっても先へ進める。
     /// index は部屋の中の並び順（0から）。面の数と同じ値なら、次のワールドへの扉
     /// </summary>
+    /// <summary>
+    /// 確認用。Editor のメニュー「Mouhitotsu/扉をすべて開ける」で切り替える。ビルドでは常に false
+    /// </summary>
+    public static bool AllDoorsOpen
+    {
+        get
+        {
+#if UNITY_EDITOR
+            return UnityEditor.EditorPrefs.GetBool(AllDoorsOpenKey, false);
+#else
+            return false;
+#endif
+        }
+    }
+
+    public const string AllDoorsOpenKey = "Mouhitotsu.AllDoorsOpen";
+
     public static bool IsDoorOpen(System.Collections.Generic.List<StageData> stages, int index, StageData ignore = null)
     {
-        if (index < 2) return true;
+        if (index < 2 || AllDoorsOpen) return true;
         for (int back = 1; back <= 2; back++)
         {
             int i = index - back;

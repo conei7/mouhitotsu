@@ -33,6 +33,7 @@ float bestDist = 0f;
 bool verbose = System.IO.File.Exists(System.IO.Path.Combine(UnityEngine.Application.dataPath, "../Library/stage_check/verbose.txt"));
 float t0 = UnityEngine.Time.time;
 bool done = false;
+float endUntil = -1f;
 UnityEditor.SessionState.SetString("mhauto", stage + " replay " + count + " steps\n");
 System.Action<string> log = delegate (string text)
 {
@@ -59,7 +60,13 @@ cb = delegate
         if (drift > 0.5f) log("drift " + drift.ToString("F2") + " after step " + i + " " + kind[i] + " expected (" + to[i].x.ToString("F2") + "," + to[i].y.ToString("F2") + ")");
         i++; phase = 0; retries = 0; corrected = false;
     }
-    if (i >= count) { done = true; c.SetAutomation(0f); log("END without goal, worst drift " + worst.ToString("F2")); return; }
+    if (i >= count)
+    {
+        // 計算では跳んでいる途中でゴールに触れていても、実機では少し手前に降りることがある。最後の向きへ少し歩く
+        if (endUntil < 0f) { endUntil = now + 1.5f; c.SetAutomation(v[count - 1] >= 0 ? 1f : -1f); }
+        if (now > endUntil) { done = true; c.SetAutomation(0f); log("END without goal, worst drift " + worst.ToString("F2")); }
+        return;
+    }
     if (phase == 5)
     {
         // 前の手の着地が計算と少しずれた。ゆっくり歩いて、計算上の場所へ寄せてから次の手に移る

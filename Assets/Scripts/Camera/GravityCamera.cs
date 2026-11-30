@@ -22,6 +22,14 @@ public class GravityCamera : MonoBehaviour
     [Tooltip("拡大縮小のスムーズさ")]
     [SerializeField] private float zoomSpeed = 6f;
 
+    [Header("Wide stage")]
+    [Tooltip("広い面で、向いている側をどれだけ先に映すか（マス）")]
+    [SerializeField] private float lookAhead = 2.5f;
+    [Tooltip("先を映す位置へ寄る速さ")]
+    [SerializeField] private float lookAheadSpeed = 2.5f;
+    [Tooltip("広い面の初めに全体を映しておく秒数")]
+    [SerializeField] private float overviewTime = 1.1f;
+
     [Header("References")]
     [SerializeField] private Transform player;
 
@@ -31,6 +39,15 @@ public class GravityCamera : MonoBehaviour
     private bool roomMode;
     private Vector2 roomCenter;
     private Vector2 roomSize;
+    private bool wideMode;
+    private float followSize = 7f;
+    private float overviewLeft;
+    private float look;
+
+    /// <summary>
+    /// 広い面で全体を映している間は true。面の初めと、Tab か M を押している間
+    /// </summary>
+    public bool ShowingOverview { get; private set; }
 
     private static GravityCamera current;
     private Vector3 basePosition;
@@ -79,6 +96,28 @@ public class GravityCamera : MonoBehaviour
     public void FollowPlayer()
     {
         roomMode = false;
+        wideMode = false;
+    }
+
+    /// <summary>
+    /// 一画面に入らない広い面。初めに全体を映してから、プレイヤーへ寄って追う。
+    /// 追っている間も、面の外はなるべく映さない
+    /// </summary>
+    public void FollowPlayer(Vector2 center, Vector2 size, float cameraSize)
+    {
+        roomMode = false;
+        wideMode = true;
+        roomCenter = center;
+        roomSize = size;
+        followSize = cameraSize;
+        overviewLeft = overviewTime;
+        look = 0f;
+        transform.position = new Vector3(center.x, center.y, transform.position.z);
+        basePosition = transform.position;
+        lastApplied = transform.position;
+        hasBase = true;
+        if (cam == null) cam = GetComponent<Camera>();
+        if (cam != null) cam.orthographicSize = RequiredSize(targetRotation);
     }
 
     /// <summary>
@@ -138,9 +177,15 @@ public class GravityCamera : MonoBehaviour
 
         UpdateRotation();
 
-        if (roomMode)
+        ShowingOverview = wideMode && WantsOverview();
+
+        if (roomMode || ShowingOverview)
         {
             UpdateRoom();
+        }
+        else if (wideMode && player != null)
+        {
+            UpdateWide();
         }
         else if (followPlayer && player != null)
         {
@@ -207,6 +252,70 @@ public class GravityCamera : MonoBehaviour
         Vector3 targetPos = new Vector3(player.position.x, player.position.y, basePosition.z);
         float t = 1f - Mathf.Exp(-followSpeed * Time.deltaTime);
         basePosition = Vector3.Lerp(basePosition, targetPos, t);
+    }
+
+    /// <summary>
+    /// 広い面で全体を映すかどうか。面の初めは少しの間だけ映し、動き出したらすぐやめる
+    /// </summary>
+    private bool WantsOverview()
+    {
+        if (Time.timeScale > 0f && (Input.GetKey(KeyCode.Tab) || Input.GetKey(KeyCode.M))) return true;
+        if (overviewLeft <= 0f) return false;
+
+        overviewLeft -= Time.deltaTime;
+        if (character != null && (Mathf.Abs(character.MoveInput) > 0.01f || !character.IsGrounded))
+        {
+            // 着地の前に切れないよう、初めの一瞬は見ない
+            if (overviewLeft < overviewTime - 0.3f) overviewLeft = 0f;
+        }
+        return overviewLeft > 0f;
+    }
+
+    private void UpdateWide()
+    {
+        if (cam != null)
+        {
+            float z = 1f - Mathf.Exp(-zoomSpeed * Time.deltaTime);
+            cam.orthographicSize = Mathf.Lerp(cam.orthographicSize, Mathf.Min(followSize, RequiredSize(targetRotation)), z);
+        }
+
+        // 向いている側を少し先に映す
+        float wanted = character != null ? character.Facing * lookAhead : 0f;
+        look = Mathf.MoveTowards(look, wanted, lookAhead * lookAheadSpeed * Time.deltaTime);
+
+        Vector2 target = (Vector2)player.position + GetScreenRight() * look;
+        target = ClampToRoom(target);
+
+        float t = 1f - Mathf.Exp(-followSpeed * Time.deltaTime);
+        Vector3 targetPos = new Vector3(target.x, target.y, basePosition.z);
+        basePosition = Vector3.Lerp(basePosition, targetPos, t);
+    }
+
+    /// <summary>
+    /// 画面が面の外へはみ出さない位置に直す。面のほうが小さい向きは、まん中に合わせる
+    /// </summary>
+    private Vector2 ClampToRoom(Vector2 target)
+    {
+        if (cam == null) return target;
+
+        float rad = transform.eulerAngles.z * Mathf.Deg2Rad;
+        float sin = Mathf.Abs(Mathf.Sin(rad));
+        float cos = Mathf.Abs(Mathf.Cos(rad));
+        float halfH = cam.orthographicSize;
+        float halfW = halfH * cam.aspect;
+        float extentX = halfW * cos + halfH * sin;
+        float extentY = halfW * sin + halfH * cos;
+
+        float roomX = roomSize.x * 0.5f + roomPadding;
+        float roomY = roomSize.y * 0.5f + roomPadding;
+
+        target.x = roomX <= extentX
+            ? roomCenter.x
+            : Mathf.Clamp(target.x, roomCenter.x - roomX + extentX, roomCenter.x + roomX - extentX);
+        target.y = roomY <= extentY
+            ? roomCenter.y
+            : Mathf.Clamp(target.y, roomCenter.y - roomY + extentY, roomCenter.y + roomY - extentY);
+        return target;
     }
 
     /// <summary>
