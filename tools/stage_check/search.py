@@ -71,13 +71,31 @@ def settle(p):
         if p.won:
             return p
         if p.gr and not p.boxes and p.pause <= 1e-9:
-            return p
+            return cooled(p)
         p.step()
         # 箱がある面では、箱が2コマ続けて動かなくなるまで待つ
         still = 0 if (p.moving or not p.gr or p.pause > 1e-9) else still + 1
         if p.boxes and still >= 2 and not p.dead:
-            return p
+            return cooled(p)
     return None
+
+
+def cooled(p):
+    """スイッチやボタンを続けて踏めない時間が残っていたら、その場で待つ。
+    状態の見分けに時間を入れていないので、待たないと「もう一度踏む」手を見落とす"""
+    if not p.cool:
+        return p
+    wait = max(p.cool.values()) + stage.COOLDOWN - p.t
+    if wait <= 0:
+        return p
+    p.h = 0
+    for _ in range(int(wait / stage.DT) + 2):
+        p.step()
+        if p.dead:
+            return None
+        if p.won:
+            return p
+    return p
 
 
 def actions(p):
@@ -180,6 +198,33 @@ def dead_ends(text, limit=NODE_LIMIT):
     dead = [k for k in states if k not in good]
     example = states[dead[0]] if dead else None
     return len(states), len(dead), example
+
+
+def explore(text, limit=NODE_LIMIT):
+    """届く状態をすべて調べ、(前の状態, 手, 後の状態) の一覧を返す。後の状態にはゴールした状態も入る。
+    「ボタンを押すとき箱は必ずここにある」のような面ごとの決まりを、全部の手順について確かめるのに使う"""
+    w = World(text)
+    start = settle(P(w))
+    moves = []
+    if start is None:
+        return moves
+    seen = {key(start)}
+    queue = [start]
+    head = 0
+    while head < len(queue) and len(seen) < limit:
+        p = queue[head]; head += 1
+        for act in actions(p):
+            q = apply(p, act)
+            if q is None:
+                continue
+            moves.append((p, act, q))
+            if q.won:
+                continue
+            qk = key(q)
+            if qk not in seen:
+                seen.add(qk)
+                queue.append(q)
+    return moves
 
 
 def drop_each(text):

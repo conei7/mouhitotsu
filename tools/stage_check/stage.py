@@ -9,7 +9,7 @@ ZJUMP=9.0; MINV=3.0; BOOST=1.1; MAXFALL=24.0; CORNER=0.3
 SPIKE_HALF=0.5
 BOX_HALF=0.5        # 箱は1マスちょうど
 BTN_HALF=0.4        # ボタンの当たり判定（WallButton.prefab のコライダー 0.8）
-SW_BOX_HALF=0.45    # 箱から見た重力スイッチの当たり判定（プレハブの大きさ 0.9）
+SW_BOX_HALF=0.45    # 重力スイッチの当たり判定（プレハブの大きさ 0.9）。プレイヤーも箱もこの大きさで触れる
 WALL_CHECK_HALF=0.45  # 切り替え壁が閉まるとき、中に誰かいるかを調べる大きさ
 COOLDOWN=1.0        # 重力スイッチを続けて踏めるまでの秒数
 BTN_COOLDOWN=0.5    # ボタンは 0.5 秒（WallButton.prefab の値）
@@ -29,6 +29,12 @@ def rect_gap(o,d,dist,hs,rects):
         if abs(o[pe]-c[pe])>=hs+hr-1e-6: continue
         gap=(c[ax]-sg*hr-lead)*sg; far=(c[ax]+sg*hr-trail)*sg
         if far<=1e-6 or gap>D: continue
+        if gap<-1e-9:
+            # すでに重なっている（1コマ遅れで起きる）。Unity の BoxCast は距離0と「いちばん浅く重なっている向き」の法線を返す。
+            # その向きへ押し込む動きだけが止まり、ほかの向きへは動ける（実機で確かめた）
+            oa=hs+hr-abs(o[ax]-c[ax]); op=hs+hr-abs(o[pe]-c[pe])
+            if oa>op or (o[ax]-c[ax])*sg>=0: continue
+            gap=0.0
         g=max(gap,0.0)
         if best is None or g<best: best=g
     return best
@@ -229,7 +235,7 @@ class P:
             s.cool[c]=s.t
         s.press(s.w.buttons[c])
     def triggers(s):
-        now={c for c in s.w.sw if s.touch(c)}
+        now={c for c in s.w.sw if abs(s.pos[0]-c[0])<HALF+SW_BOX_HALF and abs(s.pos[1]-c[1])<HALF+SW_BOX_HALF}
         if s.w.buttons:
             now|={c for c in s.w.buttons if abs(s.pos[0]-c[0])<HALF+BTN_HALF and abs(s.pos[1]-c[1])<HALF+BTN_HALF}
         for c in now-s.inside:

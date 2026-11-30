@@ -13,6 +13,7 @@ python tools/stage_check/world1_10.py Assets/Maps/World1
 python tools/stage_check/hub_world1.py Assets/Maps/World1
 python tools/stage_check/hub_doors.py Assets/Maps/World1/hub.txt
 python tools/stage_check/world2.py Assets/Maps/World2
+python tools/stage_check/world2_7to10.py Assets/Maps/World2
 python tools/stage_check/hub_world2.py Assets/Maps/World2
 python tools/stage_check/search.py --dead-ends Assets/Maps/World2/2-3.txt
 ```
@@ -21,6 +22,8 @@ python tools/stage_check/search.py --dead-ends Assets/Maps/World2/2-3.txt
 - 名前に `should fail` や `should die` と付いた行は抜け道の確認。ここが `CLEAR` になったら設計を見直す。
 - `world1_4to6.py` は 1-4 から 1-6 のマップも書き出す。
 - `hub_doors.py` はマップ部屋の扉ごとに、届くかどうかと要るスイッチを調べる。
+- どの扉の前からでも初めの場所へ戻れるかは `hub_doors.returns` が調べる。`hub_world2.py` が呼ぶ。
+- `world2_7to10.py` と `hub_world2.py` は最後に結果を1行で出す。`ALL OK` か `SOMETHING FAILED`。
 
 ## 書き方
 
@@ -33,6 +36,8 @@ python tools/stage_check/search.py --dead-ends Assets/Maps/World2/2-3.txt
 
 - 箱・ボタン・切り替え壁も再現している。実機と同じ結果になることを、小さなマップで確かめてある。
 - 当たり判定の位置が1コマ遅れて更新されるところまで、Unity と同じにしてある。
+- 1コマ遅れのせいで、箱とプレイヤーは少し重なることがある。重なったときの止まり方も Unity に合わせた。いちばん浅く重なっている向きへ押し込む動きだけが止まる。
+- 重力スイッチに触れる範囲は、プレハブと同じ0.9マス四方にしてある。
 - `SurfaceMotor.cs` や `GameTuning` の値を変えたら、`stage.py` の先頭の数字も合わせる。
 
 ## 解き方を自動で探す
@@ -49,3 +54,13 @@ python tools/stage_check/search.py --drop-each Assets/Maps/World1/1-5.txt
 - 空中でスイッチに触れるような、手で考えると見落とす経路も見つかる。
 - 歩く刻みは約0.33マス。もっと細かい位置合わせが要る手順は見つけられない。
 - 圧縮形式（`M2|...`）のマップもそのまま読める。
+- スイッチやボタンを踏んだ後は、続けて踏めない時間が過ぎるまでその場で待つ。待たないと「もう一度踏む」手を見落とす。
+
+## 全部の手順について決まりを確かめる
+
+届く状態と手を全部並べて返すのが `search.explore(マップ)`。
+「ボタンを押すとき、箱は必ず通路の外にある」のような決まりを、破っている手が1つも無いことで確かめられる。
+使い方は `world2_7to10.py` の `check_all` を見る。
+
+箱のある面では `--drop-each`（箱を外して探し直す方法）が当てにならない。
+箱が無いと重力を戻す人がいなくなり、壁を歩いて上がれてしまう。
