@@ -16,6 +16,8 @@ python tools/stage_check/hub_world2.py Assets/Maps/World2
 python tools/stage_check/hub_doors.py Assets/Maps/World2/hub.txt
 python tools/stage_check/world4.py Assets/Maps/World4
 python tools/stage_check/hub_world4.py Assets/Maps/World4
+python tools/stage_check/world6.py Assets/Maps/World6
+python tools/stage_check/hub_world6.py Assets/Maps/World6
 python tools/stage_check/world7.py Assets/Maps/World7
 python tools/stage_check/world7_7to10.py Assets/Maps/World7
 python tools/stage_check/hub_world7.py Assets/Maps/World7
@@ -33,8 +35,27 @@ python tools/stage_check/search.py --dead-ends Assets/Maps/World7/7-3.txt
 - どの扉の前からでも初めの場所へ戻れるかは `hub_doors.returns` が調べる。`hub_world1.py` と `hub_world7.py` が呼ぶ。
 - 共通の部品は `stagekit.py` にある。マップの書き出し、解けるかの確認、道すじの再生。
 - `world4.py` は自動探索の手順でボタンを踏んだ順も出す。4-6 は 0 1 0、4-9 は 2 1 0 1 2 になる。
-- 最後に結果を1行で出すのは、ワールド1・4の4つと `world7_7to10.py`・`hub_world7.py`。
+- `world6.py` は置いたスイッチとボタンを1個ずつ外し、全部が要ることも見る。
+- 最後に結果を1行で出すのは、ワールド1・4・6の6つと `world7_7to10.py`・`hub_world7.py`。
   出るのは `ALL OK` か `SOMETHING FAILED`。
+
+## Editor で通しで確かめる
+
+計算で解けた面を、実機でも同じ手順で動かす。`tools/stage_check/editor` の C# を `umcp code execute -f` で実行する。
+
+```
+python tools/stage_check/world4.py Assets/Maps/World4 Library/stage_check/routes.txt
+python tools/stage_check/world6.py Assets/Maps/World6 Library/stage_check/replay.txt
+echo w6_6_3 > Library/stage_check/stage_id.txt
+```
+
+- TitleScene から再生し、`go_stage.cs` で面へ移る。行き先は `stage_id.txt` に書いた面のID。
+- `follow.cs` は `world1.py` と `world4.py` が書き出した道すじを再生する。床を歩く面に使う。
+- `replay.cs` は自動探索の手順をそのまま再生する。壁や天井を歩く面に使う。手順は `world6.py` か `replay.py` が書き出す。
+- どちらも結果を `read_log.cs` で読む。`GOAL` が出れば通っている。
+- `replay.cs` は1手ごとに、計算上の場所とのずれを見る。ずれていたら、ゆっくり歩いて寄せてから次の手に移る。
+- 跳びながら重力スイッチに触れると、着地が計算と0.2マスほどずれる。重力の変わるコマが1〜2コマ違うため。
+- 再生中にマップを書き換えたら、再生を止めて読み込み直す。
 
 ## 書き方
 

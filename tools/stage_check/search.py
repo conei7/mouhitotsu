@@ -89,6 +89,7 @@ def cooled(p):
     if wait <= 0:
         return p
     p.h = 0
+    p.waited = wait        # replay.py が、Editor で同じだけ待つために読む
     for _ in range(int(wait / stage.DT) + 2):
         p.step()
         if p.dead:
@@ -120,6 +121,7 @@ def apply(p, act):
         q.jq = v if kind == 'diag' else 0
         q.step()
     q.h = 0 if kind != 'walk' else q.h
+    q.waited = 0.0
     return settle(q)
 
 
