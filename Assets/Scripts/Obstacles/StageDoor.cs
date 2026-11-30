@@ -1,3 +1,4 @@
+using System.Collections;
 using TMPro;
 using UnityEngine;
 
@@ -6,6 +7,7 @@ using UnityEngine;
 /// ジャンプのキーとは分けてある。扉のそばで跳びたい場面が多く、同じキーだと跳べなくなる。
 /// どの面の扉かは、マップを読み込むときに並び順で割り当てる。
 /// 別のワールドのマップ部屋へつながる扉にもなる（マップの N と P）。
+/// 開いていない扉は暗く見せ、入れない。手前の面をクリアして戻ってくると開く。
 /// </summary>
 public class StageDoor : MonoBehaviour
 {
@@ -21,6 +23,8 @@ public class StageDoor : MonoBehaviour
     private const float LabelDistance = 0.95f;
     private const float CornerLabelDistance = 1.35f;
     private const float PromptAboveLabel = 0.65f;
+    private const float MarkDelay = 0.4f;       // 部屋が明けてから印を付けるまで
+    private const float LockedAlpha = 0.35f;
 
     private StageData stage;
     private int linkWorld;      // 別のワールドへの扉なら、行き先のワールド（1から）。面の扉なら 0
@@ -30,6 +34,8 @@ public class StageDoor : MonoBehaviour
     private bool playerInside;
     private Transform visitor;      // 中にいるプレイヤー
     private bool entering;
+    private bool locked;
+    private Color labelColor = Color.white;
     private Vector2 labelDirection = Vector2.up;
     private float labelDistance = LabelDistance;
 
@@ -37,6 +43,63 @@ public class StageDoor : MonoBehaviour
     public static StageDoor Active { get; private set; }
 
     public int StageNumber => stage != null ? stage.stageNumber : 0;
+
+    /// <summary>まだ開いていない扉か</summary>
+    public bool Locked => locked;
+
+    /// <summary>
+    /// 扉を閉じる・開ける。演出なしで見た目だけ切り替える
+    /// </summary>
+    public void SetLocked(bool value)
+    {
+        locked = value;
+        Refresh();
+    }
+
+    /// <summary>
+    /// クリアして戻ってきた扉。初めてのクリアなら、少し待ってから印を付ける
+    /// </summary>
+    public void PlayCleared(bool firstTime)
+    {
+        if (!firstTime || clearMark == null)
+        {
+            Effects.Pop(transform, 0.15f, 0.2f);
+            return;
+        }
+        clearMark.SetActive(false);
+        Refresh();
+        StartCoroutine(MarkRoutine());
+    }
+
+    /// <summary>
+    /// いまのクリアで開いた扉。閉じた姿から始めて、印が付いた後に開く
+    /// </summary>
+    public void PlayUnlock(float delay)
+    {
+        locked = true;
+        Refresh();
+        StartCoroutine(UnlockRoutine(delay));
+    }
+
+    private IEnumerator MarkRoutine()
+    {
+        yield return new WaitForSeconds(MarkDelay);
+        clearMark.SetActive(true);
+        Refresh();
+        AudioManager.Instance?.PlaySwitch(true);
+        Effects.Pop(transform, 0.35f, 0.25f);
+        Effects.Ring(transform.position, VisualTheme.Instance.goal, 10, 5f, 0.4f, 0.16f);
+    }
+
+    private IEnumerator UnlockRoutine(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        locked = false;
+        Refresh();
+        AudioManager.Instance?.PlayDoor();
+        Effects.Pop(transform, 0.4f, 0.3f);
+        Effects.Ring(transform.position, VisualTheme.Instance.standableEdge, 10, 5f, 0.4f, 0.16f);
+    }
 
     /// <summary>
     /// どの面の扉かを決める
@@ -81,6 +144,7 @@ public class StageDoor : MonoBehaviour
     private void Awake()
     {
         if (prompt != null) prompt.SetActive(false);
+        if (label != null) labelColor = label.color;
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -117,7 +181,9 @@ public class StageDoor : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.Return))
         {
-            Enter();
+            // 閉じた扉は、小さく揺れるだけで入れない
+            if (locked) Effects.Pop(transform, 0.08f, 0.12f);
+            else Enter();
         }
     }
 
@@ -126,7 +192,7 @@ public class StageDoor : MonoBehaviour
     /// </summary>
     public void Enter()
     {
-        if (entering || (stage == null && linkWorld == 0)) return;
+        if (entering || locked || (stage == null && linkWorld == 0)) return;
         entering = true;
         AudioManager.Instance?.PlayDoor();
         Effects.Pop(transform, 0.25f, 0.2f);
@@ -172,14 +238,21 @@ public class StageDoor : MonoBehaviour
     private void Refresh()
     {
         bool chosen = playerInside && Active == this;
-        if (prompt != null) prompt.SetActive(chosen);
+        if (prompt != null) prompt.SetActive(chosen && !locked);
+
+        if (label != null)
+        {
+            Color text = labelColor;
+            if (locked) text.a *= LockedAlpha;
+            label.color = text;
+        }
 
         if (frame != null)
         {
             VisualTheme theme = VisualTheme.Instance;
             bool cleared = clearMark != null && clearMark.activeSelf;
-            Color color = cleared ? theme.goal : theme.standableEdge;
-            color.a = chosen ? 1f : 0.6f;
+            Color color = locked ? theme.switchOff : cleared ? theme.goal : theme.standableEdge;
+            color.a = locked ? LockedAlpha + 0.2f : chosen ? 1f : 0.6f;
             frame.color = color;
         }
     }

@@ -329,6 +329,16 @@ public class RuntimeMapLoader : MonoBehaviour
     {
         StageDatabase database = StageDatabase.Instance;
         int world = hubData != null && hubData.world > 0 ? hubData.world : StageManager.CurrentWorld;
+        List<StageData> stages = database != null ? database.GetWorldStages(world) : new List<StageData>();
+
+        // クリアして戻ってきたところなら、その面の扉に印を付け、開いた扉を見せる
+        StageData justCleared = StageManager.JustClearedStage > 0
+            ? stages.Find(s => s.stageNumber == StageManager.JustClearedStage)
+            : null;
+        bool firstTime = justCleared != null && StageManager.JustClearedFirstTime;
+        StageManager.JustClearedStage = 0;
+        StageManager.JustClearedFirstTime = false;
+        const float unlockDelay = 0.95f;
 
         var doors = new List<StageDoor>();
         foreach (StageDoor door in objectsContainer.GetComponentsInChildren<StageDoor>())
@@ -349,6 +359,9 @@ public class RuntimeMapLoader : MonoBehaviour
             }
             door.SetupWorldLink(target, database.GetWorldName(target));
             door.AttachTo(FindDoorBase(door.transform.position, out Vector2 linkOpen), linkOpen);
+
+            // 次のワールドへの扉は、面の扉の続きとして数える。前のワールドへの扉はいつでも開いている
+            if (door.LinkDelta > 0) ApplyDoorState(door, stages, stages.Count, justCleared, firstTime, unlockDelay);
         }
         doors.Sort((a, b) =>
         {
@@ -356,7 +369,6 @@ public class RuntimeMapLoader : MonoBehaviour
             return byY != 0 ? byY : a.transform.position.x.CompareTo(b.transform.position.x);
         });
 
-        List<StageData> stages = database != null ? database.GetWorldStages(world) : new List<StageData>();
         int count = stages.Count;
 
         for (int i = 0; i < doors.Count; i++)
@@ -371,6 +383,8 @@ public class RuntimeMapLoader : MonoBehaviour
             doors[i].Setup(stage, StageManager.IsCleared(stage));
             Vector2 baseDirection = FindDoorBase(doors[i].transform.position, out Vector2 openDirection);
             doors[i].AttachTo(baseDirection, openDirection);
+            ApplyDoorState(doors[i], stages, i, justCleared, firstTime, unlockDelay);
+            if (stage == justCleared) doors[i].PlayCleared(firstTime);
 
             if (stage.stageNumber == StageManager.HubReturnStage)
             {
@@ -378,6 +392,23 @@ public class RuntimeMapLoader : MonoBehaviour
                 if (player != null) player.transform.position = doors[i].transform.position;
             }
         }
+    }
+
+    /// <summary>
+    /// 扉を閉じるか決める。いまのクリアで開いた扉は、閉じた姿から開く演出にする
+    /// </summary>
+    private static void ApplyDoorState(StageDoor door, List<StageData> stages, int index, StageData justCleared,
+        bool firstTime, float unlockDelay)
+    {
+        if (!StageManager.IsDoorOpen(stages, index))
+        {
+            door.SetLocked(true);
+            return;
+        }
+
+        bool openedNow = firstTime && !StageManager.IsDoorOpen(stages, index, justCleared);
+        if (openedNow) door.PlayUnlock(unlockDelay);
+        else door.SetLocked(false);
     }
 
     /// <summary>

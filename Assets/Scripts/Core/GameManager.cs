@@ -22,8 +22,6 @@ public class GameManager : MonoBehaviour
     [Header("Retry")]
     [Tooltip("やられてから同じステージをやり直すまでの時間（秒）")]
     [SerializeField] private float deathRetryDelay = 0.6f;
-    [Tooltip("ゴールしてからクリア画面へ進むまでの時間（秒）")]
-    [SerializeField] private float clearDelay = 0.55f;
 
     private bool isGameOver = false;
     private CharacterBase currentPlayer;
@@ -140,12 +138,15 @@ public class GameManager : MonoBehaviour
     }
 
     /// <summary>
-    /// ゴールの演出を見せてから次の画面へ進む
+    /// ゴールの演出を見せてから次へ進む。マップ部屋のあるワールドの面は、クリア画面を挟まずに部屋へ戻る。
+    /// 部屋では、いまクリアした面の扉の前に立つ
     /// </summary>
     private IEnumerator ClearAfterCelebration()
     {
-        yield return new WaitForSeconds(clearDelay);
-        SceneFlow.Load(StageManager.IsEditorTestPlay ? editorSceneName : clearSceneName);
+        yield return new WaitForSeconds(GameTuning.Instance.goalCelebrateTime);
+        if (StageManager.IsEditorTestPlay) SceneFlow.Load(editorSceneName);
+        else if (StageManager.ReturnsToHubOnClear) StageManager.GoToHub();
+        else SceneFlow.Load(clearSceneName);
     }
 
     public void Retry()

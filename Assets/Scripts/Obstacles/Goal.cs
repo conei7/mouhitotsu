@@ -9,8 +9,12 @@ public class Goal : MonoBehaviour
     {
         if (other.TryGetComponent<CharacterBase>(out var player))
         {
+            if (player.IsInGoal || !player.IsAlive) return;
             player.EnterGoal(transform.position);
             AudioManager.Instance?.PlayGoal();
+            // 大きさは Pulse が毎コマ決めているので、ふくらませるのも Pulse に頼む
+            if (TryGetComponent<Pulse>(out var pulse)) pulse.Kick(0.45f);
+            else Effects.Pop(transform, 0.35f, 0.25f);
         }
     }
 

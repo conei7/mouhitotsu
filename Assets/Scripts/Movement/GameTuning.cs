@@ -44,6 +44,12 @@ public class GameTuning : ScriptableObject
     [Range(0f, 1f)] public float screenShake = 1f;
     [Tooltip("重力が変わったときに動きを止める時間（秒）")]
     public float gravityChangePause = 0.1f;
+    [Tooltip("ゴールしてから次の場面へ移るまでの時間（秒）。はねる演出が終わる長さにする")]
+    public float goalCelebrateTime = 0.8f;
+    [Tooltip("ゴールではねる高さ（マス）")]
+    public float goalHopHeight = 0.9f;
+    [Tooltip("ゴールではねている時間（秒）")]
+    public float goalHopTime = 0.34f;
 
     [Header("判定")]
     [Tooltip("面との判定に使うすき間")]

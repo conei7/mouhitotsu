@@ -28,6 +28,41 @@ public static class StageManager
     public static int HubReturnStage { get; set; }
 
     /// <summary>
+    /// クリアして部屋へ戻ってきた面の番号。部屋が演出に使ったら 0 に戻す
+    /// </summary>
+    public static int JustClearedStage { get; set; }
+
+    /// <summary>
+    /// そのクリアが初めてだったか。初めてなら部屋で次の扉が開く
+    /// </summary>
+    public static bool JustClearedFirstTime { get; set; }
+
+    /// <summary>
+    /// クリアしたらマップ部屋へ戻る面かどうか。マップ部屋のあるワールドの面はそうする
+    /// </summary>
+    public static bool ReturnsToHubOnClear =>
+        CurrentStageData != null && CurrentStageData.isBuiltIn && !CurrentStageData.isHub
+        && CurrentStageData.world > 0 && StageDatabase.Instance != null
+        && StageDatabase.Instance.GetHubStage(CurrentStageData.world) != null;
+
+    /// <summary>
+    /// 扉が開いているか。初めの2つは開いている。あとは、手前の2面のどちらかをクリアすると開く。
+    /// 1面だけ飛ばせるので、1つの面で止まっても先へ進める。
+    /// index は部屋の中の並び順（0から）。面の数と同じ値なら、次のワールドへの扉
+    /// </summary>
+    public static bool IsDoorOpen(System.Collections.Generic.List<StageData> stages, int index, StageData ignore = null)
+    {
+        if (index < 2) return true;
+        for (int back = 1; back <= 2; back++)
+        {
+            int i = index - back;
+            if (i < 0 || i >= stages.Count) continue;
+            if (stages[i] != ignore && IsCleared(stages[i])) return true;
+        }
+        return false;
+    }
+
+    /// <summary>
     /// 今いるのがマップ部屋かどうか
     /// </summary>
     public static bool IsInHub => CurrentStageData != null && CurrentStageData.isHub;
@@ -168,6 +203,8 @@ public static class StageManager
     {
         if (CurrentStageData != null && !CurrentStageData.isHub && !string.IsNullOrEmpty(CurrentStageData.id))
         {
+            JustClearedStage = CurrentStageData.stageNumber;
+            JustClearedFirstTime = !IsCleared(CurrentStageData);
             PlayerPrefs.SetInt(CLEARED_PREFIX + CurrentStageData.id, 1);
             PlayerPrefs.Save();
         }

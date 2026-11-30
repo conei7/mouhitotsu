@@ -72,6 +72,14 @@ public class Effects : MonoBehaviour
     }
 
     /// <summary>
+    /// 粒を輪の形にそろえて広げる。向きも速さもそろえるので、散らばらずに輪に見える
+    /// </summary>
+    public static void Ring(Vector2 position, Color color, int count, float speed, float life, float size)
+    {
+        Instance.SpawnRing(position, color, count, speed, life, size);
+    }
+
+    /// <summary>
     /// 一瞬ふくらませて元に戻す。押した・切り替わったという手応えに使う
     /// </summary>
     public static void Pop(Transform target, float amount = 0.3f, float time = 0.18f)
@@ -106,6 +114,30 @@ public class Effects : MonoBehaviour
             piece.transform.position = position;
             piece.transform.rotation = Quaternion.Euler(0f, 0f, Random.Range(0f, 90f));
             piece.transform.localScale = Vector3.one * piece.size;
+            piece.renderer.color = color;
+            piece.transform.gameObject.SetActive(true);
+        }
+    }
+
+    private void SpawnRing(Vector2 position, Color color, int count, float speed, float life, float size)
+    {
+        if (piecePrefab == null || count <= 0) return;
+
+        for (int i = 0; i < count; i++)
+        {
+            Piece piece = GetPiece();
+            float angle = Mathf.PI * 2f * i / count;
+
+            piece.velocity = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * speed;
+            piece.maxLife = life;
+            piece.life = life;
+            piece.size = size;
+            piece.color = color;
+            piece.active = true;
+
+            piece.transform.position = position;
+            piece.transform.rotation = Quaternion.Euler(0f, 0f, angle * Mathf.Rad2Deg);
+            piece.transform.localScale = Vector3.one * size;
             piece.renderer.color = color;
             piece.transform.gameObject.SetActive(true);
         }

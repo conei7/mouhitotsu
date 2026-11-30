@@ -16,6 +16,8 @@ public class TrajectoryPreview : MonoBehaviour
     [SerializeField] private int maxSteps = 150;
     [Tooltip("何ステップごとに点を打つか")]
     [SerializeField] private int stride = 2;
+    [Tooltip("立ち止まっている間だけ、向いている側へ跳んだときの線を出す。歩き出す前に着地点を読めるようにする")]
+    [SerializeField] private bool facingWhenIdle;
 
     private LineRenderer line;
     private readonly List<Vector2> points = new List<Vector2>();
@@ -33,7 +35,7 @@ public class TrajectoryPreview : MonoBehaviour
         // 扉の前で立ち止まっている間は出さない。真上へ伸びる線が、扉の名前と入るキーの表示に重なる
         bool waitingAtDoor = StageDoor.Active != null && character != null && character.MoveInput == 0f;
 
-        bool show = character != null && character.isActiveAndEnabled && character.IsAlive
+        bool show = character != null && character.isActiveAndEnabled && character.IsAlive && !character.IsInGoal
             && character.IsGrounded && !character.IsPaused && !waitingAtDoor
             && Time.timeScale > 0f;      // ポーズ中はメニューの後ろに線が透けるので出さない
 
@@ -43,7 +45,17 @@ public class TrajectoryPreview : MonoBehaviour
             return;
         }
 
-        bool lands = character.PredictJump(points, maxSteps, out Vector2 landNormal);
+        // 向いている側の線は、止まっている間だけ出す。歩いている間は本線が同じ軌道になる
+        if (facingWhenIdle && character.MoveInput != 0f)
+        {
+            Hide();
+            return;
+        }
+
+        Vector2 landNormal;
+        bool lands = facingWhenIdle
+            ? character.PredictJump(character.Facing, points, maxSteps, out landNormal)
+            : character.PredictJump(points, maxSteps, out landNormal);
         if (points.Count < 2)
         {
             Hide();

@@ -37,9 +37,11 @@ public class CharacterBase : MonoBehaviour
     private float deathTime;
     private const float DeathAnimTime = 0.25f;
     private bool celebrating;
+    private Vector2 celebrateFrom;
     private Vector2 celebrateTarget;
     private float celebrateTime;
-    private const float CelebrateAnimTime = 0.4f;
+    private bool celebrateLanded;
+    private const float CelebrateSlideTime = 0.12f;
     private Vector3 visualBaseScale = Vector3.one;
 
     public bool IsGrounded => motor != null && motor.Grounded;
@@ -55,6 +57,9 @@ public class CharacterBase : MonoBehaviour
 
     /// <summary>いま押している左右（-1 / 0 / 1）</summary>
     public float MoveInput => horizontalInput;
+
+    /// <summary>向いている側（-1 / 1）。最後に歩いた向き</summary>
+    public float Facing => spriteRenderer != null && spriteRenderer.flipX ? -1f : 1f;
 
     private void Awake()
     {
@@ -210,11 +215,7 @@ public class CharacterBase : MonoBehaviour
 
         if (celebrating)
         {
-            // ゴールへ吸い込まれながら回って小さくなる
-            float k = Mathf.Clamp01((Time.time - celebrateTime) / CelebrateAnimTime);
-            visual.position = Vector3.Lerp(visual.position, (Vector3)celebrateTarget, 1f - Mathf.Exp(-14f * Time.deltaTime));
-            visual.localScale = visualBaseScale * (1f - k);
-            visual.Rotate(0f, 0f, 720f * Time.deltaTime);
+            UpdateCelebration(rotation);
             return;
         }
 
@@ -243,9 +244,62 @@ public class CharacterBase : MonoBehaviour
     }
 
     /// <summary>
+    /// ゴールの演出。ゴールのまん中へ寄ってから、画面の上へ1回はねる。回したり縮めたりはしない
+    /// </summary>
+    private void UpdateCelebration(Quaternion rotation)
+    {
+        float t = Time.time - celebrateTime;
+        Vector2 screenUp = rotation * Vector3.up;
+
+        float slide = Mathf.Clamp01(t / CelebrateSlideTime);
+        slide = 1f - (1f - slide) * (1f - slide);
+        Vector2 position = Vector2.Lerp(celebrateFrom, celebrateTarget, slide);
+
+        // はねている間は上下の速さに合わせて縦に伸ばす。降りたら少しつぶして戻す
+        float hopTime = Mathf.Max(0.05f, tuning.goalHopTime);
+        float hop = (t - CelebrateSlideTime) / hopTime;
+        float stretch = 0f;
+        if (hop > 0f && hop < 1f)
+        {
+            position += screenUp * (4f * hop * (1f - hop) * tuning.goalHopHeight);
+            stretch = 0.22f * Mathf.Abs(1f - 2f * hop);
+        }
+        else if (hop >= 1f)
+        {
+            if (!celebrateLanded)
+            {
+                celebrateLanded = true;
+                AudioManager.Instance?.PlayLand(0.5f);
+                Effects.Ring(celebrateTarget, VisualTheme.Instance.goal, 8, 3.5f, 0.3f, 0.12f);
+            }
+            float since = t - CelebrateSlideTime - hopTime;
+            stretch = -0.3f * Mathf.Exp(-14f * since);
+        }
+
+        Vector3 scale = visualBaseScale;
+        scale.x *= 1f - stretch;
+        scale.y *= 1f + stretch;
+
+        Vector3 placed = position + screenUp * (half * stretch);
+        placed.z = transform.position.z;
+        visual.rotation = rotation;
+        visual.localScale = scale;
+        visual.position = placed;
+    }
+
+    /// <summary>
     /// 今ジャンプしたらどこへ飛ぶか。予告線の表示に使う
     /// </summary>
     public bool PredictJump(List<Vector2> points, int maxSteps, out Vector2 landNormal)
+    {
+        return PredictJump(horizontalInput, points, maxSteps, out landNormal);
+    }
+
+    /// <summary>
+    /// その向き（-1 / 0 / 1）を押しながら今ジャンプしたらどこへ飛ぶか。
+    /// 歩きは押した瞬間に最高速になるので、立ち止まっていても同じ軌道になる
+    /// </summary>
+    public bool PredictJump(float move, List<Vector2> points, int maxSteps, out Vector2 landNormal)
     {
         landNormal = Vector2.zero;
         if (motor == null || !IsAlive)
@@ -255,7 +309,7 @@ public class CharacterBase : MonoBehaviour
         }
 
         motor.Position = transform.position;
-        return motor.PredictJump(horizontalInput, slowInput, 0f, GetCurrentGravity(), Time.fixedDeltaTime, maxSteps,
+        return motor.PredictJump(move, slowInput, 0f, GetCurrentGravity(), Time.fixedDeltaTime, maxSteps,
             points, out landNormal);
     }
 
@@ -300,16 +354,18 @@ public class CharacterBase : MonoBehaviour
     public void EnterGoal() => IsInGoal = true;
 
     /// <summary>
-    /// ゴールに入った。その場で動きを止め、ゴールへ吸い込まれる演出を始める
+    /// ゴールに入った。その場で動きを止め、ゴールのまん中ではねる演出を始める
     /// </summary>
     public void EnterGoal(Vector2 goalPosition)
     {
         if (IsInGoal || !IsAlive) return;
         IsInGoal = true;
         celebrating = true;
+        celebrateLanded = false;
+        celebrateFrom = visual != null ? (Vector2)visual.position : (Vector2)transform.position;
         celebrateTarget = goalPosition;
         celebrateTime = Time.time;
-        Effects.Burst(goalPosition, VisualTheme.Instance.goal, 18, 7f, 0.5f, 0.2f);
+        Effects.Ring(goalPosition, VisualTheme.Instance.goal, 12, 6.5f, 0.45f, 0.18f);
     }
 
     public void ExitGoal()
