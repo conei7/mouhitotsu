@@ -104,9 +104,9 @@ MonoBehaviour:
       name: 1-7
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: 6c8093f3aff9cf8408c43916de2c89d9, type: 3}
-      hint: 
+      hint: "Tab \u3067\u5168\u4F53\u3092\u898B\u308B"
       hintAfterSwitch: 0
-      hintUntilOverview: 0
+      hintUntilOverview: 1
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0
@@ -118,9 +118,9 @@ MonoBehaviour:
       name: 1-8
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: 994594dc5a0d8f746836487a315b02b0, type: 3}
-      hint: "Tab \u3067\u5168\u4F53\u3092\u898B\u308B"
+      hint: 
       hintAfterSwitch: 0
-      hintUntilOverview: 1
+      hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 1
       stageNumber: 0

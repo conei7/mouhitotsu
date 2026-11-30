@@ -284,11 +284,33 @@ public class GravityCamera : MonoBehaviour
         look = Mathf.MoveTowards(look, wanted, lookAhead * lookAheadSpeed * Time.deltaTime);
 
         Vector2 target = (Vector2)player.position + GetScreenRight() * look;
-        target = ClampToRoom(target);
+        target = KeepPlayerInView(ClampToRoom(target));
 
         float t = 1f - Mathf.Exp(-followSpeed * Time.deltaTime);
         Vector3 targetPos = new Vector3(target.x, target.y, basePosition.z);
         basePosition = Vector3.Lerp(basePosition, targetPos, t);
+    }
+
+    /// <summary>
+    /// プレイヤーが画面のふちから playerMargin マス以内に入らない位置へ直す。
+    /// 傾いているときは、面の外を映さない位置とプレイヤーを映す位置が両立しない。プレイヤーを映すほうを取る
+    /// </summary>
+    private Vector2 KeepPlayerInView(Vector2 target)
+    {
+        if (cam == null || player == null) return target;
+
+        const float playerMargin = 3f;
+        Vector2 right = GetScreenRight();
+        Vector2 up = GetScreenUp();
+        Vector2 offset = (Vector2)player.position - target;
+        float limitX = Mathf.Max(0f, cam.orthographicSize * cam.aspect - playerMargin);
+        float limitY = Mathf.Max(0f, cam.orthographicSize - playerMargin);
+
+        float x = Vector2.Dot(offset, right);
+        float y = Vector2.Dot(offset, up);
+        target += right * (x - Mathf.Clamp(x, -limitX, limitX));
+        target += up * (y - Mathf.Clamp(y, -limitY, limitY));
+        return target;
     }
 
     /// <summary>

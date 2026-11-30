@@ -72,35 +72,10 @@ M3_from_island = M3.replace('S', ' ').replace('XXX   XXX', 'XXXS  XXX', 1)
 window('1-3 onto the 2-tile island: takeoff window', M3_from_island, 9.0, 11.4, lambda q: 14.8 <= q[0] <= 16.2, 1.0)
 play('1-3 jump from the right end of the island (should die)', M3_from_island, jump_once_at(10.8), expect='DEAD', maxt=5)
 
-# ---------------------------------------------------------------- 1-4 高い所から遠くへ跳ぶ
-# トゲは6マス。床からは越えられない。3マスの台へ上がり、その端から跳ぶと届く。
-# 台を階段にはしない。段の奥行きが2マスだと、跳ぶたびに通り過ぎて乗れない。
-M4 = write(out, '1-4', '''
-########################
-#                      #
-#                      #
-#                      #
-#                      #
-#     ###              #
-#     ###              #
-# S   ###XXXXXX     G  #
-########################
-''')
-check('1-4', M4)
-rows4 = M4.split(chr(10))
-rows4[5] = '#                      #'; rows4[6] = '#                      #'
-sol_low, _, _ = search.search(chr(10).join(rows4))
-print('    %-58s %s' % ('1-4 with a 1-tile block (should not be solvable)', 'ok' if sol_low is None else 'NG'))
-results.append(sol_low is None)
-rows4 = M4.split(chr(10))
-rows4[4] = '#     S                #'
-M4_from_top = chr(10).join(rows4).replace('# S   ###', '#     ###')
-window('1-4 leap from the block: takeoff window', M4_from_top, 6.0, 9.0, lambda q: q[0] >= 14.7 and q[1] < 1.5, 0.6)
-
-# ---------------------------------------------------------------- 1-5 降り方を選ぶ
+# ---------------------------------------------------------------- 1-4 降り方を選ぶ
 # 歩いて落ちると近くに、跳ぶと遠くに降りる。
 # 1つめの崖は、歩いて落ちた先にトゲがある。2つめの台は、跳んだ先にトゲがある。
-M5 = write(out, '1-5', '''
+M4 = write(out, '1-4', '''
 #########################
 #                       #
 #                       #
@@ -112,11 +87,11 @@ M5 = write(out, '1-5', '''
 ####   XX    ###  G  XXX#
 #########################
 ''')
-check('1-5', M5)
-play('1-5 walk off the first cliff (should die)', M5, right, expect='DEAD', maxt=5)
+check('1-4', M4)
+play('1-4 walk off the first cliff (should die)', M4, right, expect='DEAD', maxt=5)
 
 
-def policy5(jump_second):
+def policy4(jump_second):
     def policy(p):
         on_block = p.gr and 1.5 < p.pos[1] < 3.5
         if p.gr and p.pos[1] > 4.5 and p.pos[0] >= 3.2:       # 崖のふちで跳ぶ
@@ -129,12 +104,12 @@ def policy5(jump_second):
     return policy
 
 
-play('1-5 intended: jump off the cliff, walk off the block', M5, policy5(False))
-play('1-5 jump off the block too (should die)', M5, policy5(True), expect='DEAD', maxt=8)
+play('1-4 intended: jump off the cliff, walk off the block', M4, policy4(False))
+play('1-4 jump off the block too (should die)', M4, policy4(True), expect='DEAD', maxt=8)
 
-# ---------------------------------------------------------------- 1-6 低い天井
+# ---------------------------------------------------------------- 1-5 低い天井
 # 天井が3マス上にあると、跳びは約4マスに縮む。トゲと島を4マスおきに並べる。
-M6 = write(out, '1-6', '''
+M5 = write(out, '1-5', '''
 ##########################
 #        #################
 #        #################
@@ -144,18 +119,18 @@ M6 = write(out, '1-6', '''
 # S  XX    XX  XX  XX  G #
 ##########################
 ''')
-check('1-6', M6)
-M6_open = '\n'.join(('#' + ' ' * 24 + '#') if 1 <= i <= 3 else r for i, r in enumerate(M6.split('\n')))
+check('1-5', M5)
+M6_open = '\n'.join(('#' + ' ' * 24 + '#') if 1 <= i <= 3 else r for i, r in enumerate(M5.split('\n')))
 M6_open_island = M6_open.replace('S', ' ').replace('XX  XX  XX', 'XXS XX  XX', 1)
-play('1-6 same islands without the ceiling (should die)', M6_open_island, jump_once_at(13.4), expect='DEAD', maxt=4)
-M6_island = M6.replace('S', ' ').replace('XX  XX  XX', 'XXS XX  XX', 1)
-window('1-6 hop under the ceiling: takeoff window', M6_island, 13.0, 14.4, lambda q: 16.8 <= q[0] <= 18.2, 0.8)
+play('1-5 same islands without the ceiling (should die)', M6_open_island, jump_once_at(13.4), expect='DEAD', maxt=4)
+M6_island = M5.replace('S', ' ').replace('XX  XX  XX', 'XXS XX  XX', 1)
+window('1-5 hop under the ceiling: takeoff window', M6_island, 13.0, 14.4, lambda q: 16.8 <= q[0] <= 18.2, 0.8)
 
-# ---------------------------------------------------------------- 1-7 壁で止まる
+# ---------------------------------------------------------------- 1-6 壁で止まる
 # 跳んでいる途中で壁に当たると、まっすぐ下へ落ちる。
 # 幅1マスのすき間には跳んで降りられないが、壁に当てれば降りられる。
 # 1つめは台の手前の1マス。2つめは、上から下がっている壁の手前の1マス。
-M7 = write(out, '1-7', '''
+M6 = write(out, '1-6', '''
 ##########################
 #                        #
 #               #        #
@@ -166,10 +141,10 @@ M7 = write(out, '1-7', '''
 # S XXX ###XXXX   XXX  G #
 ##########################
 ''')
-check('1-7', M7, margin=True)
-play('1-7 walk only (should die)', M7, right, expect='DEAD', maxt=5)
+check('1-6', M6, margin=True)
+play('1-6 walk only (should die)', M6, right, expect='DEAD', maxt=5)
 
-# ---------------------------------------------------------------- 1-8 塔
+# ---------------------------------------------------------------- 1-7 塔
 # 一画面に入らない初めての面。カメラが追う。3マスの段を折り返して登る。
 # 落ちても下の段へ戻るだけで、やられはしない。上の段ほど、落ちたときに戻る道が長い。
 # 途中の段にはトゲがある。段の端から跳ぶと、反対の端を通り過ぎて落ちる。
@@ -186,6 +161,19 @@ c.span(10, 4, 9)
 c.span(7, 12, 16)
 c.span(4, 17, 19)
 c.span(4, 3, 11).put(3, 6, 'XX').put(3, 3, 'G')
+M7 = write(out, '1-7', c.text())
+check('1-7', M7, wide=True, margin=True)
+
+# ---------------------------------------------------------------- 1-8 降りる
+# 上から下へ降りる面。降り方で着地が変わる（1-4）。歩いて落ちると近くに、跳ぶと遠くに降りる。
+# 1段め: 歩いて落ちた先にトゲがある。跳んで降りる。
+# 2段め: 穴の右のふちから落ちるとトゲ。穴を跳び越えて、左のふちから落ちる。
+# 3段め: 左のふちから落ちるとトゲ。右へ歩いて落ちる。
+c = Canvas(20, 25)
+c.span(6, 0, 3).put(5, 1, 'S')
+c.span(12, 0, 13).span(12, 17, 19).put(11, 6, 'XXX')
+c.span(18, 0, 3).span(18, 7, 19).put(17, 17, 'XXX')
+c.put(24, 0, 'XXXX').put(24, 12, 'XXX').put(24, 18, 'G')
 M8 = write(out, '1-8', c.text())
 check('1-8', M8, wide=True, margin=True)
 
@@ -199,7 +187,7 @@ c.span(4, 0, 39)
 c.put(3, 1, 'S')
 c.put(3, 6, 'XXX').put(3, 11, 'XXX').put(3, 18, 'XXX').put(3, 25, 'XXX').put(3, 30, 'XX')
 c.span(8, 4, 43)
-c.put(7, 34, 'XX').put(7, 30, 'XX').put(7, 26, 'XX').put(7, 20, 'XX').put(7, 15, 'XX').put(7, 10, 'XX')
+c.put(7, 34, 'XX').put(7, 30, 'XX').put(7, 26, 'XX')
 c.box(13, 14, 6, 8)
 c.put(14, 9, 'XXXXX')
 c.put(14, 19, 'XXX')
@@ -233,26 +221,25 @@ M10 = write(out, '1-10', c.text())
 check('1-10', M10, wide=True, margin=True)
 
 # ---------------------------------------------------------------- 後ろの面ほど長い
-rising(['1-7', '1-8', '1-9', '1-10'], [1, 1, 1, 1])
+rising(['1-7', '1-8', '1-9', '1-10'], [6, 4, 10, 10])
 
 # ---------------------------------------------------------------- 想定の道すじを通す
 # 道すじは (向き, 立っている高さ, x) の並び。その高さの面に立ったら x へ歩いて寄り、x に着いたらその向きへ跳ぶ。
 #('spam', 向き, 高さ) は、その高さに立つまで着地のたびに跳ぶ。
 # 最後の数字は、跳び終えた後に歩く向き。
 # 踏み切る場所を前後に0.15マスずらしても通ることを確かめる。Editor の自動操作も同じ道すじを使う。
-# 1-7 から後ろは、自動探索の手順をそのまま再生して確かめる（3つめの引数に書き出す先を渡す）。
+# 1-6 から後ろは、自動探索の手順をそのまま再生して確かめる（3つめの引数に書き出す先を渡す）。
 ROUTES = {
     '1-1': ([('spam', 1, 5.9)], 1),
     '1-2': ([(1, 0.9, 4.5), (1, 0.9, 11.8)], 1),
     '1-3': ([(1, 0.9, 4.0), (1, 0.9, 9.6), (1, 0.9, 15.2)], 1),
-    '1-4': ([(1, 0.9, 4.5), (1, 3.9, 8.3)], 1),
-    '1-5': ([(1, 5.9, 3.2), (1, 0.9, 11.2)], 1),
-    '1-6': ([(1, 0.9, 3.5), (1, 0.9, 9.3), (1, 0.9, 13.3), (1, 0.9, 17.3)], 1),
+    '1-4': ([(1, 5.9, 3.2), (1, 0.9, 11.2)], 1),
+    '1-5': ([(1, 0.9, 3.5), (1, 0.9, 9.3), (1, 0.9, 13.3), (1, 0.9, 17.3)], 1),
 }
-MAPS = {'1-1': M1, '1-2': M2, '1-3': M3, '1-4': M4, '1-5': M5, '1-6': M6}
+MAPS = {'1-1': M1, '1-2': M2, '1-3': M3, '1-4': M4, '1-5': M5}
 
 run_routes(ROUTES, MAPS, sys.argv[2] if len(sys.argv) > 2 else None)
 if len(sys.argv) > 3:
     import replay
-    replay.export({'1-7': M7, '1-8': M8, '1-9': M9, '1-10': M10}, sys.argv[3])
+    replay.export({'1-6': M6, '1-7': M7, '1-8': M8, '1-9': M9, '1-10': M10}, sys.argv[3])
 finish()
