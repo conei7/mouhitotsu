@@ -14,6 +14,8 @@ python tools/stage_check/world2_8to9.py Assets/Maps/World2
 python tools/stage_check/world2_10.py Assets/Maps/World2
 python tools/stage_check/hub_world2.py Assets/Maps/World2
 python tools/stage_check/hub_doors.py Assets/Maps/World2/hub.txt
+python tools/stage_check/world4.py Assets/Maps/World4
+python tools/stage_check/hub_world4.py Assets/Maps/World4
 python tools/stage_check/world7.py Assets/Maps/World7
 python tools/stage_check/world7_7to10.py Assets/Maps/World7
 python tools/stage_check/hub_world7.py Assets/Maps/World7
@@ -23,13 +25,15 @@ python tools/stage_check/search.py --dead-ends Assets/Maps/World7/7-3.txt
 - `CLEAR` はゴールに着いたこと、`DEAD` はトゲに当たったことを表す。`TIMEOUT` は時間切れ。
 - 名前に `should fail` や `should die` と付いた行は抜け道の確認。ここが `CLEAR` になったら設計を見直す。
 - スクリプトの名前はワールドの番号で始まる。どれもマップを書き出してから確かめる。
-- `world1.py` は面ごとに3つを見る。解けること、詰む状態の無いこと、部屋全体が映る大きさであること。
+- `world1.py` と `world4.py` は面ごとに3つを見る。解けること、詰む状態の無いこと、部屋全体が映る大きさであること。
 - `world1.py` の「takeoff window」は、踏み切ってよい場所の幅（マス）。狭いほど場所を選ぶ面になる。
-- `world1.py` の最後は想定の道すじの再生。踏み切りを前後に0.15マスずらしても通ることを見る。
-- `world1.py` に2つめの引数でファイル名を渡すと、道すじを書き出す。Editor の自動操作で同じ道すじを使える。
+- `world1.py` と `world4.py` の最後は想定の道すじの再生。踏み切りを前後に0.15マスずらしても通ることを見る。
+- この2つは引数の2つめにファイル名を渡すと、道すじを書き出す。Editor の自動操作で同じ道すじを使える。
 - `hub_doors.py` はマップ部屋の扉ごとに、届くかどうかと要るスイッチを調べる。
 - どの扉の前からでも初めの場所へ戻れるかは `hub_doors.returns` が調べる。`hub_world1.py` と `hub_world7.py` が呼ぶ。
-- 最後に結果を1行で出すスクリプトが4つある。`world1.py`・`hub_world1.py`・`world7_7to10.py`・`hub_world7.py`。
+- 共通の部品は `stagekit.py` にある。マップの書き出し、解けるかの確認、道すじの再生。
+- `world4.py` は自動探索の手順でボタンを踏んだ順も出す。4-6 は 0 1 0、4-9 は 2 1 0 1 2 になる。
+- 最後に結果を1行で出すのは、ワールド1・4の4つと `world7_7to10.py`・`hub_world7.py`。
   出るのは `ALL OK` か `SOMETHING FAILED`。
 
 ## 書き方
