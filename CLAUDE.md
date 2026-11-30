@@ -50,3 +50,14 @@
 - ブラウザでボタンを押すときは、先にマウスを動かしてからクリックする。動かさないと押せない。
 - ブラウザで確かめ終えたら、サーバーを止めるだけでなくタブも閉じる。閉じないと BGM が鳴り続ける。
 - ビルド中は Editor が応答しない。`umcp build status` は終わってから読む。
+- ビルドしても `index.html` は書き換わらない。終わったかどうかは `Build` の中のファイルの時刻で見る。
+- ブラウザで面を直接開くには、`index.html` に1行足す。場所は `createUnityInstance` の `then` の中。確かめ終えたら元に戻す。
+- 足す行と、足した後に使える呼び出しは下のとおり。面の番号はワールド1が 1〜10、ワールド2が 11〜20。
+- ブラウザで付いたクリアの記録は IndexedDB に入る。同じ場所の別のページへ移ってから消す。
+
+```js
+window.unityInstance = unityInstance;                        // index.html に足す行
+unityInstance.SendMessage('GameManager', 'StartStage', 17);  // 2-7 を開く
+unityInstance.SendMessage('PauseMenu', 'OnHubClick');        // 面からマップ部屋へ
+indexedDB.deleteDatabase('/idbfs');                          // クリアの記録を消す
+```
