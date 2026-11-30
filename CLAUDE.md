@@ -16,12 +16,12 @@
 - 調整値: `Assets/Resources/GameTuning.asset`。配色: `Assets/Resources/VisualTheme.asset`。
 - ステージの並び: `Assets/Resources/StageCatalog.asset`。マップ: `Assets/Maps`。
 - ワールドの並び: 1 何もなし・2 重力・3 箱・4 スイッチ。続きは 5 重力箱・6 重力スイッチ・7 重力箱スイッチ・8 無重力。
-  いまあるのは 1・2・4・6・7。表は `SPECIFICATION.md` の「ワールドの並び」。
+  いまあるのは 1・2・4・6・7・8。上スイッチ（無重力）はワールド8まで出さない。表は `SPECIFICATION.md` の「ワールドの並び」。
 - マップ: `Assets/Maps/World<番号>`。面は `1-3.txt` の形、マップ部屋は `hub.txt`。扉は `Assets/Prefabs/StageDoor.prefab`。
 - マップを作るスクリプトは `tools/stage_check` にあり、名前がワールドの番号で始まる。
-  ワールド1は `world1.py` と `hub_world1.py`。ワールド2は `world2_*.py` の5つと `hub_world2.py`。
+  ワールド1は `world1.py` と `hub_world1.py`。ワールド2は `world2.py` と `hub_world2.py`。
   ワールド4は `world4.py` と `hub_world4.py`。ワールド6は `world6.py` と `hub_world6.py`。共通の部品は `stagekit.py`。
-  ワールド7は `world7.py`（7-1〜7-6）、`world7_7to10.py`、`hub_world7.py`。
+  ワールド7は `world7.py`（7-1〜7-6）、`world7_7to10.py`、`hub_world7.py`。ワールド8は `world8.py` と `hub_world8.py`。
 - 画面の文字のフォント: `Assets/Fonts/NotoSansJP-SemiBold SDF.asset`。入っている字だけを持つ。
 - 画面に出す文字を増やしたら `tools/font` の2つを順に実行して、足りない字を足す。足さないと細い別の字で出る。
 
@@ -35,6 +35,8 @@
 - `SurfaceMotor.cs` を変えたら EditMode テストを通す。`tools/stage_check/stage.py` も同じ動きに直す。
 - 面とマップ部屋は、幅と高さの合計を36マスまでにする。超えるとカメラがプレイヤーを追い、全体が見えなくなる。
 - どの扉の前からでも初めの場所へ戻れるマップ部屋にする。`hub_doors.returns` で確かめる。
+- マップ部屋の扉は、名前が重ならない間隔で置く。同じ段は2マス以上、ワールドの扉とは3マス以上。`hub_doors.spacing` で確かめる。
+- マップ部屋の床のまん中に重力スイッチを置かない。通るたびに切り替わる。壁のつけ根に置くか、宙に浮かせる。
 - 奥行き2マス以下の段を足場にしない。跳ぶと通り過ぎて乗れない。
 - 渡らせたくない床の切れ目は8マス空ける。6マスだと向こうのふちに足が掛かる。
 - 幅1マスの穴へ入らせない。跳んでも歩いても入れない。入れるのは無重力で角を回り込むときだけ。
@@ -47,6 +49,8 @@
 - キーボードなしで操作するには `CharacterBase.SetAutomation(move)` を使う。ジャンプは `AutomationJump(diagonal)`。
 - 面を通しで確かめる自動操作は `tools/stage_check/editor` にある。使い方は `tools/stage_check/README.md`。
 - 面に入った直後は、跳ぶ入力の通らないことがある。自動操作の側で、跳べなかったらやり直している。
+- 面をクリアするとマップ部屋へ移る。場面が切り替わっている間は `GoToStage` が効かないので、続けて試すときは2秒ほど待つ。
+- マップ部屋の扉は、手前の2面のどちらかをクリアしないと開かない。確認で付けた記録を消し忘れると、開いて見える。
 - 再生中にマップを書き換えても、Editor は古いマップのまま動く。再生を止めて `unity-compile` で読み込み直す。
 - マップ部屋を初めの場所から確かめるには、先に `StageManager.HubReturnStage = 0` を入れる。その後で `GoToHub` を呼ぶ。
 - 自動操作はキー入力を通らない。キーの取り合い（扉とジャンプなど）は、ブラウザで実際のキーを送らないと見つからない。
@@ -62,7 +66,7 @@
 - ビルド中は Editor が応答しない。`umcp build status` は終わってから読む。
 - ビルドしても `index.html` は書き換わらない。終わったかどうかは `Build` の中のファイルの時刻で見る。
 - ブラウザで面を直接開くには、`index.html` に1行足す。場所は `createUnityInstance` の `then` の中。確かめ終えたら元に戻す。
-- 足す行と、足した後に使える呼び出しは下のとおり。面の番号はカタログの並び順。ワールド1が 1〜10、2が 11〜20、4が 21〜30、6が 31〜40、7が 41〜50。
+- 足す行と、足した後に使える呼び出しは下のとおり。面の番号はカタログの並び順。ワールド1が 1〜10、2が 11〜20、4が 21〜30、6が 31〜40、7が 41〜50、8が 51〜60。
 - ブラウザで付いたクリアの記録は IndexedDB に入る。同じ場所の別のページへ移ってから消す。
 
 ```js

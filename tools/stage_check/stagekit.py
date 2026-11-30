@@ -18,17 +18,70 @@ def write(out, name, text):
     return text
 
 
-def check(name, text):
-    """解けること、詰む状態が無いこと、部屋全体が映る大きさであること"""
+def check(name, text, dead_ok=False):
+    """解けること、詰む状態が無いこと、部屋全体が映る大きさであること。
+    dead_ok は、やり直し（R）で戻る前提の面。詰む状態の数は出すが、あっても通す"""
     rows = text.split('\n')
     size = len(rows[0]) + len(rows)
     sol, nodes, status = search.search(text)
     total, dead, _ = search.dead_ends(text)
-    ok = sol is not None and dead == 0 and size <= 36
+    ok = sol is not None and (dead == 0 or dead_ok) and size <= 36
     print('%-5s %dx%d (sum %d)  %s  dead ends=%d  %s' % (
         name, len(rows[0]), len(rows), size,
         'SOLVED ' + search.summarize(sol) if sol else 'NOT FOUND (%s)' % status, dead, 'ok' if ok else 'NG'))
     results.append(ok)
+
+
+def order(name, text, expected):
+    """自動探索の手順で、スイッチとボタンに触れた順を出す。同じものに続けて触れたぶんは打ち消して数える"""
+    sol, _, _ = search.search(text)
+    seq = []
+    if sol is not None:
+        p = search.settle(P(World(text)))
+        for act in sol:
+            p = search.apply(p, act)
+            for e in p.log:
+                if e[0] in ('button', 'switch'):
+                    c = str(e[2])
+                    # 同じ向きのスイッチが2つあるときは、入れた回数だけ並べる。切ったときだけ打ち消す
+                    undo = e[0] == 'button' or not e[3]
+                    if seq and seq[-1] == c and undo:
+                        seq.pop()
+                    else:
+                        seq.append(c)
+    got = ' '.join(seq)
+    ok = got == expected
+    print('    %-58s %s  %s' % (name + ': touched in order', got, 'ok' if ok else 'NG (expected %s)' % expected))
+    results.append(ok)
+
+
+def needed(name, text, obstacles=''):
+    """スイッチとボタンを1個ずつ外す。外しても解けるものがあれば、それは要らない。
+    obstacles に入れた文字は、じゃまをするために置いたもの。外すと解けるのが正しい"""
+    notes = []
+    ok = True
+    for (x, y, c, sol) in search.drop_each(text):
+        if c in obstacles:
+            good = sol is not None
+            notes.append('%s in the way' % c if good else '%s NG (should be solvable without it)' % c)
+        else:
+            good = sol is None
+            notes.append('%s needed' % c if good else '%s NG (solvable without it)' % c)
+        ok &= good
+    print('    %-58s %s  %s' % (name + ': drop each', ', '.join(notes), 'ok' if ok else 'NG'))
+    results.append(ok)
+
+
+def staged(out, maps, name, text, expected, obstacles='', dead_ok=False, each=True):
+    """面を書き出して、解けること・詰まないこと・触れる順・置いたものが全部要ることを見る。
+    each を False にすると、1個ずつ外す調べを飛ばす。わざと要らないスイッチを置いた面に使う"""
+    text = write(out, name, text)
+    maps[name] = text
+    check(name, text, dead_ok)
+    order(name, text, expected)
+    if each:
+        needed(name, text, obstacles)
+    return text
 
 
 def play(name, text, policy, expect='CLEAR', maxt=30):

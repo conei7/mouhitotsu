@@ -1,15 +1,16 @@
-# ワールド6（重力とスイッチ）のマップ部屋を書き出し、扉に届くこと・要るもの・戻れることを確かめる
+# ワールド6（重力とスイッチ）のマップ部屋を書き出し、扉に届くこと・要るもの・戻れること・文字が重ならないことを確かめる
 # 使い方: python tools/stage_check/hub_world6.py Assets/Maps/World6
 #
 # 部屋の作り
-# - 左の床: 前のワールドへの扉（P）と 6-1・6-2 の扉。何も要らない。
+# - 床: 前のワールドへの扉（P）と 6-1・6-2 の扉。何も要らない。
 # - 右の壁の低い所: 6-3・6-4 の扉。壁のつけ根の右スイッチで傾けて、壁を歩いて上がる。
-# - 右の壁の高い所: 6-5・6-6 の扉。途中の出っ張り（a）を、左の壁の上のボタン（0）で引っ込める。
-#   左の壁は、つけ根の左スイッチで傾けて上がる。
-# - 天井: 6-7〜6-10 の扉と、次のワールドへの扉（N）。床のかご（b）の中の上スイッチで浮く。
-#   かごを開けるボタン（1）は右の壁のいちばん上にある。出っ張りを引っ込めないと届かない。
+# - 右の壁の高い所: 6-5・6-6 の扉。途中の出っ張り（a）を、左の壁のボタン（0）で引っ込める。
+#   左スイッチは宙に浮いていて、下で跳ぶと入る。床に置くと、通るたびに切り替わってしまうため。
+# - 左上の棚: 6-7〜6-10 の扉と、次のワールドへの扉（N）。棚の裏には立てないので、左の壁からは上がれない。
+#   右の壁のいちばん上のボタン（1）で棚の先に柱（l）を出し、左を足して柱の右の面を上がる。
 #
-# 面から戻ると、その面の扉の前に立つ。重力も仕掛けも初めに戻るので、床へ落ちる。囲いは無いので歩いて戻れる。
+# 面から戻ると、その面の扉の前に立つ。重力も仕掛けも初めに戻るので、壁の扉からは床へ落ちる。
+# 棚からは、右の端から歩いて降りる。
 import io, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stage, search, hub_doors
@@ -18,18 +19,18 @@ stage.SPIKE_HALF = 0.3
 
 HUB = '''
 ######################
-#     D D D D N     1#
-#                   D#
-#                    #
-#                   D#
-#0                 aa#
-#                   D#
-#                    #
-#                   D#
-#                    #
-#                    #
-#          bbb       #
-#<PS D D   b^b      >#
+#D D D D  N         1#
+###########         D#
+#         l          #
+#         l         D#
+#         l        aa#
+#         l         D#
+#         l          #
+#0        l         D#
+#         l          #
+#         l   <      #
+#         l          #
+#PS  D D  l         >#
 ######################'''.strip()
 
 rows = HUB.split('\n')
@@ -46,42 +47,12 @@ ok &= hub_doors.main(path)
 print()
 ok &= hub_doors.returns(path)
 print()
+ok &= hub_doors.spacing(path)
+print()
 
-# 扉ごとに、要るものが決めたとおりかを見る
-lines = search.load(path).split('\n')
-height = len(lines)
-doors = sorted(((height - 1 - r, x) for r, line in enumerate(lines) for x, c in enumerate(line) if c == 'D'))
-items = [(x, height - 1 - r, c) for r, line in enumerate(lines) for x, c in enumerate(line) if c in '<>^v' or '0' <= c <= '9']
-
-
-def needs(door):
-    def variant(drop=None):
-        out_rows = []
-        for r, line in enumerate(lines):
-            y = height - 1 - r
-            row = ''
-            for x, c in enumerate(line):
-                if c in 'DNP':
-                    c = 'G' if (y, x) == door else ' '
-                elif drop == (x, y):
-                    c = ' '
-                row += c
-            out_rows.append(row)
-        return '\n'.join(out_rows)
-    found = set()
-    for (x, y, c) in items:
-        sol, _, _ = search.search(variant((x, y)))
-        if sol is None:
-            found.add(c)
-    return found
-
-
-expected = [set(), set(), {'>'}, {'>'}, {'>', '<', '0'}, {'>', '<', '0'}] + [{'>', '<', '0', '1', '^'}] * 4
-for i, door in enumerate(doors):
-    got = needs(door)
-    good = got == expected[i]
-    ok &= good
-    print('door %2d needs %-12s %s' % (i + 1, ' '.join(sorted(got)) or 'nothing', 'ok' if good else 'NG (expected %s)' % ' '.join(sorted(expected[i]))))
+# 扉は下の段の左から数える。床の2つ、右の壁の4つ、棚の4つの順
+expected = [set(), set(), {'>'}, {'>'}, {'>', '<', '0'}, {'>', '<', '0'}] + [{'>', '<', '0', '1'}] * 4
+ok &= hub_doors.expect_needs(path, expected)
 
 print()
 print('ALL OK' if ok else 'SOMETHING FAILED')

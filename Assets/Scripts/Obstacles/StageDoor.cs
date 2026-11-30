@@ -23,6 +23,7 @@ public class StageDoor : MonoBehaviour
     private const float LabelDistance = 0.95f;
     private const float CornerLabelDistance = 1.35f;
     private const float PromptAboveLabel = 0.65f;
+    private const float SideLabelGap = 0.6f;    // 壁の扉で、扉のまん中から文字の近いほうの端まで
     private const float MarkDelay = 0.4f;       // 部屋が明けてから印を付けるまで
     private const float LockedAlpha = 0.35f;
 
@@ -206,7 +207,11 @@ public class StageDoor : MonoBehaviour
         Camera cam = Camera.main;
         float angle = cam != null ? cam.transform.eulerAngles.z : 0f;
         Quaternion facing = Quaternion.Euler(0f, 0f, angle);
-        Vector3 labelPosition = transform.position + (Vector3)(labelDirection * labelDistance);
+        // 壁の扉は文字を横へ出す。長い名前でも扉に重ならないよう、文字の幅の半分だけ遠ざける
+        float distance = labelDistance;
+        bool sideways = Mathf.Abs(labelDirection.x) > 0.9f;
+        if (sideways && label != null) distance = SideLabelGap + label.preferredWidth * 0.5f;
+        Vector3 labelPosition = transform.position + (Vector3)(labelDirection * distance);
 
         if (upright != null) upright.rotation = facing;
         if (label != null)

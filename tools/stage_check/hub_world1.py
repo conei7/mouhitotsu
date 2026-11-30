@@ -16,8 +16,8 @@ import search, hub_doors
 HUB = '''
 ######################
 #                    #
-#N D                 #
-#####                #
+#N  D                #
+######               #
 #                    #
 #       D D D        #
 #     #########      #
@@ -40,6 +40,7 @@ print(HUB); print()
 
 ok = hub_doors.main(path)
 ok = hub_doors.returns(path) and ok
+ok = hub_doors.spacing(path) and ok
 
 
 def goal_at(x, y_row):

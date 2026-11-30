@@ -29,7 +29,7 @@ HUB = '''
 #   c#          ######  ###
 #2DDc>          ######  ###
 ##########      a  0    ###
-#B XXX<X2XP DDS a       ###
+#B XXX<X2XP DDS a      N###
 ###########################'''.strip()
 
 assert len(set(len(r) for r in HUB.split('\n'))) == 1, '行の長さが揃っていない'

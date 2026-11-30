@@ -337,6 +337,8 @@ public class CharacterBase : MonoBehaviour
     {
         automated = true;
         automatedMove = Mathf.Clamp(move, -1f, 1f);
+        // すぐに反映する。Update を待つと、同じコマで出した跳びが「その場跳び」になることがある
+        horizontalInput = automatedMove;
     }
 
     /// <summary>自動操作をやめてキーボードに戻す</summary>
