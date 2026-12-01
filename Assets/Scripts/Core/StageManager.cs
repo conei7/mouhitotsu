@@ -51,17 +51,15 @@ public static class StageManager
     /// index は部屋の中の並び順（0から）。面の数と同じ値なら、次のワールドへの扉
     /// </summary>
     /// <summary>
-    /// 確認用。Editor のメニュー「Mouhitotsu/扉をすべて開ける」で切り替える。ビルドでは常に false
+    /// 確認用。Editor のメニュー「Mouhitotsu/扉をすべて開ける」か、プレイ中の F2 で切り替える
     /// </summary>
     public static bool AllDoorsOpen
     {
-        get
+        get => PlayerPrefs.GetInt(AllDoorsOpenKey, 0) == 1;
+        set
         {
-#if UNITY_EDITOR
-            return UnityEditor.EditorPrefs.GetBool(AllDoorsOpenKey, false);
-#else
-            return false;
-#endif
+            PlayerPrefs.SetInt(AllDoorsOpenKey, value ? 1 : 0);
+            PlayerPrefs.Save();
         }
     }
 

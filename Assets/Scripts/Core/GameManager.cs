@@ -74,6 +74,13 @@ public class GameManager : MonoBehaviour
     private void Update()
     {
         // Esc: タイトルではアプリ終了、それ以外はタイトルへ戻る（エディタのテストプレイ中は EditorManager が扱う）
+        // 確認用。F2 で、マップ部屋の扉を全部開けるかどうかを切り替える。部屋にいるときは入り直して反映する
+        if (Input.GetKeyDown(KeyCode.F2))
+        {
+            StageManager.AllDoorsOpen = !StageManager.AllDoorsOpen;
+            if (StageManager.IsInHub) StageManager.GoToHub();
+        }
+
         if (Input.GetKeyDown(KeyCode.Escape) && !StageManager.IsEditorTestPlay && PauseMenu.Instance == null)
         {
             string active = SceneManager.GetActiveScene().name;

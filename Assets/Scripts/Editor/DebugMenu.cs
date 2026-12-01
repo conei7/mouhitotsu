@@ -10,14 +10,13 @@ public static class DebugMenu
     [MenuItem(AllDoorsPath)]
     private static void ToggleAllDoors()
     {
-        bool on = !EditorPrefs.GetBool(StageManager.AllDoorsOpenKey, false);
-        EditorPrefs.SetBool(StageManager.AllDoorsOpenKey, on);
+        StageManager.AllDoorsOpen = !StageManager.AllDoorsOpen;
     }
 
     [MenuItem(AllDoorsPath, true)]
     private static bool ToggleAllDoorsValidate()
     {
-        Menu.SetChecked(AllDoorsPath, EditorPrefs.GetBool(StageManager.AllDoorsOpenKey, false));
+        Menu.SetChecked(AllDoorsPath, StageManager.AllDoorsOpen);
         return true;
     }
 }
