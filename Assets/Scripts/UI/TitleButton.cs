@@ -1,11 +1,19 @@
 using UnityEngine;
+#if UNITY_WEBGL && !UNITY_EDITOR
+using System.Runtime.InteropServices;
+#endif
 
 /// <summary>
 /// タイトル画面 - Startボタンにアタッチしてください
 /// </summary>
 public class TitleButton : MonoBehaviour
 {
-    [SerializeField] private string editorSceneName = "EditorScene";
+    /// <summary>ブラウザのマップエディタ。どこからでも開ける公開の URL。</summary>
+    public const string MapEditorUrl = "https://mouhitotsu.conei7-finance.workers.dev/editor/";
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+    [DllImport("__Internal")] private static extern void GppOpenMapEditor();
+#endif
 
     public void OnStartClick()
     {
@@ -53,11 +61,16 @@ public class TitleButton : MonoBehaviour
     }
 
     /// <summary>
-    /// マップエディタへ
+    /// マップエディタへ。ブラウザのマップエディタを開く（保存が家のサーバーに入る）。
+    /// 以前のゲーム内のエディタ（EditorScene）はビルドに残してあるが、タイトルからは入らない。
     /// </summary>
     public void OnMapEditorClick()
     {
         AudioManager.Instance?.PlaySelect();
-        SceneFlow.Load(editorSceneName);
+#if UNITY_WEBGL && !UNITY_EDITOR
+        GppOpenMapEditor();
+#else
+        Application.OpenURL(MapEditorUrl);
+#endif
     }
 }

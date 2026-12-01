@@ -485,7 +485,9 @@ async function save() {
 // ---------------------------------------------------------------- 試し遊び
 let gameReady = false, pending = null;
 window.addEventListener('message', e => {
-  if (e.origin !== location.origin || !e.data || e.data.type !== 'ready') return;
+  if (e.origin !== location.origin || !e.data) return;
+  if (e.data.type === 'editor') { $('btnBack').onclick(); return; }   // ゲームのタイトルで「マップエディタ」を押した
+  if (e.data.type !== 'ready') return;
   gameReady = true;
   if (pending) { $('game').contentWindow.postMessage(pending, location.origin); pending = null; }
 });

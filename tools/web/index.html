@@ -24,6 +24,7 @@
 //   {type:'catalog', catalog:{worlds:[...]}}      面の一覧をまるごと入れ替えてタイトルへ
 //   {type:'touch', on:true}                       画面上のボタンを出す
 //   {type:'mute', on:true}                        音を止める（エディタへ戻っている間）
+// エディタの中で開いたとき、タイトルの「マップエディタ」を押すと {type:'editor'} を返す。
 // ?live=1 を付けると、GitHub にある最新のマップを読んでから始める。
 // 家のサーバー（tools/web/server）から開いたときは、いつもサーバーにあるマップで始める。
 var REPO = 'conei7/mouhitotsu', BRANCH = 'proto/surface-gravity', MAPS = 'Assets/Maps/';
@@ -73,6 +74,17 @@ async function loadServer() {
   handle({ type: 'catalog', catalog: catalog });
   return true;
 }
+
+// タイトルの「マップエディタ」から呼ばれる（Assets/Plugins/WebGL/OpenMapEditor.jslib）。
+//   エディタの「遊ぶ」の中        エディタへ戻る
+//   家のサーバーか公開の URL      同じ場所の editor/。合言葉がこの場所のブラウザに残っているため
+//   GitHub Pages や手元など       公開の URL のエディタ
+var PUBLIC_EDITOR = 'https://mouhitotsu.conei7-finance.workers.dev/editor/';
+window.gppOpenEditor = async function () {
+  if (params.get('embed') === '1' && window.parent !== window) { window.parent.postMessage({ type: 'editor' }, location.origin); return; }
+  var h = await fetch('api/health', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  location.href = h && h.ok ? 'editor/' : PUBLIC_EDITOR;
+};
 
 async function loadLive() {
   var note = document.getElementById('note');
