@@ -27,6 +27,18 @@ public class GravityCamera : MonoBehaviour
     [SerializeField] private float lookAhead = 2.5f;
     [Tooltip("先を映す位置へ寄る速さ")]
     [SerializeField] private float lookAheadSpeed = 2.5f;
+    [Tooltip("広い面でプレイヤーを追う速さ（大きいほど遅れない）")]
+    [SerializeField] private float wideFollowSpeed = 14f;
+    [Tooltip("落ちている間、下をどれだけ先に映すか（マス）")]
+    [SerializeField] private float fallLook = 3f;
+    [Tooltip("下を映す位置へ寄る速さ")]
+    [SerializeField] private float fallLookSpeed = 4f;
+    [Tooltip("この速さ（マス/秒）より速く落ちているときだけ下を映す")]
+    [SerializeField] private float fallLookMinSpeed = 6f;
+    [Tooltip("面の外を映さないように寄せた後でも、プレイヤーを画面のふちからこれだけ離す（マス）")]
+    [SerializeField] private float softMargin = 1.5f;
+    [Tooltip("追う動きが遅れても、プレイヤーを画面のふちからこれだけ離す（マス）")]
+    [SerializeField] private float hardMargin = 6f;
     [Tooltip("広い面の初めに全体を映しておく秒数")]
     [SerializeField] private float overviewTime = 1.1f;
 
@@ -43,6 +55,9 @@ public class GravityCamera : MonoBehaviour
     private float followSize = 7f;
     private float overviewLeft;
     private float look;
+    private float lookDown;
+    private Vector2 lastPlayer;
+    private bool hasLastPlayer;
 
     /// <summary>
     /// 広い面で全体を映している間は true。面の初めと、Tab か M を押している間
@@ -112,6 +127,8 @@ public class GravityCamera : MonoBehaviour
         followSize = cameraSize;
         overviewLeft = overviewTime;
         look = 0f;
+        lookDown = 0f;
+        hasLastPlayer = false;
         transform.position = new Vector3(center.x, center.y, transform.position.z);
         basePosition = transform.position;
         lastApplied = transform.position;
@@ -283,28 +300,42 @@ public class GravityCamera : MonoBehaviour
         float wanted = character != null ? character.Facing * lookAhead : 0f;
         look = Mathf.MoveTowards(look, wanted, lookAhead * lookAheadSpeed * Time.deltaTime);
 
-        Vector2 target = (Vector2)player.position + GetScreenRight() * look;
-        target = KeepPlayerInView(ClampToRoom(target));
+        // 落ちている間は下を先に映す。着地する場所が、着く前に見える
+        Vector2 playerPos = player.position;
+        float dt = Mathf.Max(Time.deltaTime, 0.0001f);
+        float falling = hasLastPlayer ? Vector2.Dot(lastPlayer - playerPos, GetScreenUp()) / dt : 0f;
+        lastPlayer = playerPos;
+        hasLastPlayer = true;
+        bool inAir = character != null && !character.IsGrounded;
+        float wantedDown = inAir && falling > fallLookMinSpeed ? fallLook : 0f;
+        lookDown = Mathf.MoveTowards(lookDown, wantedDown, fallLook * fallLookSpeed * Time.deltaTime);
 
-        float t = 1f - Mathf.Exp(-followSpeed * Time.deltaTime);
-        Vector3 targetPos = new Vector3(target.x, target.y, basePosition.z);
-        basePosition = Vector3.Lerp(basePosition, targetPos, t);
+        Vector2 target = playerPos + GetScreenRight() * look - GetScreenUp() * lookDown;
+        target = KeepPlayerInView(ClampToRoom(target), softMargin);
+
+        float t = 1f - Mathf.Exp(-wideFollowSpeed * Time.deltaTime);
+        Vector2 next = Vector2.Lerp(basePosition, target, t);
+
+        // 追う動きが遅れても、プレイヤーを画面のまん中寄りから出さない
+        // 面の外は映さない。傾いて両立しないときだけ、プレイヤーを映すほうを取る
+        next = KeepPlayerInView(next, hardMargin);
+        next = KeepPlayerInView(ClampToRoom(next), softMargin);
+        basePosition = new Vector3(next.x, next.y, basePosition.z);
     }
 
     /// <summary>
-    /// プレイヤーが画面のふちから playerMargin マス以内に入らない位置へ直す。
+    /// プレイヤーが画面のふちから playerMargin マス以内に入らない位置へ直す。縦は画面が狭いので、その6割で見る。
     /// 傾いているときは、面の外を映さない位置とプレイヤーを映す位置が両立しない。プレイヤーを映すほうを取る
     /// </summary>
-    private Vector2 KeepPlayerInView(Vector2 target)
+    private Vector2 KeepPlayerInView(Vector2 target, float playerMargin)
     {
         if (cam == null || player == null) return target;
 
-        const float playerMargin = 3f;
         Vector2 right = GetScreenRight();
         Vector2 up = GetScreenUp();
         Vector2 offset = (Vector2)player.position - target;
         float limitX = Mathf.Max(0f, cam.orthographicSize * cam.aspect - playerMargin);
-        float limitY = Mathf.Max(0f, cam.orthographicSize - playerMargin);
+        float limitY = Mathf.Max(0f, cam.orthographicSize - playerMargin * 0.6f);
 
         float x = Vector2.Dot(offset, right);
         float y = Vector2.Dot(offset, up);

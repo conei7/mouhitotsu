@@ -27,14 +27,16 @@ python tools/stage_check/search.py --dead-ends Assets/Maps/World7/7-3.txt
 - スクリプトの名前はワールドの番号で始まる。どれもマップを書き出してから確かめる。
 - `world1.py` と `world4.py` は面ごとに3つを見る。解けること・詰む状態の無いこと・大きさが決まりどおりであること。
 - 大きさの決まりは2つ。一画面の面は幅と高さの合計が36マスまで。広い面（`wide=True`）は36マスを超えること。
-- `search.SLOW_MOVES` を True にすると、ゆっくり歩く手（Shift）も試す。1-4 で使い、実機は `editor/slow_drop.cs` で確かめる。
+- `search.SLOW_MOVES` を True にすると、ゆっくり歩く手（Shift）も試す。`world1.py` は 1-4 から後ろで使う。
+- ゆっくり歩く手は `replay.cs` でも再生できる（`sw` と `sjw`）。`editor/slow_drop.cs` は 1-4 だけを試す古い手順。
+- `stagekit.each_needed` は足場を1つずつ外す。外しても解ける足場があれば NG。
+- `stagekit.ways_needed` は手を1種類ずつ禁じる。ゆっくり・ふつうの跳び・歩いて落ちるのうち、要ると決めた種類を見る。
 - 広い面は `stagekit.Canvas` で組む。行と列の番号で壁やトゲを置くと、外枠の付いたマップになる。
 - 広い面はトゲを0.15マス大きくしても解けることも見る（`margin`）。踏み切りに余裕が無い面を見つける。
 - 面ごとに `jumps` と秒数が出る。歩けば済む所は歩く手順（`search.plain`）で数えた、跳ぶ回数と通す時間。
 - 後ろの面が決めた秒数より長いことは `stagekit.rising` が見る。
-- `world1.py` の「takeoff window」は、踏み切ってよい場所の幅（マス）。狭いほど場所を選ぶ面になる。
-- `world1.py` と `world4.py` の最後は想定の道すじの再生。踏み切りを前後に0.15マスずらしても通ることを見る。
-- この2つは引数の2つめにファイル名を渡すと、道すじを書き出す。Editor の自動操作で同じ道すじを使える。
+- `world4.py` の最後は想定の道すじの再生。踏み切りを前後に0.15マスずらしても通ることを見る。
+- `world4.py` は引数の2つめにファイル名を渡すと、道すじを書き出す。Editor の自動操作で同じ道すじを使える。
 - `hub_doors.py` はマップ部屋の扉ごとに、届くかどうかと要るスイッチを調べる。
 - どの扉の前からでも初めの場所へ戻れるかは `hub_doors.returns` が調べる。`hub_world1.py` と `hub_world7.py` が呼ぶ。
 - 共通の部品は `stagekit.py` にある。マップの書き出し、解けるかの確認、道すじの再生。
@@ -57,8 +59,8 @@ echo w6_6_3 > Library/stage_check/stage_id.txt
 ```
 
 - TitleScene から再生し、`go_stage.cs` で面へ移る。行き先は `stage_id.txt` に書いた面のID。
-- `follow.cs` は `world1.py` と `world4.py` が書き出した道すじを再生する。床を歩く面に使う。
-- `world1.py` は引数の3つめに、1-7 から後ろの手順を書き出す。こちらは `replay.cs` で再生する。`world4.py` も同じで、4-9 と 4-10 を書き出す。
+- `follow.cs` は `world4.py` が書き出した道すじを再生する。床を歩く面に使う。
+- `world1.py` は引数の2つめに、10面ぶんの手順を書き出す。`replay.cs` で再生する。`world4.py` は3つめに 4-9 と 4-10 を書き出す。
 - `replay.cs` は自動探索の手順をそのまま再生する。壁や天井を歩く面に使う。手順は `world2.py`・`world6.py`・`world8.py` か `replay.py` が書き出す。
 - どちらも結果を `read_log.cs` で読む。`GOAL` が出れば通っている。
 - 書き出す手順は `search.plain` のもの。歩けば済む所は歩き、トゲを太らせても通る道を選ぶ。

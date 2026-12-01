@@ -92,14 +92,15 @@ cb = delegate
             c.SetAutomation(corrDir * 0.3f);
             return;
         }
-        if (kind[i] == "w")
+        if (kind[i] == "w" || kind[i] == "sw")
         {
             if (Vector2.Distance(from[i], to[i]) < 0.02f) { phase = 4; holdUntil = now + wait[i]; return; }
-            c.SetAutomation(v[i]); phase = 1; mark = now;
+            c.SetAutomation(v[i], kind[i] == "sw"); phase = 1; mark = now;
         }
         else
         {
-            c.SetAutomation(kind[i] == "jw" ? v[i] : 0f);
+            if (kind[i] == "sjw") c.SetAutomation(v[i], true);
+            else c.SetAutomation(kind[i] == "jw" ? v[i] : 0f);
             c.AutomationJump(kind[i] == "d" ? v[i] : 0f);
             phase = 2; mark = now;
         }
@@ -109,7 +110,7 @@ cb = delegate
     {
         Vector2 d = (to[i] - from[i]).normalized;
         if (!grounded) { phase = 3; return; }
-        if (Vector2.Dot(p - to[i], d) >= -0.02f || now - mark > 1.5f) { c.SetAutomation(0f); phase = 4; holdUntil = now + wait[i] + 0.05f; }
+        if (Vector2.Dot(p - to[i], d) >= -0.02f || now - mark > (kind[i] == "sw" ? 4f : 1.5f)) { c.SetAutomation(0f); phase = 4; holdUntil = now + wait[i] + 0.05f; }
         return;
     }
     if (phase == 2)

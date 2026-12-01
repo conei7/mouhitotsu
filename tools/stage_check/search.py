@@ -118,7 +118,8 @@ def apply(p, act):
     if kind == 'sjump': kind = 'jumpwalk'
     if kind == 'walk':
         q.h = v
-        for _ in range(WALK_STEPS):
+        # ゆっくり歩く1手は4倍のコマ数にする。同じ長さだと進みが0.07マスしか無く、状態の見分け（0.25マス）で同じ場所と見なされて先へ進めない
+        for _ in range(WALK_STEPS * 4 if q.slow else WALK_STEPS):
             q.step()
             if q.dead: return None
             if q.won or not q.gr: break

@@ -37,6 +37,9 @@
 - 一画面の面とマップ部屋は、幅と高さの合計を36マスまでにする。超えるとカメラがプレイヤーを追う。
 - 広い面は36マスを超えるように作る。`stagekit.Canvas` で組み、`check` に `wide=True` を渡す。箱を使う面は広くしない。
 - ワールドの前半6面は一画面で考えを1つずつ、8面めからは広い面にする。同じ考えの面を2つ作らない。
+- 面には「素直な手が失敗する所」を1つ以上入れる。道が1本で答えが1つの面は作らない。
+- 置いた足場は `stagekit.each_needed` で1つずつ外して確かめる。外しても解ける足場は置かない。
+- 1-4 より後ろの面は `search.SLOW_MOVES = True` で探す。ゆっくり歩く手で抜けられる所を見逃さない。
 - 段を3マスおきに重ねた所では、上の段の下で跳ぶと頭を打つ。横へ跳ぶ所の上には段を置かない。
 - どの扉の前からでも初めの場所へ戻れるマップ部屋にする。`hub_doors.returns` で確かめる。
 - どの扉の前からでも、ほかの全部の扉へ行けるマップ部屋にする。`hub_doors.tour` で確かめる。面から戻ると重力スイッチは全部切れている。
@@ -66,7 +69,8 @@
 - 扉をすべて開けて確かめるには、Editor のメニュー「Mouhitotsu/扉をすべて開ける」に印を付ける。ビルドでは効かない。
 - 自動操作の跳びは、計算より1コマぶん（約0.17マス）手前に降りる。足場のふちに降りる手順は実機でずれる。
 - クリアの記録は PlayerPrefs の `Cleared_<面のID>`。確認で付けた記録は消しておく。面のIDは `w1_1_3` や `w7_7_10` の形。
-- ブラウザ版は https://conei7.github.io/mouhitotsu/ にある。`umcp -i mouhitotsu build run -t webgl -o Builds/WebGL` でビルドし、`bash tools/publish_web.sh` で置く。
+- ブラウザ版は https://conei7.github.io/mouhitotsu/ にある。
+- ビルドは `umcp -i mouhitotsu build run -t webgl -o Builds/WebGL`。置くのは `bash tools/publish_web.sh`。
 - ビルドのファイルは `.unityweb`。`Build` に残っている `.gz` は前の設定の古いもの。
 - プレイ中に F2 を押すと、マップ部屋の扉を全部開けるかどうかが切り替わる。ビルドでも使える。
 - WebGL ビルドは `Builds/WebGL` に出す。`.claude/launch.json` の `webgl-build` でアプリ内のブラウザに開ける。

@@ -265,6 +265,60 @@ def expect_unsolvable(name, text):
     results.append(ok)
 
 
+def each_needed(name, text, parts):
+    """足場を1つずつ外す。外しても解けるなら、その足場は要らない。
+    parts は「名前 → [(行, 列の初め, 列の終わり), ...]」。行と列は外枠を除いた番号（Canvas と同じ）"""
+    notes = []
+    ok = True
+    for label, cells in parts.items():
+        g = [list(r) for r in text.split(chr(10))]
+        for (r, c0, c1) in cells:
+            for c in range(c0, c1 + 1):
+                g[r + 1][c + 1] = ' '
+        sol, _, _ = search.search(chr(10).join(''.join(r) for r in g))
+        good = sol is None
+        ok &= good
+        notes.append('%s needed' % label if good else '%s NG (solvable without it)' % label)
+    print('    %-58s %s  %s' % (name + ': remove each', ', '.join(notes), 'ok' if ok else 'NG'))
+    results.append(ok)
+
+
+def ways_needed(name, text, slow=False, jump=False, walkoff=False):
+    """降り方や跳び方を1種類ずつ禁じて探す。True を渡した種類は、禁じると解けなくなること。
+    slow はゆっくり歩く・ゆっくり跳ぶ、jump はふつうの跳び、walkoff はふつうに歩いて足場を出ること"""
+    base_actions, base_apply = search.actions, search.apply
+
+    def without(kinds):
+        search.actions = lambda p: [a for a in base_actions(p) if a[0] not in kinds]
+        try:
+            return search.search(text)[0] is None
+        finally:
+            search.actions = base_actions
+
+    def without_walkoff():
+        def ap(p, act):
+            q = base_apply(p, act)
+            if q is not None and act[0] == 'walk' and not q.won and not q.dead and abs(q.pos[1] - p.pos[1]) > 0.5:
+                return None
+            return q
+        search.apply = ap
+        try:
+            return search.search(text)[0] is None
+        finally:
+            search.apply = base_apply
+
+    notes = []
+    ok = True
+    for label, want, got in (('slow', slow, None), ('jump', jump, None), ('walk-off', walkoff, None)):
+        if not want:
+            continue
+        got = without(('swalk', 'sjump')) if label == 'slow' else without(('jump', 'jumpwalk')) if label == 'jump' else without_walkoff()
+        ok &= got
+        notes.append('%s needed' % label if got else '%s NG (solvable without it)' % label)
+    print('    %-58s %s  %s' % (name + ': ways', ', '.join(notes), 'ok' if ok else 'NG'))
+    results.append(ok)
+
+
 def finish():
     print()
     print('ALL OK' if all(results) else 'SOMETHING FAILED')
