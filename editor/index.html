@@ -7,6 +7,7 @@
 <style>
   :root { --bg: #0d1020; --panel: #171c36; --line: #2a3158; --text: #e8ebff; --dim: #8891b8; --accent: #ffd166; --bad: #ff6b81; }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, sans-serif; overflow: hidden; }
   button, select, input, textarea { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
   button { cursor: pointer; white-space: nowrap; }
@@ -106,6 +107,7 @@
   <small>保存には、mouhitotsu のリポジトリの Contents を読み書きできるトークンが要ります。入れなくても編集と試し遊びはできます。</small>
   </div>
   <small id="serverNote" hidden>保存は家のサーバーに入ります。トークンは要りません。</small>
+  <button id="mPair" hidden>この端末を外でも使えるようにする</button>
   <div class="row"><button id="mReload">読み直す</button><button id="mDiscard">この端末の下書きを捨てる</button></div>
   <button data-close>閉じる</button>
 </div></div>
@@ -120,7 +122,7 @@
 // 試し遊びは、同じ場所にあるゲーム（../index.html）へ postMessage で面を渡す。
 const REPO = 'conei7/mouhitotsu', BRANCH = 'proto/surface-gravity', MAPS = 'Assets/Maps/';
 const API = 'https://api.github.com/repos/' + REPO;
-const DRAFT = 'gpp-editor-draft-v1', TOKEN = 'gpp-editor-token';
+const DRAFT = 'gpp-editor-draft-v1', TOKEN = 'gpp-editor-token', KEY = 'gpp-editor-key';
 
 const TILES = [
   ['#', '壁', '#3a4374'], [' ', '消す', '#141a33'], ['S', '初め', '#ffd166'], ['G', 'ゴール', '#5eead4'], ['X', 'トゲ', '#ff5d73'],
@@ -180,10 +182,13 @@ async function loadServer() {
   catalog = cat; baseRev = d.rev;
 }
 async function saveServer(files) {
-  const r = await fetch('../api/save', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+  const headers = { 'Content-Type': 'application/json' };
+  if (localStorage.getItem(KEY)) headers['X-Gpp-Key'] = localStorage.getItem(KEY);
+  const r = await fetch('../api/save', { method: 'POST', headers,
     body: JSON.stringify({ base: baseRev, note: 'editor', files: files.map(f => ({ path: f.path, content: f.content === null ? null : (f.content.endsWith('\n') ? f.content : f.content + '\n') })) }) });
   const d = await r.json().catch(() => ({}));
   if (r.status === 409) throw new Error('ほかの端末で先に直されています（' + (d.paths || []).join('、') + '）。メニューの「読み直す」をしてください');
+  if (r.status === 401) throw new Error('この端末はまだ外から保存できません。家の Wi-Fi でエディタを開き、メニューの「この端末を外でも使えるようにする」を押してください');
   if (!r.ok) throw new Error(d.error || r.status);
   baseRev = d.rev;
 }
@@ -561,13 +566,22 @@ $('btnBack').onclick = () => { $('play').classList.remove('open'); $('game').con
 window.addEventListener('resize', () => { resize(); fitView(); });
 window.addEventListener('beforeunload', saveDraft);
 
+$('mPair').onclick = async () => {
+  // 家の中から開いたときだけ、合言葉の入った外用の URL をもらえる。開くとその端末に合言葉が残る
+  try { const d = await (await fetch('../api/pair', { cache: 'no-store' })).json(); if (!d.url) throw new Error(d.error || '失敗'); saveDraft(); location.href = d.url; }
+  catch (e) { status('できませんでした: ' + e.message, true); }
+};
+
 (async function start() {
   buildPalette();
+  // 外用の URL に付いてきた合言葉を、この端末に残す。URL からは消す
+  const m = /[#&]k=([\w-]+)/.exec(location.hash);
+  if (m) { localStorage.setItem(KEY, m[1]); history.replaceState(null, '', location.pathname + location.search); }
   try {
     // 同じ場所に保存用のサーバーがあれば、そちらを使う
     const h = await fetch('../api/health', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
     server = !!(h && h.ok);
-    if (server) { $('tokenBox').hidden = true; $('serverNote').hidden = false; }
+    if (server) { $('tokenBox').hidden = true; $('serverNote').hidden = false; $('mPair').hidden = h.remote || !h.public; }
     if (!loadDraft()) { await loadRemote(); wi = 0; si = 0; }
     else if (server && h.rev !== baseRev) {
       // サーバーのほうが新しい。手元に直しかけが無ければ、黙って読み直す
