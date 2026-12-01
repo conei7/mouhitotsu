@@ -80,6 +80,9 @@
 - クリアの記録は PlayerPrefs の `Cleared_<面のID>`。確認で付けた記録は消しておく。面のIDは `w1_1_3` や `w7_7_10` の形。
 - ブラウザ版は https://conei7.github.io/mouhitotsu/ にある。
 - 家のサーバー（Orange Pi）も同じページを配る。場所は `tools/web/sbc_host.txt`。エディタは `/editor/`。
+- 外からは https://mouhitotsu.conei7-finance.workers.dev/ で開く。受けるのは `tools/web/server/worker.mjs`。
+- `worker.mjs` を直したら置き直す。PC の `sbc-ops/scripts` で `python mouhitotsu_cloudflare.py deploy-worker`。
+- 保存の合言葉を画面やログに出さない。`/api/pair` の返事をそのまま表示しない。
 - 家のサーバーの中身は `tools/web/server`。直したら PC の `sbc-ops` で `ops.ps1 deploy mouhitotsu` をする。
 - ビルドは `umcp -i mouhitotsu build run -t webgl -o Builds/WebGL`。置くのは `bash tools/publish_web.sh`。
 - ビルドのファイルは `.unityweb`。`Build` に残っている `.gz` は前の設定の古いもの。

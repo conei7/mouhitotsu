@@ -22,13 +22,18 @@ GitHub Pages（`gh-pages` ブランチ）に置くページの元。`bash tools/
 | 開く場所 | 読む先と保存先 | 要るもの |
 |---|---|---|
 | 家のサーバー（ふだん使うほう） | サーバーにあるマップ | なし |
+| 公開の URL（外から使うほう） | 同じく家のサーバー | 家の Wi-Fi で一度ボタンを押す |
 | GitHub Pages | GitHub の `proto/surface-gravity` | GitHub のトークン |
 
 ### 家のサーバー
 
 家の Orange Pi で `server/server.py` が動いている。ゲームとエディタのページを配り、保存を受け取る。
 
-- 家の Wi-Fi か Tailscale の中からだけ届く。鍵や合言葉は無い。
+- 家の Wi-Fi と Tailscale の中からは、そのまま保存できる。
+- 外からは https://mouhitotsu.conei7-finance.workers.dev/editor/ で開く。Cloudflare の Worker（`server/worker.mjs`）が受ける。
+- 外から保存できるのは、合言葉を持った端末だけ。読むのと遊ぶのは誰でもできる。
+- 合言葉は入力しない。家の Wi-Fi でエディタの「…」を開き、「この端末を外でも使えるようにする」を押す。
+- 押すと公開のエディタへ移り、合言葉がその端末のブラウザに残る。端末ごとに一度だけ行う。
 - 「保存」を押すと、すぐサーバーに入る。前の内容は `history` に残る。
 - サーバーから開いたゲームは、いつもサーバーにあるマップで始まる。保存した面を通しで遊べる。
 - ページそのものは GitHub Pages から取ってきて配る。`publish_web.sh` で置き直せば、サーバーの側も新しくなる。
@@ -50,7 +55,7 @@ GitHub Pages（`gh-pages` ブランチ）に置くページの元。`bash tools/
 
 ### GitHub Pages のエディタ
 
-家の外から Tailscale なしで直したいときに使う。エディタの「…」の中に、GitHub のトークンを一度入れる。
+家のサーバーが止まっているときの代わりに使う。エディタの「…」の中に、GitHub のトークンを一度入れる。
 
 1. GitHub の Settings を開く。Developer settings の Fine-grained tokens で作る。
 2. Repository access は `conei7/mouhitotsu` だけにする。

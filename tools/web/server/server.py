@@ -3,12 +3,16 @@
 #   /api/maps    いまのマップを全部返す
 #   /api/save    直したマップを受け取る。前の内容は history に残す
 #   そのほか     GitHub Pages に置いたゲームとエディタをそのまま配る（取り置きあり）
-# 鍵も合言葉も持たない。家の Wi-Fi と Tailscale の中だけで使う。
+# 家の Wi-Fi と Tailscale の中からは、そのまま保存できる。
+# Cloudflare を通って外から来た保存は、合言葉（X-Gpp-Key）が合うものだけ受ける。
+#   /api/pair    家の中からだけ呼べる。合言葉の入った公開エディタの URL を返す
 import datetime
 import hashlib
+import hmac
 import json
 import os
 import re
+import secrets
 import threading
 import urllib.error
 import urllib.request
@@ -19,6 +23,8 @@ DATA = Path(os.environ.get('DATA_DIR', '/app/data'))
 CACHE = Path(os.environ.get('CACHE_DIR', '/tmp/gpp-cache'))
 UPSTREAM = os.environ.get('UPSTREAM', 'https://conei7.github.io/mouhitotsu').rstrip('/')
 PORT = int(os.environ.get('PORT', '8000'))
+PUBLIC = os.environ.get('PUBLIC_ORIGIN', '').rstrip('/')   # 外から開くときの場所。無ければ外には出していない
+KEY = DATA / 'key.txt'
 MAPS = DATA / 'maps'
 HISTORY = DATA / 'history'
 STATE = DATA / 'state.json'
@@ -29,6 +35,13 @@ MAX_FILES = 800
 RECHECK = 30          # 取り置きを GitHub Pages へ確かめ直すまでの秒数
 lock = threading.Lock()
 checked = {}          # 取り置きの名前 → 最後に確かめた時刻
+
+
+def save_key():
+    if not KEY.exists():
+        KEY.write_text(secrets.token_urlsafe(24))
+        KEY.chmod(0o600)
+    return KEY.read_text().strip()
 
 
 def load_state():
@@ -143,10 +156,20 @@ class Handler(BaseHTTPRequestHandler):
         if self.command != 'HEAD':
             self.wfile.write(body)
 
+    def remote(self):
+        # Cloudflare を通った要求には必ずこの見出しが付く。家の中から直接来た要求には付かない
+        return any(self.headers.get(h) for h in ('Cf-Ray', 'Cf-Connecting-Ip', 'X-Forwarded-For'))
+
     def do_GET(self):
         path = self.path.split('?', 1)[0].split('#', 1)[0]
         if path == '/api/health':
-            return self.send(200, {'ok': True, 'rev': load_state()['rev']})
+            return self.send(200, {'ok': True, 'rev': load_state()['rev'], 'remote': self.remote(), 'public': PUBLIC})
+        if path == '/api/pair':
+            if self.remote():
+                return self.send(403, {'error': '家の Wi-Fi から開いたときだけ使える'})
+            if not PUBLIC:
+                return self.send(404, {'error': '外には出していない'})
+            return self.send(200, {'url': PUBLIC + '/editor/#k=' + save_key()})
         if path == '/api/maps':
             with lock:
                 state = load_state()
@@ -180,8 +203,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(404, {'error': 'そういう呼び出しは無い'})
         # よそのページからの書き込みを断る
         origin = self.headers.get('Origin')
-        if origin and origin.split('://', 1)[-1] != self.headers.get('Host', ''):
+        if origin and origin != PUBLIC and origin.split('://', 1)[-1] != self.headers.get('Host', ''):
             return self.send(403, {'error': 'このページからは保存できない'})
+        if self.remote() and not hmac.compare_digest(self.headers.get('X-Gpp-Key', ''), save_key()):
+            return self.send(401, {'error': '合言葉が合わない'})
         try:
             size = int(self.headers.get('Content-Length', '0'))
         except ValueError:
@@ -200,4 +225,5 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == '__main__':
     MAPS.mkdir(parents=True, exist_ok=True)
+    save_key()
     ThreadingHTTPServer(('0.0.0.0', PORT), Handler).serve_forever()
