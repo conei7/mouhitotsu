@@ -1,131 +1,107 @@
 <!DOCTYPE html>
-<html lang="en-us">
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Unity WebGL Player | mouhitotsu</title>
-    <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css">
-  </head>
-  <body>
-    <div id="unity-container" class="unity-desktop">
-      <canvas id="unity-canvas" width=960 height=600 tabindex="-1"></canvas>
-      <div id="unity-loading-bar">
-        <div id="unity-logo"></div>
-        <div id="unity-progress-bar-empty">
-          <div id="unity-progress-bar-full"></div>
-        </div>
-      </div>
-      <div id="unity-warning"> </div>
-      <div id="unity-footer">
-        <div id="unity-webgl-logo"></div>
-        <div id="unity-fullscreen-button"></div>
-        <div id="unity-build-title">mouhitotsu</div>
-      </div>
-    </div>
-    <script>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>G++</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0d1020; overflow: hidden; touch-action: none; }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #unity-canvas { background: #0d1020; outline: none; touch-action: none; -webkit-user-select: none; user-select: none; }
+  #bar { position: fixed; left: 20%; right: 20%; top: 50%; height: 6px; background: #2a3158; border-radius: 3px; }
+  #bar > div { height: 100%; width: 0; background: #ffd166; border-radius: 3px; }
+  #note { position: fixed; left: 0; right: 0; bottom: 8px; text-align: center; color: #8891b8; font: 13px sans-serif; }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="unity-canvas" tabindex="-1"></canvas></div>
+<div id="bar"><div id="fill"></div></div>
+<div id="note"></div>
+<script>
+// ゲームのページ。tools/web/index.html が元で、tools/publish_web.sh がビルドの index.html と入れ替える。
+// ほかのページ（エディタ）から postMessage で面を受け取れる。
+//   {type:'play', stage:{name, map, hint, ...}}   その面だけを遊ぶ
+//   {type:'catalog', catalog:{worlds:[...]}}      面の一覧をまるごと入れ替えてタイトルへ
+//   {type:'touch', on:true}                       画面上のボタンを出す
+//   {type:'mute', on:true}                        音を止める（エディタへ戻っている間）
+// ?live=1 を付けると、GitHub にある最新のマップを読んでから始める。
+var REPO = 'conei7/mouhitotsu', BRANCH = 'proto/surface-gravity', MAPS = 'Assets/Maps/';
+var canvas = document.getElementById('unity-canvas');
+var params = new URLSearchParams(location.search);
+var instance = null, queue = [];
 
-      var container = document.querySelector("#unity-container");
-      var canvas = document.querySelector("#unity-canvas");
-      var loadingBar = document.querySelector("#unity-loading-bar");
-      var progressBarFull = document.querySelector("#unity-progress-bar-full");
-      var fullscreenButton = document.querySelector("#unity-fullscreen-button");
-      var warningBanner = document.querySelector("#unity-warning");
+function fit() {
+  var w = window.innerWidth, h = window.innerHeight, r = 16 / 9;
+  var cw = Math.min(w, h * r), ch = cw / r;
+  canvas.style.width = Math.floor(cw) + 'px';
+  canvas.style.height = Math.floor(ch) + 'px';
+}
+window.addEventListener('resize', fit);
+fit();
 
-      // Shows a temporary message banner/ribbon for a few seconds, or
-      // a permanent error message on top of the canvas if type=='error'.
-      // If type=='warning', a yellow highlight color is used.
-      // Modify or remove this function to customize the visually presented
-      // way that non-critical warnings and error messages are presented to the
-      // user.
-      function unityShowBanner(msg, type) {
-        function updateBannerVisibility() {
-          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
-        }
-        var div = document.createElement('div');
-        div.innerHTML = msg;
-        warningBanner.appendChild(div);
-        if (type == 'error') div.style = 'background: red; padding: 10px;';
-        else {
-          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
-          setTimeout(function() {
-            warningBanner.removeChild(div);
-            updateBannerVisibility();
-          }, 5000);
-        }
-        updateBannerVisibility();
-      }
+function send(method, value) {
+  if (!instance) { queue.push([method, value]); return; }
+  instance.SendMessage('GameManager', method, value);
+}
 
-      var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/WebGL.loader.js";
-      var config = {
-        dataUrl: buildUrl + "/WebGL.data.unityweb",
-        frameworkUrl: buildUrl + "/WebGL.framework.js.unityweb",
-        codeUrl: buildUrl + "/WebGL.wasm.unityweb",
-        streamingAssetsUrl: "StreamingAssets",
-        companyName: "DefaultCompany",
-        productName: "mouhitotsu",
-        productVersion: "0.1",
-        showBanner: unityShowBanner,
-      };
+function handle(msg) {
+  if (!msg || typeof msg !== 'object') return;
+  if (msg.type === 'play' && msg.stage) send('PlayMapJson', JSON.stringify(msg.stage));
+  else if (msg.type === 'catalog' && msg.catalog) send('ApplyCatalogJson', JSON.stringify(msg.catalog));
+  else if (msg.type === 'touch') send('SetTouchControls', msg.on ? 1 : 0);
+  else if (msg.type === 'mute') { send('SetMuted', msg.on ? 1 : 0); return; }
+  canvas.focus();
+}
+window.addEventListener('message', function (e) {
+  if (e.origin !== location.origin) return;   // 同じ場所のページからだけ受け取る
+  handle(e.data);
+});
 
-      // By default, Unity keeps WebGL canvas render target size matched with
-      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
-      // Set this to false if you want to decouple this synchronization from
-      // happening inside the engine, and you would instead like to size up
-      // the canvas DOM size and WebGL render target sizes yourself.
-      // config.matchWebGLToCanvasSize = false;
+async function loadLive() {
+  var note = document.getElementById('note');
+  note.textContent = '最新のマップを読んでいます';
+  var head = await (await fetch('https://api.github.com/repos/' + REPO + '/branches/' + encodeURIComponent(BRANCH))).json();
+  var base = 'https://raw.githubusercontent.com/' + REPO + '/' + head.commit.sha + '/' + MAPS;
+  var text = async function (file) { var r = await fetch(base + file); if (!r.ok) throw new Error(file); return (await r.text()).replace(/\r/g, ''); };
+  var catalog = JSON.parse(await text('catalog.json'));
+  var jobs = [];
+  catalog.worlds.forEach(function (w) {
+    if (w.hub) jobs.push(text(w.hub).then(function (t) { w.hubMap = t; }));
+    w.stages.forEach(function (s) { jobs.push(text(s.file).then(function (t) { s.map = t; })); });
+  });
+  await Promise.all(jobs);
+  note.textContent = '';
+  handle({ type: 'catalog', catalog: catalog });
+}
 
-      // If you would like all file writes inside Unity Application.persistentDataPath
-      // directory to automatically persist so that the contents are remembered when
-      // the user revisits the site the next time, uncomment the following line:
-      // config.autoSyncPersistentDataPath = true;
-      // This autosyncing is currently not the default behavior to avoid regressing
-      // existing user projects that might rely on the earlier manual
-      // JS_FileSystem_Sync() behavior, but in future Unity version, this will be
-      // expected to change.
-
-      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        // Mobile device style: fill the whole browser client area with the game canvas:
-
-        var meta = document.createElement('meta');
-        meta.name = 'viewport';
-        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
-        document.getElementsByTagName('head')[0].appendChild(meta);
-        container.className = "unity-mobile";
-        canvas.className = "unity-mobile";
-
-        // To lower canvas resolution on mobile devices to gain some
-        // performance, uncomment the following line:
-        // config.devicePixelRatio = 1;
-
-
-      } else {
-        // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
-
-        canvas.style.width = "960px";
-        canvas.style.height = "600px";
-      }
-
-      loadingBar.style.display = "block";
-
-      var script = document.createElement("script");
-      script.src = loaderUrl;
-      script.onload = () => {
-        createUnityInstance(canvas, config, (progress) => {
-          progressBarFull.style.width = 100 * progress + "%";
-              }).then((unityInstance) => {
-                loadingBar.style.display = "none";
-                fullscreenButton.onclick = () => {
-                  unityInstance.SetFullscreen(1);
-                };
-              }).catch((message) => {
-                alert(message);
-              });
-            };
-
-      document.body.appendChild(script);
-
-    </script>
-  </body>
+var config = {
+  dataUrl: 'Build/WebGL.data.unityweb',
+  frameworkUrl: 'Build/WebGL.framework.js.unityweb',
+  codeUrl: 'Build/WebGL.wasm.unityweb',
+  streamingAssetsUrl: 'StreamingAssets',
+  companyName: 'DefaultCompany', productName: 'mouhitotsu', productVersion: '0.1',
+  showBanner: function (msg, type) { if (type === 'error') document.getElementById('note').textContent = msg; },
+};
+var script = document.createElement('script');
+script.src = 'Build/WebGL.loader.js';
+script.onload = function () {
+  createUnityInstance(canvas, config, function (p) { document.getElementById('fill').style.width = (100 * p) + '%'; })
+    .then(function (u) {
+      window.unityInstance = u;
+      document.getElementById('bar').style.display = 'none';
+      instance = u;
+      var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      if (coarse || params.get('touch') === '1') u.SendMessage('GameManager', 'SetTouchControls', 1);
+      queue.forEach(function (q) { u.SendMessage('GameManager', q[0], q[1]); });
+      queue = [];
+      if (window.parent !== window) window.parent.postMessage({ type: 'ready' }, location.origin);
+      if (params.get('live') === '1') loadLive().catch(function (e) { document.getElementById('note').textContent = '最新のマップを読めませんでした: ' + e.message; });
+      canvas.focus();
+    })
+    .catch(function (e) { document.getElementById('note').textContent = String(e); });
+};
+document.body.appendChild(script);
+canvas.addEventListener('pointerdown', function () { canvas.focus(); });
+</script>
+</body>
 </html>

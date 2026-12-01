@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>G++ マップ編集</title>
+<style>
+  :root { --bg: #0d1020; --panel: #171c36; --line: #2a3158; --text: #e8ebff; --dim: #8891b8; --accent: #ffd166; --bad: #ff6b81; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, sans-serif; overflow: hidden; }
+  button, select, input, textarea { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  button { cursor: pointer; white-space: nowrap; }
+  button:active { background: var(--line); }
+  button.primary { background: var(--accent); color: #1a1a1a; border-color: var(--accent); font-weight: 600; }
+  button.on { outline: 2px solid var(--accent); }
+  button:disabled { opacity: .4; }
+  #app { display: flex; flex-direction: column; height: 100%; }
+  #top { display: flex; gap: 6px; padding: 6px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+  #top select { min-width: 0; flex: 1 1 110px; }
+  #status { flex: 1 1 100%; color: var(--dim); font-size: 13px; min-height: 18px; }
+  #status.bad { color: var(--bad); }
+  #stage { flex: 1; position: relative; min-height: 0; }
+  #grid { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+  #palette { display: flex; gap: 6px; padding: 6px; overflow-x: auto; border-top: 1px solid var(--line); }
+  #palette button { flex: 0 0 auto; min-width: 46px; height: 46px; padding: 0 8px; font-size: 18px; }
+  #tools { display: flex; gap: 6px; padding: 6px; overflow-x: auto; border-top: 1px solid var(--line); }
+  #tools button { flex: 0 0 auto; }
+  .sheet { position: fixed; inset: 0; background: rgba(5, 7, 16, .8); display: none; align-items: flex-end; justify-content: center; z-index: 10; }
+  .sheet.open { display: flex; }
+  .sheet > div { background: var(--panel); width: min(560px, 100%); max-height: 86%; overflow: auto; border-radius: 14px 14px 0 0; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .sheet h2 { margin: 0; font-size: 16px; }
+  .sheet label { display: flex; flex-direction: column; gap: 4px; color: var(--dim); font-size: 13px; }
+  .sheet textarea { min-height: 70px; resize: vertical; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .row > * { flex: 1 1 auto; }
+  #play { position: fixed; inset: 0; background: #000; display: none; z-index: 20; }
+  #play.open { display: block; }
+  #play iframe { width: 100%; height: 100%; border: 0; }
+  #play button { position: absolute; left: 8px; top: 8px; z-index: 21; opacity: .85; }
+  small { color: var(--dim); }
+  /* 横向きのスマホは縦が狭い。下の2段を1段にまとめ、上の状況の行も同じ段に入れる */
+  @media (max-height: 520px) {
+    #top { flex-wrap: nowrap; padding: 4px; }
+    #top select { flex: 1 1 90px; }
+    #status { flex: 2 1 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #bottom { display: flex; overflow-x: auto; border-top: 1px solid var(--line); }
+    #tools, #palette { border-top: 0; overflow: visible; padding: 4px; }
+    #palette button { height: 40px; min-width: 40px; font-size: 16px; }
+    button, select { padding: 6px 8px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <select id="world"></select>
+    <select id="stageSel"></select>
+    <button id="btnPlay" class="primary">遊ぶ</button>
+    <button id="btnSave">保存</button>
+    <button id="btnMenu">…</button>
+    <div id="status">読み込み中</div>
+  </div>
+  <div id="stage"><canvas id="grid"></canvas></div>
+  <div id="bottom">
+  <div id="tools">
+    <button id="btnPan">動かす</button>
+    <button id="btnUndo">戻す</button>
+    <button id="btnRedo">進む</button>
+    <button id="btnFit">全体</button>
+    <button id="btnInfo">名前とテーマ</button>
+    <button id="btnSize">大きさ</button>
+  </div>
+  <div id="palette"></div>
+  </div>
+</div>
+
+<div class="sheet" id="sheetInfo"><div>
+  <h2 id="infoTitle">面</h2>
+  <label>テーマ（この面で何をさせたいか）<textarea id="theme"></textarea></label>
+  <label>ヒント（画面に出す1行。20字まで）<input id="hint" maxlength="30"></label>
+  <label class="row" style="flex-direction:row;align-items:center"><input type="checkbox" id="hintOverview" style="flex:0"> 全体を見るまでヒントを残す</label>
+  <button data-close>閉じる</button>
+</div></div>
+
+<div class="sheet" id="sheetSize"><div>
+  <h2>大きさ <small id="sizeNow"></small></h2>
+  <div class="row"><button data-size="top+">上に1行足す</button><button data-size="top-">上を1行消す</button></div>
+  <div class="row"><button data-size="bottom+">下に1行足す</button><button data-size="bottom-">下を1行消す</button></div>
+  <div class="row"><button data-size="left+">左に1列足す</button><button data-size="left-">左を1列消す</button></div>
+  <div class="row"><button data-size="right+">右に1列足す</button><button data-size="right-">右を1列消す</button></div>
+  <small>外枠の壁は残したまま、内側を広げたり縮めたりします。幅と高さの合計が36を超えると、カメラがプレイヤーを追います。</small>
+  <button data-close>閉じる</button>
+</div></div>
+
+<div class="sheet" id="sheetMenu"><div>
+  <h2>面の並び</h2>
+  <div class="row"><button id="mUp">前へ</button><button id="mDown">後ろへ</button></div>
+  <div class="row"><button id="mAdd">空の面を足す</button><button id="mDup">この面を複製</button></div>
+  <div class="row"><select id="mWorld"></select><button id="mMove">このワールドへ移す</button></div>
+  <button id="mDel">この面を消す</button>
+  <h2>遊ぶ</h2>
+  <button id="mPlayAll">いまの編集内容で初めから通しで遊ぶ</button>
+  <h2>保存</h2>
+  <label>GitHub のトークン（このブラウザにだけ保存します）<input id="token" type="password" autocomplete="off" placeholder="github_pat_..."></label>
+  <small>保存には、mouhitotsu のリポジトリの Contents を読み書きできるトークンが要ります。入れなくても編集と試し遊びはできます。</small>
+  <div class="row"><button id="mReload">GitHub から読み直す</button><button id="mDiscard">この端末の下書きを捨てる</button></div>
+  <button data-close>閉じる</button>
+</div></div>
+
+<div id="play"><button id="btnBack">編集に戻る</button><iframe id="game" allow="fullscreen"></iframe></div>
+
+<script>
+'use strict';
+// G++ のマップをブラウザで編集する。GitHub にある Assets/Maps を読み、保存すると同じブランチへ commit する。
+// 試し遊びは、同じ場所にあるゲーム（../index.html）へ postMessage で面を渡す。
+const REPO = 'conei7/mouhitotsu', BRANCH = 'proto/surface-gravity', MAPS = 'Assets/Maps/';
+const API = 'https://api.github.com/repos/' + REPO;
+const DRAFT = 'gpp-editor-draft-v1', TOKEN = 'gpp-editor-token';
+
+const TILES = [
+  ['#', '壁', '#3a4374'], [' ', '消す', '#141a33'], ['S', '初め', '#ffd166'], ['G', 'ゴール', '#5eead4'], ['X', 'トゲ', '#ff5d73'],
+  ['<', '左', '#a78bfa'], ['>', '右', '#a78bfa'], ['^', '上', '#a78bfa'], ['v', '下', '#a78bfa'],
+  ['B', '箱', '#f4a261'], ['0', 'ボタン', '#60a5fa'], ['a', '閉じた壁', '#4b6cb7'], ['k', '開いた壁', '#27406f'],
+  ['_', '落下', '#7f1d3a'], ['D', '扉', '#34d399'], ['N', '次へ', '#34d399'], ['P', '前へ', '#34d399'],
+];
+function tileColor(c) {
+  if (c >= '0' && c <= '9') return '#60a5fa';
+  if (c >= 'a' && c <= 'j') return '#4b6cb7';
+  if (c >= 'k' && c <= 't') return '#27406f';
+  const t = TILES.find(t => t[0] === c);
+  return t ? t[2] : '#555';
+}
+
+let catalog = null;            // {worlds:[{name, hub, hubMap, stages:[{id,name,file,map,hint,...}]}]}
+let baseSha = '';              // 読み込んだときのブランチの先頭
+let original = {};             // file → 読み込んだときの文字。変わったものだけ保存する
+let wi = 0, si = 0;            // 選んでいるワールドと面。si = -1 はマップ部屋
+let rows = [];                 // いま編集しているマップ（文字の配列の配列）
+let brush = '#', channel = 0, panMode = false;
+let undo = [], redo = [];
+let view = { x: 0, y: 0, s: 24 };
+
+const $ = id => document.getElementById(id);
+const status = (t, bad) => { $('status').textContent = t; $('status').className = bad ? 'bad' : ''; };
+const world = () => catalog.worlds[wi];
+const current = () => si < 0 ? null : world().stages[si];
+const folder = w => (w.hub || '').split('/')[0] || 'World' + (catalog.worlds.indexOf(w) + 1);
+const label = w => folder(w).replace(/\D/g, '') || String(catalog.worlds.indexOf(w) + 1);
+
+// ---------------------------------------------------------------- 読み込み
+async function gh(path, opt) {
+  const token = localStorage.getItem(TOKEN);
+  const headers = Object.assign({ 'Accept': 'application/vnd.github+json' }, (opt && opt.headers) || {});
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const r = await fetch(API + path, Object.assign({}, opt, { headers }));
+  if (!r.ok) throw new Error(r.status + ' ' + (await r.text()).slice(0, 140));
+  return r.json();
+}
+
+async function loadRemote() {
+  status('GitHub から読んでいます');
+  const head = await gh('/branches/' + encodeURIComponent(BRANCH));
+  baseSha = head.commit.sha;
+  const base = 'https://raw.githubusercontent.com/' + REPO + '/' + baseSha + '/' + MAPS;
+  const text = async f => { const r = await fetch(base + f); if (!r.ok) throw new Error(f + ' が読めない'); return (await r.text()).replace(/\r/g, '').replace(/\n+$/, ''); };
+  const cat = JSON.parse(await text('catalog.json'));
+  original = {};
+  const jobs = [];
+  cat.worlds.forEach(w => {
+    if (w.hub) jobs.push(text(w.hub).then(t => { w.hubMap = t; original[w.hub] = t; }));
+    w.stages.forEach(s => jobs.push(text(s.file).then(t => { s.map = t; original[s.file] = t; })));
+  });
+  await Promise.all(jobs);
+  original['catalog.json'] = serializeCatalog(cat);
+  catalog = cat;
+}
+
+function serializeCatalog(cat) {
+  // 保存する一覧にはマップの文字を入れない。Unity の JsonUtility が書く形に合わせる
+  const out = { worlds: cat.worlds.map(w => ({ name: w.name, hub: w.hub, hubMap: '', stages: w.stages.map(s => ({
+    id: s.id, name: s.name, file: s.file, map: '', hint: s.hint || '', hintAfterSwitch: !!s.hintAfterSwitch,
+    hintUntilOverview: !!s.hintUntilOverview, theme: s.theme || '', edited: !!s.edited })) })) };
+  return JSON.stringify(out, null, 4) + '\n';
+}
+
+function saveDraft() {
+  commitRows();
+  try { localStorage.setItem(DRAFT, JSON.stringify({ baseSha, catalog, original, wi, si })); } catch (e) { /* 入りきらないときは下書きなし */ }
+}
+function loadDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT) || 'null');
+    if (!d || !d.catalog) return false;
+    ({ baseSha, catalog, original, wi, si } = d);
+    return true;
+  } catch (e) { return false; }
+}
+
+// ---------------------------------------------------------------- 面の選択
+function fillSelectors() {
+  $('world').innerHTML = catalog.worlds.map((w, i) => `<option value="${i}">${w.name}</option>`).join('');
+  $('mWorld').innerHTML = $('world').innerHTML;
+  $('world').value = wi;
+  const w = world();
+  $('stageSel').innerHTML = `<option value="-1">マップ部屋</option>` + w.stages.map((s, i) => `<option value="${i}">${s.name}${s.theme ? '　' + s.theme.slice(0, 14) : ''}</option>`).join('');
+  $('stageSel').value = si;
+}
+function renumber(w) { w.stages.forEach((s, i) => { s.name = label(w) + '-' + (i + 1); }); }
+
+function commitRows() {
+  if (!catalog || !rows.length) return;
+  const text = rows.map(r => r.join('')).join('\n');
+  if (si < 0) world().hubMap = text;
+  else if (current()) { if (current().map !== text) current().edited = true; current().map = text; }
+}
+function open(w, s) {
+  commitRows();
+  wi = Math.max(0, Math.min(catalog.worlds.length - 1, w));
+  si = Math.max(-1, Math.min(world().stages.length - 1, s));
+  const text = si < 0 ? (world().hubMap || '') : current().map;
+  const lines = text.split('\n');
+  const width = Math.max(...lines.map(l => l.length));
+  rows = lines.map(l => l.padEnd(width, ' ').split(''));
+  undo = []; redo = [];
+  fillSelectors();
+  fitView();
+  check();
+}
+
+// ---------------------------------------------------------------- 描く
+const cv = $('grid'), ctx = cv.getContext('2d');
+function resize() {
+  const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+  draw();
+}
+function fitView() {
+  const r = cv.getBoundingClientRect();
+  if (!rows.length || !r.width) return;
+  const w = rows[0].length, h = rows.length;
+  view.s = Math.max(6, Math.min(r.width / w, r.height / h));
+  view.x = (r.width - w * view.s) / 2; view.y = (r.height - h * view.s) / 2;
+  draw();
+}
+function draw() {
+  const d = window.devicePixelRatio || 1;
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  ctx.fillStyle = '#0d1020'; ctx.fillRect(0, 0, cv.width, cv.height);
+  if (!rows.length) return;
+  const s = view.s;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `600 ${Math.floor(s * 0.6)}px system-ui, sans-serif`;
+  for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[y].length; x++) {
+    const c = rows[y][x], px = view.x + x * s, py = view.y + y * s;
+    ctx.fillStyle = c === ' ' ? '#141a33' : tileColor(c);
+    ctx.fillRect(px + 0.5, py + 0.5, s - 1, s - 1);
+    if (c !== ' ' && c !== '#' && s >= 12) { ctx.fillStyle = '#0d1020'; ctx.fillText(c === 'X' ? '✱' : c, px + s / 2, py + s / 2 + 1); }
+  }
+}
+function cellAt(px, py) {
+  const r = cv.getBoundingClientRect();
+  return { x: Math.floor((px - r.left - view.x) / view.s), y: Math.floor((py - r.top - view.y) / view.s) };
+}
+function snapshot() { undo.push(rows.map(r => r.join('')).join('\n')); if (undo.length > 100) undo.shift(); redo = []; }
+function restore(text) { rows = text.split('\n').map(l => l.split('')); draw(); check(); }
+function brushChar() {
+  if (brush === '0') return String(channel);
+  if (brush === 'a') return String.fromCharCode(97 + channel);
+  if (brush === 'k') return String.fromCharCode(107 + channel);
+  return brush;
+}
+function paint(cell, ch) {
+  if (cell.y < 0 || cell.y >= rows.length || cell.x < 0 || cell.x >= rows[0].length) return;
+  if (rows[cell.y][cell.x] === ch) return;
+  if (ch === 'S') rows.forEach(r => r.forEach((c, i) => { if (c === 'S') r[i] = ' '; }));   // 初めの場所は1つだけ
+  rows[cell.y][cell.x] = ch;
+  draw();
+}
+
+// 指1本は塗る。2本は動かす・拡大する。「動かす」を入れると1本でも動かす
+const pointers = new Map();
+let painting = false, eraseStroke = false, gesture = null;
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 2) {
+    if (painting && undo.length) restore(undo.pop());     // 2本めが触れたら、塗りかけを取り消す
+    painting = false;
+    const p = [...pointers.values()];
+    gesture = { d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), cx: (p[0].x + p[1].x) / 2, cy: (p[0].y + p[1].y) / 2 };
+  } else if (pointers.size === 1) {
+    if (panMode || e.button === 1) { gesture = { pan: true, cx: e.clientX, cy: e.clientY }; return; }
+    painting = true; eraseStroke = e.button === 2;
+    snapshot();
+    paint(cellAt(e.clientX, e.clientY), eraseStroke ? ' ' : brushChar());
+  }
+});
+cv.addEventListener('pointermove', e => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 2 && gesture && !gesture.pan) {
+    const p = [...pointers.values()], r = cv.getBoundingClientRect();
+    const d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), cx = (p[0].x + p[1].x) / 2, cy = (p[0].y + p[1].y) / 2;
+    const ns = Math.max(6, Math.min(80, view.s * d / gesture.d));
+    const ox = gesture.cx - r.left, oy = gesture.cy - r.top;
+    view.x = (cx - r.left) - (ox - view.x) * ns / view.s; view.y = (cy - r.top) - (oy - view.y) * ns / view.s; view.s = ns;
+    gesture = { d, cx, cy };
+    draw();
+  } else if (gesture && gesture.pan) {
+    view.x += e.clientX - gesture.cx; view.y += e.clientY - gesture.cy; gesture.cx = e.clientX; gesture.cy = e.clientY;
+    draw();
+  } else if (painting) {
+    paint(cellAt(e.clientX, e.clientY), eraseStroke ? ' ' : brushChar());
+  }
+});
+function endPointer(e) {
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2 && gesture && !gesture.pan) gesture = null;
+  if (pointers.size === 0) { if (painting) { check(); saveDraft(); } painting = false; gesture = null; }
+}
+cv.addEventListener('pointerup', endPointer);
+cv.addEventListener('pointercancel', endPointer);
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = cv.getBoundingClientRect(), ns = Math.max(6, Math.min(80, view.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15)));
+  const ox = e.clientX - r.left, oy = e.clientY - r.top;
+  view.x = ox - (ox - view.x) * ns / view.s; view.y = oy - (oy - view.y) * ns / view.s; view.s = ns;
+  draw();
+}, { passive: false });
+
+// ---------------------------------------------------------------- 確かめ
+function count(ch) { return rows.reduce((n, r) => n + r.filter(c => c === ch).length, 0); }
+function check() {
+  if (!catalog) return;
+  const notes = [], w = rows[0].length, h = rows.length;
+  if (si < 0) {
+    const doors = count('D');
+    if (count('S') !== 1) notes.push('初めの場所（S）を1つ置いてください');
+    if (doors !== world().stages.length) notes.push(`扉が ${doors} 個、面が ${world().stages.length} 個`);
+  } else {
+    if (count('S') !== 1) notes.push('初めの場所（S）を1つ置いてください');
+    if (count('G') < 1) notes.push('ゴール（G）がありません');
+  }
+  const changed = changedFiles().length;
+  const size = `${w}×${h}（合計 ${w + h}${w + h > 36 ? '、カメラが追う' : ''}）`;
+  status(notes.length ? notes.join(' / ') : `${size}${changed ? '　未保存 ' + changed + ' 件' : ''}`, notes.length > 0);
+  $('sizeNow').textContent = size;
+}
+
+// ---------------------------------------------------------------- 大きさ
+function blankRow(w) { const r = new Array(w).fill(' '); r[0] = '#'; r[w - 1] = '#'; return r; }
+function resizeMap(op) {
+  const w = rows[0].length, h = rows.length;
+  snapshot();
+  // 外枠の1行1列は残す。内側のいちばん外の行や列を足し引きする
+  if (op === 'top+') rows.splice(1, 0, blankRow(w));
+  if (op === 'bottom+') rows.splice(h - 1, 0, blankRow(w));
+  if (op === 'top-' && h > 4) rows.splice(1, 1);
+  if (op === 'bottom-' && h > 4) rows.splice(h - 2, 1);
+  if (op === 'left+') rows.forEach((r, y) => r.splice(1, 0, y === 0 || y === h - 1 ? '#' : ' '));
+  if (op === 'right+') rows.forEach((r, y) => r.splice(w - 1, 0, y === 0 || y === h - 1 ? '#' : ' '));
+  if (op === 'left-' && w > 4) rows.forEach(r => r.splice(1, 1));
+  if (op === 'right-' && w > 4) rows.forEach(r => r.splice(w - 2, 1));
+  fitView(); check(); saveDraft();
+}
+
+// ---------------------------------------------------------------- 面の並び
+function newId(w) { return 'w' + (wi + 1) + '_' + label(w) + '_x' + Date.now().toString(36); }
+function addStage(copy) {
+  commitRows();
+  const w = world();
+  const id = newId(w);
+  const blank = ['##########', '#        #', '#        #', '#        #', '# S    G #', '##########'].join('\n');
+  const st = { id, name: '', file: folder(w) + '/' + id + '.txt', map: copy && current() ? current().map : blank, hint: '', hintAfterSwitch: false, hintUntilOverview: false, theme: '', edited: true };
+  w.stages.splice(si < 0 ? w.stages.length : si + 1, 0, st);
+  renumber(w);
+  open(wi, w.stages.indexOf(st));
+  saveDraft();
+}
+function moveStage(delta) {
+  if (si < 0) return;
+  const w = world(), j = si + delta;
+  if (j < 0 || j >= w.stages.length) return;
+  commitRows();
+  [w.stages[si], w.stages[j]] = [w.stages[j], w.stages[si]];
+  renumber(w); si = j; fillSelectors(); saveDraft(); check();
+}
+function moveToWorld(target) {
+  if (si < 0 || target === wi) return;
+  commitRows();
+  const st = world().stages.splice(si, 1)[0];
+  renumber(world());
+  const to = catalog.worlds[target];
+  to.stages.push(st); renumber(to);
+  open(target, to.stages.length - 1); saveDraft();
+}
+function deleteStage() {
+  if (si < 0 || !confirm(current().name + ' を消します。保存するとリポジトリからも消えます。')) return;
+  rows = [];
+  world().stages.splice(si, 1);
+  renumber(world());
+  open(wi, Math.min(si, world().stages.length - 1)); saveDraft();
+}
+
+// ---------------------------------------------------------------- 保存
+function changedFiles() {
+  commitRows();
+  const now = {};
+  catalog.worlds.forEach(w => { if (w.hub) now[w.hub] = w.hubMap; w.stages.forEach(s => { now[s.file] = s.map; }); });
+  now['catalog.json'] = serializeCatalog(catalog);
+  const out = [];
+  Object.keys(now).forEach(f => { if (original[f] !== now[f]) out.push({ path: f, content: now[f] }); });
+  Object.keys(original).forEach(f => { if (!(f in now)) out.push({ path: f, content: null }); });
+  return out;
+}
+async function save() {
+  if (!localStorage.getItem(TOKEN)) { openSheet('sheetMenu'); status('保存には GitHub のトークンが要ります', true); $('token').focus(); return; }
+  const files = changedFiles();
+  if (!files.length) { status('変わった所はありません'); return; }
+  $('btnSave').disabled = true;
+  try {
+    status('保存しています');
+    const head = await gh('/branches/' + encodeURIComponent(BRANCH));
+    if (head.commit.sha !== baseSha) throw new Error('リポジトリが先に進んでいます。メニューの「GitHub から読み直す」をしてから直してください');
+    const tree = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: head.commit.commit.tree.sha,
+      tree: files.map(f => f.content === null ? { path: MAPS + f.path, mode: '100644', type: 'blob', sha: null }
+        : { path: MAPS + f.path, mode: '100644', type: 'blob', content: f.content.endsWith('\n') ? f.content : f.content + '\n' }) }) });
+    const names = files.filter(f => f.path !== 'catalog.json').map(f => f.path.replace('.txt', '')).slice(0, 4).join('、');
+    const message = 'マップをブラウザのエディタで直した' + (names ? '（' + names + (files.length > 5 ? ' ほか' : '') + '）' : '');
+    const commit = await gh('/git/commits', { method: 'POST', body: JSON.stringify({ message, tree: tree.sha, parents: [baseSha] }) });
+    await gh('/git/refs/heads/' + BRANCH, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha }) });
+    baseSha = commit.sha;
+    files.forEach(f => { if (f.content === null) delete original[f.path]; else original[f.path] = f.content; });
+    saveDraft();
+    status('保存しました（' + files.length + ' 件）');
+  } catch (e) {
+    status('保存できませんでした: ' + e.message, true);
+  } finally { $('btnSave').disabled = false; }
+}
+
+// ---------------------------------------------------------------- 試し遊び
+let gameReady = false, pending = null;
+window.addEventListener('message', e => {
+  if (e.origin !== location.origin || !e.data || e.data.type !== 'ready') return;
+  gameReady = true;
+  if (pending) { $('game').contentWindow.postMessage(pending, location.origin); pending = null; }
+});
+function sendToGame(msg) {
+  $('play').classList.add('open');
+  const touch = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+  if (!$('game').src) $('game').src = '../index.html?embed=1' + (touch ? '&touch=1' : '');
+  if (gameReady) { $('game').contentWindow.postMessage({ type: 'mute', on: false }, location.origin); $('game').contentWindow.postMessage(msg, location.origin); } else pending = msg;
+  $('game').focus();
+}
+function play() {
+  commitRows();
+  if (si < 0) { playAll(); return; }
+  const s = current();
+  sendToGame({ type: 'play', stage: { id: s.id, name: s.name, map: s.map, hint: s.hint || '', hintAfterSwitch: !!s.hintAfterSwitch, hintUntilOverview: !!s.hintUntilOverview } });
+}
+function playAll() { commitRows(); sendToGame({ type: 'catalog', catalog }); }
+
+// ---------------------------------------------------------------- 画面
+function openSheet(id) { document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open')); $(id).classList.add('open'); }
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.sheet').classList.remove('open'));
+document.querySelectorAll('.sheet').forEach(s => s.addEventListener('pointerdown', e => { if (e.target === s) s.classList.remove('open'); }));
+document.querySelectorAll('[data-size]').forEach(b => b.onclick = () => resizeMap(b.dataset.size));
+
+function buildPalette() {
+  $('palette').innerHTML = '';
+  TILES.forEach(t => {
+    const b = document.createElement('button');
+    b.textContent = t[0] === ' ' ? '消' : t[0] === '#' ? '壁' : t[0] === '0' ? '⓪' : t[1].length <= 2 ? t[1] : t[0];
+    b.title = t[1]; b.style.borderBottom = '4px solid ' + t[2];
+    b.onclick = () => {
+      if (brush === t[0] && '0ak'.includes(t[0])) channel = (channel + 1) % 10;      // もう一度押すと番号が進む
+      brush = t[0];
+      [...$('palette').children].forEach(c => c.classList.remove('on')); b.classList.add('on');
+      if ('0ak'.includes(t[0])) { b.textContent = brushChar(); status(t[1] + ' の番号 ' + channel + '（もう一度押すと次の番号）'); }
+      setPan(false);
+    };
+    if (t[0] === brush) b.classList.add('on');
+    $('palette').appendChild(b);
+  });
+}
+function setPan(on) { panMode = on; $('btnPan').classList.toggle('on', on); }
+
+$('world').onchange = e => open(+e.target.value, 0);
+$('stageSel').onchange = e => open(wi, +e.target.value);
+$('btnPlay').onclick = play;
+$('btnSave').onclick = save;
+$('btnMenu').onclick = () => { $('token').value = localStorage.getItem(TOKEN) || ''; $('mWorld').value = wi; openSheet('sheetMenu'); };
+$('btnPan').onclick = () => setPan(!panMode);
+$('btnUndo').onclick = () => { if (undo.length) { redo.push(rows.map(r => r.join('')).join('\n')); restore(undo.pop()); saveDraft(); } };
+$('btnRedo').onclick = () => { if (redo.length) { undo.push(rows.map(r => r.join('')).join('\n')); restore(redo.pop()); saveDraft(); } };
+$('btnFit').onclick = fitView;
+$('btnSize').onclick = () => openSheet('sheetSize');
+$('btnInfo').onclick = () => {
+  if (si < 0) { status('マップ部屋にはテーマとヒントがありません'); return; }
+  const s = current();
+  $('infoTitle').textContent = s.name; $('theme').value = s.theme || ''; $('hint').value = s.hint || ''; $('hintOverview').checked = !!s.hintUntilOverview;
+  openSheet('sheetInfo');
+};
+$('theme').oninput = e => { current().theme = e.target.value; saveDraft(); };
+$('hint').oninput = e => { current().hint = e.target.value; saveDraft(); };
+$('hintOverview').onchange = e => { current().hintUntilOverview = e.target.checked; saveDraft(); };
+$('token').onchange = e => { const v = e.target.value.trim(); if (v) localStorage.setItem(TOKEN, v); else localStorage.removeItem(TOKEN); };
+$('mUp').onclick = () => moveStage(-1);
+$('mDown').onclick = () => moveStage(1);
+$('mAdd').onclick = () => { addStage(false); $('sheetMenu').classList.remove('open'); };
+$('mDup').onclick = () => { addStage(true); $('sheetMenu').classList.remove('open'); };
+$('mMove').onclick = () => { moveToWorld(+$('mWorld').value); $('sheetMenu').classList.remove('open'); };
+$('mDel').onclick = () => { deleteStage(); $('sheetMenu').classList.remove('open'); };
+$('mPlayAll').onclick = () => { $('sheetMenu').classList.remove('open'); playAll(); };
+$('mReload').onclick = async () => {
+  if (changedFiles().length && !confirm('保存していない編集は消えます。読み直しますか？')) return;
+  $('sheetMenu').classList.remove('open');
+  try { rows = []; await loadRemote(); open(wi, si); saveDraft(); } catch (e) { status('読めませんでした: ' + e.message, true); }
+};
+$('mDiscard').onclick = () => { if (confirm('この端末の下書きを捨てて、GitHub から読み直します。')) { localStorage.removeItem(DRAFT); location.reload(); } };
+$('btnBack').onclick = () => { $('play').classList.remove('open'); $('game').contentWindow.postMessage({ type: 'mute', on: true }, location.origin); };
+window.addEventListener('resize', () => { resize(); fitView(); });
+window.addEventListener('beforeunload', saveDraft);
+
+(async function start() {
+  buildPalette();
+  try {
+    if (!loadDraft()) { await loadRemote(); wi = 0; si = 0; }
+    resize();
+    open(wi, si);
+    requestAnimationFrame(() => { resize(); fitView(); });
+  } catch (e) { status('読めませんでした: ' + e.message, true); }
+})();
+</script>
+</body>
+</html>
