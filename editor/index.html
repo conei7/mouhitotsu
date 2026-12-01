@@ -326,7 +326,7 @@ cv.addEventListener('pointerdown', e => {
     const p = [...pointers.values()];
     gesture = { d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), cx: (p[0].x + p[1].x) / 2, cy: (p[0].y + p[1].y) / 2 };
   } else if (pointers.size === 1) {
-    if (panMode || e.button === 1) { gesture = { pan: true, cx: e.clientX, cy: e.clientY }; return; }
+    if (panMode || spaceHeld || e.button === 1) { gesture = { pan: true, cx: e.clientX, cy: e.clientY }; return; }
     painting = true; eraseStroke = e.button === 2;
     snapshot();
     paint(cellAt(e.clientX, e.clientY), eraseStroke ? ' ' : brushChar());
@@ -357,13 +357,43 @@ function endPointer(e) {
 }
 cv.addEventListener('pointerup', endPointer);
 cv.addEventListener('pointercancel', endPointer);
-cv.addEventListener('wheel', e => {
-  e.preventDefault();
-  const r = cv.getBoundingClientRect(), ns = Math.max(6, Math.min(80, view.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15)));
-  const ox = e.clientX - r.left, oy = e.clientY - r.top;
+// ホイールとノートパソコンのパッド
+//   パッドでつまむ・Ctrl+ホイール   拡大（少しずつ）
+//   パッドの2本指で滑らせる          動かす
+//   マウスのホイール                 1段ずつ拡大
+// パッドの動きは細かく、横の動きも混じる。そう見えた直後の 0.4 秒はパッドとして扱い、速く滑らせても拡大に変わらないようにする
+let padUntil = 0;
+function zoomAt(clientX, clientY, size) {
+  const r = cv.getBoundingClientRect(), ns = Math.max(6, Math.min(80, size));
+  const ox = clientX - r.left, oy = clientY - r.top;
   view.x = ox - (ox - view.x) * ns / view.s; view.y = oy - (oy - view.y) * ns / view.s; view.s = ns;
   draw();
+}
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? cv.clientHeight : 1;
+  const dx = e.deltaX * unit, dy = e.deltaY * unit;
+  if (e.ctrlKey) { zoomAt(e.clientX, e.clientY, view.s * Math.exp(-Math.max(-15, Math.min(15, dy)) * 0.01)); return; }
+  const now = performance.now();
+  if (e.deltaMode === 0 && (dx !== 0 || Math.abs(dy) < 100 || now < padUntil)) {
+    padUntil = now + 400;
+    view.x -= dx; view.y -= dy;
+    draw();
+    return;
+  }
+  zoomAt(e.clientX, e.clientY, view.s * (dy < 0 ? 1.15 : 1 / 1.15));
 }, { passive: false });
+
+// Space を押している間は、ドラッグで動かす（パッドで押し込んで滑らせるときに使う）
+let spaceHeld = false;
+const typing = t => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+addEventListener('keydown', e => {
+  if (e.code !== 'Space' || typing(e.target)) return;
+  e.preventDefault();
+  if (!spaceHeld) { spaceHeld = true; cv.style.cursor = 'grab'; }
+});
+addEventListener('keyup', e => { if (e.code === 'Space') { spaceHeld = false; cv.style.cursor = ''; } });
+addEventListener('blur', () => { spaceHeld = false; cv.style.cursor = ''; });
 
 // ---------------------------------------------------------------- 確かめ
 function count(ch) { return rows.reduce((n, r) => n + r.filter(c => c === ch).length, 0); }
