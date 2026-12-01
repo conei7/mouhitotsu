@@ -180,7 +180,7 @@ public class StageDoor : MonoBehaviour
 
         if (Active != this || entering || (stage == null && linkWorld == 0) || Time.timeScale == 0f) return;
 
-        if (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.Return))
+        if (GameInput.DoorDown)
         {
             // 閉じた扉は、小さく揺れるだけで入れない
             if (locked) Effects.Pop(transform, 0.08f, 0.12f);

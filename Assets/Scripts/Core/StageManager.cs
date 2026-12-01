@@ -17,6 +17,9 @@ public static class StageManager
     /// </summary>
     public static bool IsEditorTestPlay { get; set; }
 
+    /// <summary>ブラウザのエディタから渡された面を試している間は true。クリアすると同じ面をやり直す</summary>
+    public static bool IsWebTestPlay { get; set; }
+
     /// <summary>
     /// 動的生成用のゲームシーン名
     /// </summary>

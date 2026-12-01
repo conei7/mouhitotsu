@@ -8,8 +8,10 @@ git worktree remove --force "$OUT" 2>/dev/null || true
 git fetch -q origin gh-pages
 git worktree add -q -f "$OUT" origin/gh-pages --detach
 cd "$OUT"
-rm -rf Build TemplateData index.html
-cp -r "$ROOT/Builds/WebGL/index.html" "$ROOT/Builds/WebGL/TemplateData" .
+rm -rf Build TemplateData index.html editor
+# ゲームのページとエディタは tools/web にある。ビルドが出す index.html は使わない
+cp "$ROOT/tools/web/index.html" .
+cp -r "$ROOT/tools/web/editor" .
 mkdir Build
 cp "$ROOT"/Builds/WebGL/Build/*.unityweb "$ROOT/Builds/WebGL/Build/WebGL.loader.js" Build/
 touch .nojekyll
@@ -18,4 +20,4 @@ git commit -q -m "WebGL ビルド（$(git -C "$ROOT" rev-parse --short HEAD)）"
 git push -q origin HEAD:gh-pages
 cd "$ROOT"
 git worktree remove --force "$OUT"
-echo "published: https://conei7.github.io/mouhitotsu/"
+echo "published: https://conei7.github.io/mouhitotsu/  editor: https://conei7.github.io/mouhitotsu/editor/"

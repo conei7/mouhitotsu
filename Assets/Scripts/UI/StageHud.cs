@@ -189,13 +189,11 @@ public class StageHud : MonoBehaviour
         // 全体を見るキーを教えるヒントは、そのキーを押すまで残す
         if (stage != null && stage.hintUntilOverview)
         {
-            if (Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.M)) HideHint();
+            if (GameInput.OverviewDown) HideHint();
             return;
         }
 
-        if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow)
-            || Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.E)
-            || Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift))
+        if (GameInput.JumpDown || GameInput.SlowDown || Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.E))
         {
             HideHint();
         }

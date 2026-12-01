@@ -56,20 +56,9 @@ public class StageDatabase : MonoBehaviour
                 worlds.Add(new StageCatalog.WorldEntry { name = catalog.hubName, hubMap = catalog.hubMap, stages = catalog.stages });
             }
 
-            for (int w = 0; w < worlds.Count; w++)
-            {
-                if (worlds[w].stages == null) continue;
-                foreach (var stage in worlds[w].stages)
-                {
-                    if (stage == null) continue;
-                    StageData copy = stage.Clone();
-                    copy.world = w + 1;
-                    combined.Add(copy);
-                }
-            }
         }
 
-        CatalogStageCount = combined.Count;
+        CombineWorlds(combined);
 
         if (inspectorBuiltInStages != null)
         {
@@ -125,6 +114,68 @@ public class StageDatabase : MonoBehaviour
     }
 
     private readonly List<StageCatalog.WorldEntry> worlds = new List<StageCatalog.WorldEntry>();
+
+    /// <summary>worlds の面を、遊ぶ順に1本の並びへ足す</summary>
+    private void CombineWorlds(List<StageData> combined)
+    {
+        for (int w = 0; w < worlds.Count; w++)
+        {
+            if (worlds[w].stages == null) continue;
+            foreach (var stage in worlds[w].stages)
+            {
+                if (stage == null) continue;
+                StageData copy = stage.Clone();
+                copy.world = w + 1;
+                combined.Add(copy);
+            }
+        }
+        CatalogStageCount = combined.Count;
+    }
+
+    /// <summary>
+    /// 面の一覧を JSON から入れ替える。ブラウザのエディタで直した面を、ビルドし直さずに遊ぶために使う。
+    /// 以前のステージ（インスペクターのもの）は外れる。入れ替えられたら true
+    /// </summary>
+    public bool ApplyCatalogJson(string json)
+    {
+        CatalogJson data;
+        try { data = JsonUtility.FromJson<CatalogJson>(json); }
+        catch (System.Exception e) { Debug.LogError("ApplyCatalogJson: " + e.Message); return false; }
+        if (data == null || data.worlds == null || data.worlds.Length == 0) return false;
+
+        worlds.Clear();
+        foreach (WorldJson w in data.worlds)
+        {
+            var entry = new StageCatalog.WorldEntry { name = w.name };
+            if (!string.IsNullOrEmpty(w.hubMap)) entry.hubMap = new TextAsset(w.hubMap);
+            var list = new List<StageData>();
+            if (w.stages != null)
+            {
+                foreach (StageJson st in w.stages)
+                {
+                    if (st == null || string.IsNullOrEmpty(st.map)) continue;
+                    StageData stage = StageData.Create(st.id, st.name, st.map, true);
+                    stage.hint = st.hint;
+                    stage.hintAfterSwitch = st.hintAfterSwitch;
+                    stage.hintUntilOverview = st.hintUntilOverview;
+                    list.Add(stage);
+                }
+            }
+            entry.stages = list.ToArray();
+            worlds.Add(entry);
+        }
+
+        var combined = new List<StageData>();
+        CombineWorlds(combined);
+        builtInStages = combined;
+        for (int i = 0; i < builtInStages.Count; i++)
+        {
+            builtInStages[i].isBuiltIn = true;
+            builtInStages[i].stageNumber = i + 1;
+        }
+        Debug.Log($"Applied catalog: {worlds.Count} worlds, {builtInStages.Count} stages");
+        return true;
+    }
 
     /// <summary>ワールドの数</summary>
     public int WorldCount => worlds.Count;

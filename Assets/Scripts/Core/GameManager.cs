@@ -105,7 +105,7 @@ public class GameManager : MonoBehaviour
         }
 
         // リトライ（いつでも可能）
-        if (Input.GetKeyDown(KeyCode.R) && Time.timeScale > 0f)
+        if (GameInput.RetryDown && Time.timeScale > 0f)
         {
             Retry();
             return;
@@ -152,7 +152,8 @@ public class GameManager : MonoBehaviour
     private IEnumerator ClearAfterCelebration()
     {
         yield return new WaitForSeconds(GameTuning.Instance.goalCelebrateTime);
-        if (StageManager.IsEditorTestPlay) SceneFlow.Load(editorSceneName);
+        if (StageManager.IsWebTestPlay) { isGameOver = false; StageManager.RetryCurrentStage(); }
+        else if (StageManager.IsEditorTestPlay) SceneFlow.Load(editorSceneName);
         else if (StageManager.ReturnsToHubOnClear) StageManager.GoToHub();
         else SceneFlow.Load(clearSceneName);
     }
@@ -172,6 +173,7 @@ public class GameManager : MonoBehaviour
     public void GoToTitle()
     {
         isGameOver = false;
+        StageManager.IsWebTestPlay = false;
         SceneFlow.Load(titleSceneName);
     }
 
@@ -182,6 +184,42 @@ public class GameManager : MonoBehaviour
     {
         isGameOver = false;
         StageManager.GoToStage(stageNumber);
+    }
+
+    /// <summary>
+    /// ブラウザのエディタから、マップを1面だけ受け取って遊ぶ。json は StageJson の形（map にマップの文字）。
+    /// クリアすると同じ面を初めからやり直す。呼び方: SendMessage('GameManager', 'PlayMapJson', json)
+    /// </summary>
+    public void PlayMapJson(string json)
+    {
+        StageJson data = JsonUtility.FromJson<StageJson>(json);
+        if (data == null || string.IsNullOrEmpty(data.map)) { Debug.LogWarning("PlayMapJson: map is empty"); return; }
+        StageData stage = StageData.Create("webtest", string.IsNullOrEmpty(data.name) ? "試し遊び" : data.name, data.map);
+        stage.hint = data.hint;
+        stage.hintAfterSwitch = data.hintAfterSwitch;
+        stage.hintUntilOverview = data.hintUntilOverview;
+        isGameOver = false;
+        StageManager.IsWebTestPlay = true;
+        StageManager.GoToStage(stage);
+    }
+
+    /// <summary>
+    /// ブラウザから面の一覧をまるごと受け取り、組み込みの面と入れ替える。json は CatalogJson の形。
+    /// 入れ替えた後はタイトルへ戻る。呼び方: SendMessage('GameManager', 'ApplyCatalogJson', json)
+    /// </summary>
+    public void ApplyCatalogJson(string json)
+    {
+        if (StageDatabase.Instance == null) return;
+        if (!StageDatabase.Instance.ApplyCatalogJson(json)) return;
+        isGameOver = false;
+        StageManager.IsWebTestPlay = false;
+        SceneFlow.Load(titleSceneName);
+    }
+
+    /// <summary>画面上のボタンを出すかどうか。1 で出す。呼び方: SendMessage('GameManager', 'SetTouchControls', 1)</summary>
+    public void SetTouchControls(int on)
+    {
+        GameInput.TouchWanted = on != 0;
     }
 
     /// <summary>

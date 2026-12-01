@@ -102,9 +102,8 @@ public class CharacterBase : MonoBehaviour
 
         horizontalInput = 0f;
         if (automated) horizontalInput = automatedMove;
-        else if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) horizontalInput = -1f;
-        else if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) horizontalInput = 1f;
-        slowInput = automated ? automatedSlow : (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
+        else horizontalInput = GameInput.Horizontal;
+        slowInput = automated ? automatedSlow : GameInput.Slow;
 
         if (horizontalInput != 0f && spriteRenderer != null)
         {
@@ -112,7 +111,7 @@ public class CharacterBase : MonoBehaviour
         }
 
         // 扉に入るキー（S / ↓）はジャンプと分けてある。扉の前でも普通に跳べる
-        if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow))
+        if (GameInput.JumpDown)
         {
             motor.QueueJump(0f);
         }

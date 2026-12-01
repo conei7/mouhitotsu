@@ -9,10 +9,28 @@ stage.SPIKE_HALF = 0.3
 results = []
 
 
+def edited_files():
+    """ブラウザのエディタで手を入れた面のファイル名（Assets/Maps からの場所）。catalog.json の edited が true のもの"""
+    import json
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'Assets', 'Maps', 'catalog.json')
+    if not os.path.isfile(path):
+        return set()
+    data = json.load(io.open(path, encoding='utf-8'))
+    return set(st['file'] for w in data['worlds'] for st in w['stages'] if st.get('edited'))
+
+
 def write(out, name, text):
     text = text.strip('\n')
     rows = text.split('\n')
     assert len(set(len(r) for r in rows)) == 1, (name, [len(r) for r in rows])
+    target = os.path.join(out, name + '.txt')
+    rel = os.path.basename(os.path.normpath(out)) + '/' + name + '.txt'
+    if rel in edited_files() and os.path.isfile(target):
+        # 手で直した面は上書きしない。いまのファイルの中身を確かめる
+        kept = io.open(target, encoding='utf-8').read().replace('\r', '').strip('\n')
+        print('(%s はエディタで直した面。書き換えずに、いまの中身を確かめる)' % rel)
+        print(kept)
+        return kept
     io.open(os.path.join(out, name + '.txt'), 'w', newline='\n').write(text)
     print(text)
     return text

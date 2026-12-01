@@ -276,7 +276,7 @@ public class GravityCamera : MonoBehaviour
     /// </summary>
     private bool WantsOverview()
     {
-        if (Time.timeScale > 0f && (Input.GetKey(KeyCode.Tab) || Input.GetKey(KeyCode.M))) return true;
+        if (Time.timeScale > 0f && GameInput.Overview) return true;
         if (overviewLeft <= 0f) return false;
 
         overviewLeft -= Time.deltaTime;

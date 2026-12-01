@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>G++</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0d1020; overflow: hidden; touch-action: none; }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #unity-canvas { background: #0d1020; outline: none; touch-action: none; -webkit-user-select: none; user-select: none; }
+  #bar { position: fixed; left: 20%; right: 20%; top: 50%; height: 6px; background: #2a3158; border-radius: 3px; }
+  #bar > div { height: 100%; width: 0; background: #ffd166; border-radius: 3px; }
+  #note { position: fixed; left: 0; right: 0; bottom: 8px; text-align: center; color: #8891b8; font: 13px sans-serif; }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="unity-canvas" tabindex="-1"></canvas></div>
+<div id="bar"><div id="fill"></div></div>
+<div id="note"></div>
+<script>
+// ゲームのページ。tools/web/index.html が元で、tools/publish_web.sh がビルドの index.html と入れ替える。
+// ほかのページ（エディタ）から postMessage で面を受け取れる。
+//   {type:'play', stage:{name, map, hint, ...}}   その面だけを遊ぶ
+//   {type:'catalog', catalog:{worlds:[...]}}      面の一覧をまるごと入れ替えてタイトルへ
+//   {type:'touch', on:true}                       画面上のボタンを出す
+// ?live=1 を付けると、GitHub にある最新のマップを読んでから始める。
+var REPO = 'conei7/mouhitotsu', BRANCH = 'proto/surface-gravity', MAPS = 'Assets/Maps/';
+var canvas = document.getElementById('unity-canvas');
+var params = new URLSearchParams(location.search);
+var instance = null, queue = [];
+
+function fit() {
+  var w = window.innerWidth, h = window.innerHeight, r = 16 / 9;
+  var cw = Math.min(w, h * r), ch = cw / r;
+  canvas.style.width = Math.floor(cw) + 'px';
+  canvas.style.height = Math.floor(ch) + 'px';
+}
+window.addEventListener('resize', fit);
+fit();
+
+function send(method, value) {
+  if (!instance) { queue.push([method, value]); return; }
+  instance.SendMessage('GameManager', method, value);
+}
+
+function handle(msg) {
+  if (!msg || typeof msg !== 'object') return;
+  if (msg.type === 'play' && msg.stage) send('PlayMapJson', JSON.stringify(msg.stage));
+  else if (msg.type === 'catalog' && msg.catalog) send('ApplyCatalogJson', JSON.stringify(msg.catalog));
+  else if (msg.type === 'touch') send('SetTouchControls', msg.on ? 1 : 0);
+  canvas.focus();
+}
+window.addEventListener('message', function (e) {
+  if (e.origin !== location.origin) return;   // 同じ場所のページからだけ受け取る
+  handle(e.data);
+});
+
+async function loadLive() {
+  var note = document.getElementById('note');
+  note.textContent = '最新のマップを読んでいます';
+  var head = await (await fetch('https://api.github.com/repos/' + REPO + '/branches/' + encodeURIComponent(BRANCH))).json();
+  var base = 'https://raw.githubusercontent.com/' + REPO + '/' + head.commit.sha + '/' + MAPS;
+  var text = async function (file) { var r = await fetch(base + file); if (!r.ok) throw new Error(file); return (await r.text()).replace(/\r/g, ''); };
+  var catalog = JSON.parse(await text('catalog.json'));
+  var jobs = [];
+  catalog.worlds.forEach(function (w) {
+    if (w.hub) jobs.push(text(w.hub).then(function (t) { w.hubMap = t; }));
+    w.stages.forEach(function (s) { jobs.push(text(s.file).then(function (t) { s.map = t; })); });
+  });
+  await Promise.all(jobs);
+  note.textContent = '';
+  handle({ type: 'catalog', catalog: catalog });
+}
+
+var config = {
+  dataUrl: 'Build/WebGL.data.unityweb',
+  frameworkUrl: 'Build/WebGL.framework.js.unityweb',
+  codeUrl: 'Build/WebGL.wasm.unityweb',
+  streamingAssetsUrl: 'StreamingAssets',
+  companyName: 'DefaultCompany', productName: 'mouhitotsu', productVersion: '0.1',
+  showBanner: function (msg, type) { if (type === 'error') document.getElementById('note').textContent = msg; },
+};
+var script = document.createElement('script');
+script.src = 'Build/WebGL.loader.js';
+script.onload = function () {
+  createUnityInstance(canvas, config, function (p) { document.getElementById('fill').style.width = (100 * p) + '%'; })
+    .then(function (u) {
+      window.unityInstance = u;
+      document.getElementById('bar').style.display = 'none';
+      instance = u;
+      var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      if (coarse || params.get('touch') === '1') u.SendMessage('GameManager', 'SetTouchControls', 1);
+      queue.forEach(function (q) { u.SendMessage('GameManager', q[0], q[1]); });
+      queue = [];
+      if (window.parent !== window) window.parent.postMessage({ type: 'ready' }, location.origin);
+      if (params.get('live') === '1') loadLive().catch(function (e) { document.getElementById('note').textContent = '最新のマップを読めませんでした: ' + e.message; });
+      canvas.focus();
+    })
+    .catch(function (e) { document.getElementById('note').textContent = String(e); });
+};
+document.body.appendChild(script);
+canvas.addEventListener('pointerdown', function () { canvas.focus(); });
+</script>
+</body>
+</html>
