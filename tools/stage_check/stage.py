@@ -206,8 +206,10 @@ class P:
         if s.st(r[1],g): s.pos=add(s.pos,mul(d,r[0])); s.land(r[1]); return True
         if s.corner(d,dist): return False
         s.pos=add(s.pos,mul(d,r[0]))
-        # 重力と平行な面（ふつうの重力での壁）では横の速さを残す。壁を越えたらそのまま進む
-        if dot(g,r[1])>0.01: s.v=add(s.v,mul(r[1],-dot(s.v,r[1])))
+        # 重力と平行な面（ふつうの重力での壁）は、上がっている間だけ横の速さを残す。段を越えたらそのまま進む
+        # 落ちている間に壁へ当たったら、横の速さを消す
+        aw=dot(g,r[1])
+        if aw>0.01 or (abs(aw)<=0.01 and dot(s.v,g)>0): s.v=add(s.v,mul(r[1],-dot(s.v,r[1])))
         return False
     def corner(s,d,dist):
         side=(d[1],-d[0]); off=0.1

@@ -368,6 +368,40 @@ public class SurfaceMotorTests
     }
 
     [Test]
+    public void 落ちている間に壁へ当たると横の速さが消える()
+    {
+        // 左の足場（x=1..2, y=3）から右へ跳ぶ。宙に浮いた柱（x=7, y=2..6）の左の面に、落ちながら当たる。
+        // 柱の下は空いている。横の速さが残っていると、柱の下を抜けた後にまた右へ進んでしまう
+        const string pillarMap =
+            "############\n" +
+            "#          #\n" +
+            "#          #\n" +
+            "#      #   #\n" +
+            "#      #   #\n" +
+            "#      #   #\n" +
+            "###    #   #\n" +
+            "#      #   #\n" +
+            "#          #\n" +
+            "############";
+        var pillarWorld = new TileWorld(pillarMap);
+        var m = new SurfaceMotor(pillarWorld, Half, tuning);
+        m.Reset(new Vector2(1.5f, 4f));
+        for (int i = 0; i < 30; i++) m.Step(0f, false, Down, Dt);
+        Assert.IsTrue(m.Grounded);
+
+        m.QueueJump(0f);
+        for (int i = 0; i < 300; i++)
+        {
+            m.Step(1f, false, Down, Dt);
+            if (m.Grounded && m.Position.y < 2f) break;
+        }
+
+        Assert.IsTrue(m.Grounded);
+        Assert.AreEqual(FloorY, m.Position.y, 0.03f);
+        Assert.AreEqual(6.1f, m.Position.x, 0.05f, "柱の左の面の真下に降りるはず");
+    }
+
+    [Test]
     public void 段差に突き当たったまま跳ぶと段差を越える()
     {
         // 1マスの段差（x=4, y=1）へ歩いて突き当たり、右を押したまま跳ぶ
