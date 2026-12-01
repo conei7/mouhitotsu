@@ -35,7 +35,10 @@
 - ステージを足すときは、先に `tools/stage_check` で解けることと抜け道がないことを確かめる。
 - マップは `tools/stage_check` のスクリプトが書き出す。マップを直すときはスクリプトのほうを直す。
 - 作者がブラウザのエディタで直した面（`catalog.json` の `edited`）は別。スクリプトは上書きしない。こちらで勝手に直さない。
-- エディタの保存が入ったら `git pull` する。続けて Editor のメニュー「Mouhitotsu/面の一覧を JSON から取り込む」を実行する。
+- 作者の保存は家のサーバーに入る。`python tools/web/sbc_sync.py pull` で `Assets/Maps` へ写す。
+- 写したら Editor のメニュー「Mouhitotsu/面の一覧を JSON から取り込む」を実行する。
+- こちらでマップを直したら `pull` する。その後に `python tools/web/sbc_sync.py push` で送る。送らないと作者のエディタに出ない。
+- 作者にトークンや鍵を作らせない。保存の仕組みは作者の手間が要らない形にする。
 - 直した面は `python tools/stage_check/check_catalog.py` で確かめる。解けない面は直さずに、どこで詰まるかを伝える。
 - 面を作るのは作者。こちらは仮の面とテーマを出し、仕組みと確認を受け持つ。
 - `StageCatalog.asset` はワールドごとに面を持つ。面を足すときは Editor のスクリプトで足す（YAML を手で書かない）。
@@ -76,6 +79,8 @@
 - 自動操作の跳びは、計算より1コマぶん（約0.17マス）手前に降りる。足場のふちに降りる手順は実機でずれる。
 - クリアの記録は PlayerPrefs の `Cleared_<面のID>`。確認で付けた記録は消しておく。面のIDは `w1_1_3` や `w7_7_10` の形。
 - ブラウザ版は https://conei7.github.io/mouhitotsu/ にある。
+- 家のサーバー（Orange Pi）も同じページを配る。場所は `tools/web/sbc_host.txt`。エディタは `/editor/`。
+- 家のサーバーの中身は `tools/web/server`。直したら PC の `sbc-ops` で `ops.ps1 deploy mouhitotsu` をする。
 - ビルドは `umcp -i mouhitotsu build run -t webgl -o Builds/WebGL`。置くのは `bash tools/publish_web.sh`。
 - ビルドのファイルは `.unityweb`。`Build` に残っている `.gz` は前の設定の古いもの。
 - プレイ中に F2 を押すと、マップ部屋の扉を全部開けるかどうかが切り替わる。ビルドでも使える。

@@ -11,34 +11,53 @@ GitHub Pages（`gh-pages` ブランチ）に置くページの元。`bash tools/
 
 仮の面を、作者が自分で直すためのもの。スマホと PC のどちらでも使える。
 
-- 開くと、GitHub の `proto/surface-gravity` にある `Assets/Maps` を読む。
 - マスを選んで塗る。指2本で動かす・拡大する。PC は右クリックで消す、ホイールで拡大する。
 - 「遊ぶ」を押すと、同じページでその面がすぐ始まる。ビルドし直さなくてよい。
 - 「…」の中で、面を足す・複製する・並べ替える・別のワールドへ移す・消す。
 - 「名前とテーマ」で、その面のテーマとヒントを直す。
-- 「保存」で GitHub へ commit する。変わったファイルだけを1つの commit にまとめる。
 - 編集の途中の内容は、その端末のブラウザに下書きとして残る。閉じても続きから直せる。
 
-### 保存に要るもの
+エディタは2か所に置いてあり、開いた場所で保存先が変わる。
 
-エディタの「…」の中に、GitHub のトークンを一度入れる。トークンはそのブラウザにだけ残る。
+| 開く場所 | 読む先と保存先 | 要るもの |
+|---|---|---|
+| 家のサーバー（ふだん使うほう） | サーバーにあるマップ | なし |
+| GitHub Pages | GitHub の `proto/surface-gravity` | GitHub のトークン |
+
+### 家のサーバー
+
+家の Orange Pi で `server/server.py` が動いている。ゲームとエディタのページを配り、保存を受け取る。
+
+- 家の Wi-Fi か Tailscale の中からだけ届く。鍵や合言葉は無い。
+- 「保存」を押すと、すぐサーバーに入る。前の内容は `history` に残る。
+- サーバーから開いたゲームは、いつもサーバーにあるマップで始まる。保存した面を通しで遊べる。
+- ページそのものは GitHub Pages から取ってきて配る。`publish_web.sh` で置き直せば、サーバーの側も新しくなる。
+
+サーバーの場所は `tools/web/sbc_host.txt` に書く。このファイルは Git に入れない。
+サーバーの置き方は PC の `sbc-ops` フォルダにある。`apps/mouhitotsu.json` と `OPERATIONS.md` を読む。
+
+### 保存された面を本体に入れる
+
+作者が保存した面は、次の手順でゲームの本体に入る。
+
+2. Unity で「Mouhitotsu/面の一覧を JSON から取り込む」を実行する。
+2. Unity で「Mouhitotsu/面の一覧を JSON から取り込む」を実行する。`StageCatalog.asset` が作り直される。
+3. `python tools/stage_check/check_catalog.py` で、直した面が解けるかを確かめる。
+4. commit する。WebGL をビルドして `bash tools/publish_web.sh` で置く。
+
+こちらでマップを直したら、先に `pull` する。その後に `python tools/web/sbc_sync.py push` で送る。
+取り込んでいない保存がサーバーにあると、`push` は止まる。
+
+### GitHub Pages のエディタ
+
+家の外から Tailscale なしで直したいときに使う。エディタの「…」の中に、GitHub のトークンを一度入れる。
 
 1. GitHub の Settings を開く。Developer settings の Fine-grained tokens で作る。
 2. Repository access は `conei7/mouhitotsu` だけにする。
 3. Permissions の Contents を Read and write にする。
 
-トークンを入れなくても、編集と試し遊びはできる。
-
-### 保存した後
-
-エディタが書き換えるのは `Assets/Maps` のテキストと `catalog.json` だけ。ゲームの本体には、次の手順で入る。
-
-1. `git pull` する。
-2. Unity のメニュー「Mouhitotsu/面の一覧を JSON から取り込む」を実行する。`StageCatalog.asset` が作り直される。
-3. `python tools/stage_check/check_catalog.py` で、直した面が解けるかを確かめる。
-4. WebGL をビルドして `bash tools/publish_web.sh` で置く。
-
-置き直す前でも、最新のマップで通して遊べる。ゲームの URL に `?live=1` を付ける。
+保存は commit になる。その後は `git pull` して、上の手順の2から進める。
+家のサーバーとは別の場所に入るので、両方で直したときは `pull` と `push` で合わせる。
 
 ## ゲームのページ
 
@@ -56,3 +75,9 @@ python tools/webgl_serve/serve.py Builds/WebGL
 ```
 
 `http://localhost:8765/editor/` を開く。マップは GitHub から読むので、push していない変更は出ない。
+
+保存サーバーも手元で試すときは、もう1つ動かす。`http://localhost:8769/editor/` を開く。
+
+```
+DATA_DIR=/tmp/gpp-data UPSTREAM=http://localhost:8765 PORT=8769 python tools/web/server/server.py
+```

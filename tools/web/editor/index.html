@@ -101,9 +101,12 @@
   <h2>遊ぶ</h2>
   <button id="mPlayAll">いまの編集内容で初めから通しで遊ぶ</button>
   <h2>保存</h2>
+  <div id="tokenBox">
   <label>GitHub のトークン（このブラウザにだけ保存します）<input id="token" type="password" autocomplete="off" placeholder="github_pat_..."></label>
   <small>保存には、mouhitotsu のリポジトリの Contents を読み書きできるトークンが要ります。入れなくても編集と試し遊びはできます。</small>
-  <div class="row"><button id="mReload">GitHub から読み直す</button><button id="mDiscard">この端末の下書きを捨てる</button></div>
+  </div>
+  <small id="serverNote" hidden>保存は家のサーバーに入ります。トークンは要りません。</small>
+  <div class="row"><button id="mReload">読み直す</button><button id="mDiscard">この端末の下書きを捨てる</button></div>
   <button data-close>閉じる</button>
 </div></div>
 
@@ -111,7 +114,9 @@
 
 <script>
 'use strict';
-// G++ のマップをブラウザで編集する。GitHub にある Assets/Maps を読み、保存すると同じブランチへ commit する。
+// G++ のマップをブラウザで編集する。置いてある場所で、読む先と保存する先が変わる。
+//   家のサーバー（tools/web/server）  /api/maps から読み、/api/save へ保存する。トークンは要らない。
+//   GitHub Pages                      GitHub にある Assets/Maps を読み、保存すると同じブランチへ commit する。
 // 試し遊びは、同じ場所にあるゲーム（../index.html）へ postMessage で面を渡す。
 const REPO = 'conei7/mouhitotsu', BRANCH = 'proto/surface-gravity', MAPS = 'Assets/Maps/';
 const API = 'https://api.github.com/repos/' + REPO;
@@ -133,6 +138,7 @@ function tileColor(c) {
 
 let catalog = null;            // {worlds:[{name, hub, hubMap, stages:[{id,name,file,map,hint,...}]}]}
 let baseSha = '';              // 読み込んだときのブランチの先頭
+let server = false, baseRev = 0; // 家のサーバーから開いているか。読み込んだときの版
 let original = {};             // file → 読み込んだときの文字。変わったものだけ保存する
 let wi = 0, si = 0;            // 選んでいるワールドと面。si = -1 はマップ部屋
 let rows = [];                 // いま編集しているマップ（文字の配列の配列）
@@ -157,7 +163,33 @@ async function gh(path, opt) {
   return r.json();
 }
 
+const clean = t => t.replace(/\r/g, '').replace(/\n+$/, '');
+async function loadServer() {
+  status('読んでいます');
+  const r = await fetch('../api/maps', { cache: 'no-store' });
+  if (!r.ok) throw new Error('サーバーが ' + r.status + ' を返した');
+  const d = await r.json();
+  const cat = JSON.parse(d.files['catalog.json']);
+  const text = f => { if (!(f in d.files)) throw new Error(f + ' が無い'); return clean(d.files[f]); };
+  original = {};
+  cat.worlds.forEach(w => {
+    if (w.hub) { w.hubMap = text(w.hub); original[w.hub] = w.hubMap; }
+    w.stages.forEach(s => { s.map = text(s.file); original[s.file] = s.map; });
+  });
+  original['catalog.json'] = serializeCatalog(cat);
+  catalog = cat; baseRev = d.rev;
+}
+async function saveServer(files) {
+  const r = await fetch('../api/save', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ base: baseRev, note: 'editor', files: files.map(f => ({ path: f.path, content: f.content === null ? null : (f.content.endsWith('\n') ? f.content : f.content + '\n') })) }) });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 409) throw new Error('ほかの端末で先に直されています（' + (d.paths || []).join('、') + '）。メニューの「読み直す」をしてください');
+  if (!r.ok) throw new Error(d.error || r.status);
+  baseRev = d.rev;
+}
+
 async function loadRemote() {
+  if (server) return loadServer();
   status('GitHub から読んでいます');
   const head = await gh('/branches/' + encodeURIComponent(BRANCH));
   baseSha = head.commit.sha;
@@ -185,13 +217,13 @@ function serializeCatalog(cat) {
 
 function saveDraft() {
   commitRows();
-  try { localStorage.setItem(DRAFT, JSON.stringify({ baseSha, catalog, original, wi, si })); } catch (e) { /* 入りきらないときは下書きなし */ }
+  try { localStorage.setItem(DRAFT, JSON.stringify({ baseSha, baseRev, catalog, original, wi, si })); } catch (e) { /* 入りきらないときは下書きなし */ }
 }
 function loadDraft() {
   try {
     const d = JSON.parse(localStorage.getItem(DRAFT) || 'null');
     if (!d || !d.catalog) return false;
-    ({ baseSha, catalog, original, wi, si } = d);
+    ({ baseSha, catalog, original, wi, si } = d); baseRev = d.baseRev || 0;
     return true;
   } catch (e) { return false; }
 }
@@ -414,12 +446,19 @@ function changedFiles() {
   return out;
 }
 async function save() {
-  if (!localStorage.getItem(TOKEN)) { openSheet('sheetMenu'); status('保存には GitHub のトークンが要ります', true); $('token').focus(); return; }
+  if (!server && !localStorage.getItem(TOKEN)) { openSheet('sheetMenu'); status('保存には GitHub のトークンが要ります', true); $('token').focus(); return; }
   const files = changedFiles();
   if (!files.length) { status('変わった所はありません'); return; }
   $('btnSave').disabled = true;
   try {
     status('保存しています');
+    if (server) {
+      await saveServer(files);
+      files.forEach(f => { if (f.content === null) delete original[f.path]; else original[f.path] = f.content; });
+      saveDraft();
+      status('保存しました（' + files.length + ' 件）');
+      return;
+    }
     const head = await gh('/branches/' + encodeURIComponent(BRANCH));
     if (head.commit.sha !== baseSha) throw new Error('リポジトリが先に進んでいます。メニューの「GitHub から読み直す」をしてから直してください');
     const tree = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: head.commit.commit.tree.sha,
@@ -517,7 +556,7 @@ $('mReload').onclick = async () => {
   $('sheetMenu').classList.remove('open');
   try { rows = []; await loadRemote(); open(wi, si); saveDraft(); } catch (e) { status('読めませんでした: ' + e.message, true); }
 };
-$('mDiscard').onclick = () => { if (confirm('この端末の下書きを捨てて、GitHub から読み直します。')) { localStorage.removeItem(DRAFT); location.reload(); } };
+$('mDiscard').onclick = () => { if (confirm('この端末の下書きを捨てて、読み直します。')) { localStorage.removeItem(DRAFT); location.reload(); } };
 $('btnBack').onclick = () => { $('play').classList.remove('open'); $('game').contentWindow.postMessage({ type: 'mute', on: true }, location.origin); };
 window.addEventListener('resize', () => { resize(); fitView(); });
 window.addEventListener('beforeunload', saveDraft);
@@ -525,7 +564,16 @@ window.addEventListener('beforeunload', saveDraft);
 (async function start() {
   buildPalette();
   try {
+    // 同じ場所に保存用のサーバーがあれば、そちらを使う
+    const h = await fetch('../api/health', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+    server = !!(h && h.ok);
+    if (server) { $('tokenBox').hidden = true; $('serverNote').hidden = false; }
     if (!loadDraft()) { await loadRemote(); wi = 0; si = 0; }
+    else if (server && h.rev !== baseRev) {
+      // サーバーのほうが新しい。手元に直しかけが無ければ、黙って読み直す
+      if (!changedFiles().length) { rows = []; await loadRemote(); if (!world() || si >= world().stages.length) { wi = 0; si = 0; } }
+      else setTimeout(() => status('サーバーのマップが新しくなっています。保存するか、読み直してください', true), 0);
+    }
     resize();
     open(wi, si);
     requestAnimationFrame(() => { resize(); fitView(); });
