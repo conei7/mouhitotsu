@@ -40,7 +40,7 @@ GitHub Pages（`gh-pages` ブランチ）に置くページの元。`bash tools/
 
 作者が保存した面は、次の手順でゲームの本体に入る。
 
-2. Unity で「Mouhitotsu/面の一覧を JSON から取り込む」を実行する。
+1. `python tools/web/sbc_sync.py pull` を実行する。サーバーの内容が `Assets/Maps` へ写る。
 2. Unity で「Mouhitotsu/面の一覧を JSON から取り込む」を実行する。`StageCatalog.asset` が作り直される。
 3. `python tools/stage_check/check_catalog.py` で、直した面が解けるかを確かめる。
 4. commit する。WebGL をビルドして `bash tools/publish_web.sh` で置く。
