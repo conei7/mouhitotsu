@@ -23,6 +23,7 @@
 //   {type:'play', stage:{name, map, hint, ...}}   その面だけを遊ぶ
 //   {type:'catalog', catalog:{worlds:[...]}}      面の一覧をまるごと入れ替えてタイトルへ
 //   {type:'touch', on:true}                       画面上のボタンを出す
+//   {type:'mute', on:true}                        音を止める（エディタへ戻っている間）
 // ?live=1 を付けると、GitHub にある最新のマップを読んでから始める。
 var REPO = 'conei7/mouhitotsu', BRANCH = 'proto/surface-gravity', MAPS = 'Assets/Maps/';
 var canvas = document.getElementById('unity-canvas');
@@ -48,6 +49,7 @@ function handle(msg) {
   if (msg.type === 'play' && msg.stage) send('PlayMapJson', JSON.stringify(msg.stage));
   else if (msg.type === 'catalog' && msg.catalog) send('ApplyCatalogJson', JSON.stringify(msg.catalog));
   else if (msg.type === 'touch') send('SetTouchControls', msg.on ? 1 : 0);
+  else if (msg.type === 'mute') { send('SetMuted', msg.on ? 1 : 0); return; }
   canvas.focus();
 }
 window.addEventListener('message', function (e) {

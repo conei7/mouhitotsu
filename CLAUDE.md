@@ -18,6 +18,8 @@
 - ワールドの並び: 1 何もなし・2 重力・3 箱・4 スイッチ。続きは 5 重力箱・6 重力スイッチ・7 重力箱スイッチ・8 無重力。
   いまあるのは 1・2・4・6・7・8。上スイッチ（無重力）はワールド8まで出さない。表は `SPECIFICATION.md` の「ワールドの並び」。
 - マップ: `Assets/Maps/World<番号>`。面は `1-3.txt` の形、マップ部屋は `hub.txt`。扉は `Assets/Prefabs/StageDoor.prefab`。
+- 面ごとのテーマ: `docs/design/面ごとのテーマ.md`。面を直すときの基準。`tools/stage_check/themes.py` が書く。
+- 面の一覧: `Assets/Maps/catalog.json`。ブラウザのエディタ（`tools/web/editor`）が読み書きする。使い方は `tools/web/README.md`。
 - マップを作るスクリプトは `tools/stage_check` にあり、名前がワールドの番号で始まる。
   面ごとの考えと番号の変わり方は `docs/decisions/2026-11-30-面の並べ直しと広い面.md` にある。
   ワールド1は `world1.py` と `hub_world1.py`。ワールド2は `world2.py` と `hub_world2.py`。
@@ -32,6 +34,10 @@
 - 空中操作は入れない。無重力でも同じ。
 - ステージを足すときは、先に `tools/stage_check` で解けることと抜け道がないことを確かめる。
 - マップは `tools/stage_check` のスクリプトが書き出す。マップを直すときはスクリプトのほうを直す。
+- 作者がブラウザのエディタで直した面（`catalog.json` の `edited`）は別。スクリプトは上書きしない。こちらで勝手に直さない。
+- エディタの保存が入ったら `git pull` する。続けて Editor のメニュー「Mouhitotsu/面の一覧を JSON から取り込む」を実行する。
+- 直した面は `python tools/stage_check/check_catalog.py` で確かめる。解けない面は直さずに、どこで詰まるかを伝える。
+- 面を作るのは作者。こちらは仮の面とテーマを出し、仕組みと確認を受け持つ。
 - `StageCatalog.asset` はワールドごとに面を持つ。面を足すときは Editor のスクリプトで足す（YAML を手で書かない）。
 - `SurfaceMotor.cs` を変えたら EditMode テストを通す。`tools/stage_check/stage.py` も同じ動きに直す。
 - 一画面の面とマップ部屋は、幅と高さの合計を36マスまでにする。超えるとカメラがプレイヤーを追う。
@@ -78,13 +84,14 @@
 - ブラウザでボタンを押すときは、先にマウスを動かしてからクリックする。動かさないと押せない。
 - ブラウザで確かめ終えたら、サーバーを止めるだけでなくタブも閉じる。閉じないと BGM が鳴り続ける。
 - ビルド中は Editor が応答しない。`umcp build status` は終わってから読む。
-- ビルドしても `index.html` は書き換わらない。終わったかどうかは `Build` の中のファイルの時刻で見る。
-- ブラウザで面を直接開くには、`index.html` に1行足す。場所は `createUnityInstance` の `then` の中。確かめ終えたら元に戻す。
-- 足す行と、足した後に使える呼び出しは下のとおり。面の番号はカタログの並び順。ワールド1が 1〜10、2が 11〜20、4が 21〜30、6が 31〜40、7が 41〜50、8が 51〜60。
+- ゲームのページは `tools/web/index.html`。`publish_web.sh` がこれを置く。ビルドが出す `index.html` は使わない。
+- ビルドが終わったかどうかは `Build` の中のファイルの時刻で見る。
+- ブラウザで面を直接開くには、下の呼び出しをコンソールから使う。`window.unityInstance` はページが用意する。
+- キーを読む所は `GameInput` を通す。画面上のボタン（`TouchButton`）も同じ入口に入る。`Input.GetKey` を直接足さない。
+- 使える呼び出しは下のとおり。面の番号はカタログの並び順。ワールド1が 1〜10、2が 11〜20、4が 21〜30、6が 31〜40、7が 41〜50、8が 51〜60。
 - ブラウザで付いたクリアの記録は IndexedDB に入る。同じ場所の別のページへ移ってから消す。
 
 ```js
-window.unityInstance = unityInstance;                        // index.html に足す行
 unityInstance.SendMessage('GameManager', 'StartStage', 47);  // 7-7 を開く
 unityInstance.SendMessage('PauseMenu', 'OnHubClick');        // 面からマップ部屋へ
 indexedDB.deleteDatabase('/idbfs');                          // クリアの記録を消す

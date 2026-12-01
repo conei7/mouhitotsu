@@ -216,6 +216,12 @@ public class GameManager : MonoBehaviour
         SceneFlow.Load(titleSceneName);
     }
 
+    /// <summary>音と時間を止める。ブラウザのエディタへ戻っている間に使う。1 で止める</summary>
+    public void SetMuted(int on)
+    {
+        AudioListener.pause = on != 0;
+    }
+
     /// <summary>画面上のボタンを出すかどうか。1 で出す。呼び方: SendMessage('GameManager', 'SetTouchControls', 1)</summary>
     public void SetTouchControls(int on)
     {
