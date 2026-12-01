@@ -81,7 +81,8 @@
 - ブラウザ版は https://conei7.github.io/mouhitotsu/ にある。
 - 家のサーバー（Orange Pi）も同じページを配る。場所は `tools/web/sbc_host.txt`。エディタは `/editor/`。
 - 外からは https://mouhitotsu.conei7-finance.workers.dev/ で開く。受けるのは `tools/web/server/worker.mjs`。
-- `worker.mjs` を直したら置き直す。PC の `sbc-ops/scripts` で `python mouhitotsu_cloudflare.py deploy-worker`。
+- `worker.mjs` を直したら置き直す。置くのは PC の `sbc-ops/scripts` から。
+- 置くコマンドは `python mouhitotsu_cloudflare.py deploy-worker`。
 - 保存の合言葉を画面やログに出さない。`/api/pair` の返事をそのまま表示しない。
 - 家のサーバーの中身は `tools/web/server`。直したら PC の `sbc-ops` で `ops.ps1 deploy mouhitotsu` をする。
 - ビルドは `umcp -i mouhitotsu build run -t webgl -o Builds/WebGL`。置くのは `bash tools/publish_web.sh`。
