@@ -357,7 +357,7 @@ public class RuntimeMapLoader : MonoBehaviour
                 door.gameObject.SetActive(false);
                 continue;
             }
-            door.SetupWorldLink(target, database.GetWorldName(target));
+            door.SetupWorldLink(target, UiText.World(database.GetWorldNumber(target)));
             door.AttachTo(FindDoorBase(door.transform.position, out Vector2 linkOpen), linkOpen);
 
             // 次のワールドへの扉は、面の扉の続きとして数える。前のワールドへの扉はいつでも開いている

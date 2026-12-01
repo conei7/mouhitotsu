@@ -20,11 +20,11 @@ MonoBehaviour:
       name: 1-1
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: 899f747c03eef134abe7f0ca583d91af, type: 3}
-      hint: "Space \u3067\u30B8\u30E3\u30F3\u30D7"
+      hint: "[Space] \u2191"
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -34,11 +34,11 @@ MonoBehaviour:
       name: 1-2
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: a8c4d9bafb1d24b4a88fa7702083674e, type: 3}
-      hint: "Tab \u3067\u5168\u4F53\u3092\u898B\u308B"
+      hint: '[Tab] {overview}'
       hintAfterSwitch: 0
       hintUntilOverview: 1
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -52,7 +52,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -62,11 +62,11 @@ MonoBehaviour:
       name: 1-4
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: d8c71ec91cff6f14f95857fb14094151, type: 3}
-      hint: "Shift \u3067\u3086\u3063\u304F\u308A\u6B69\u304F"
+      hint: '[Shift] Slow'
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -80,7 +80,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -94,7 +94,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -108,7 +108,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -122,7 +122,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -136,7 +136,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -150,7 +150,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -167,7 +167,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -181,7 +181,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -195,7 +195,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -209,7 +209,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -223,7 +223,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -237,7 +237,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -251,7 +251,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -265,7 +265,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -279,7 +279,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -293,7 +293,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -306,11 +306,11 @@ MonoBehaviour:
       name: 4-1
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: 9401fdad29eaa914f989d15d248347eb, type: 3}
-      hint: "\u30DC\u30BF\u30F3\u3067\u540C\u3058\u8272\u306E\u58C1\u304C\u958B\u304F"
+      hint: 
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -324,7 +324,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -338,7 +338,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -352,7 +352,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -366,7 +366,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -380,7 +380,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -394,7 +394,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -408,7 +408,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -422,7 +422,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -436,7 +436,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -453,7 +453,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -467,7 +467,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -481,7 +481,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -495,7 +495,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -509,7 +509,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -523,7 +523,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -537,7 +537,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -551,7 +551,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -565,7 +565,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -579,7 +579,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -592,11 +592,11 @@ MonoBehaviour:
       name: 7-1
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: 844c109fba444464db087c54a47f4a4e, type: 3}
-      hint: "\u30DC\u30BF\u30F3\u3067\u540C\u3058\u8272\u306E\u58C1\u304C\u958B\u304F"
+      hint: 
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -610,7 +610,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -624,7 +624,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -638,7 +638,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -652,7 +652,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -666,7 +666,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -680,7 +680,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -694,7 +694,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -708,7 +708,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -722,7 +722,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -739,7 +739,7 @@ MonoBehaviour:
       hintAfterSwitch: 1
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -753,7 +753,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -767,7 +767,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -781,7 +781,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -795,7 +795,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -809,7 +809,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -823,7 +823,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -837,7 +837,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -851,7 +851,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0
@@ -865,7 +865,7 @@ MonoBehaviour:
       hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
-      isBuiltIn: 1
+      isBuiltIn: 0
       stageNumber: 0
       cameraSize: 0
       cameraOffsetX: 0

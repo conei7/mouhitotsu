@@ -108,7 +108,7 @@ public class StageDoor : MonoBehaviour
     public void Setup(StageData stageData, bool cleared)
     {
         stage = stageData;
-        if (label != null) label.text = stageData.name;
+        if (label != null) label.text = StageDatabase.Instance != null ? StageDatabase.Instance.GetStageCode(stageData) : stageData.name;
         if (clearMark != null) clearMark.SetActive(cleared);
         Refresh();
     }

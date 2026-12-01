@@ -63,15 +63,15 @@ public class VolumeSettingsUI : MonoBehaviour
     {
         if (masterLabel != null && masterSlider != null)
         {
-            masterLabel.text = $"マスター: {Mathf.RoundToInt(masterSlider.value * 100)}%";
+            masterLabel.text = $"Master {Mathf.RoundToInt(masterSlider.value * 100)}%";
         }
         if (bgmLabel != null && bgmSlider != null)
         {
-            bgmLabel.text = $"BGM: {Mathf.RoundToInt(bgmSlider.value * 100)}%";
+            bgmLabel.text = $"Music {Mathf.RoundToInt(bgmSlider.value * 100)}%";
         }
         if (sfxLabel != null && sfxSlider != null)
         {
-            sfxLabel.text = $"SE: {Mathf.RoundToInt(sfxSlider.value * 100)}%";
+            sfxLabel.text = $"Sound {Mathf.RoundToInt(sfxSlider.value * 100)}%";
         }
     }
 

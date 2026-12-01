@@ -194,7 +194,7 @@ public class GameManager : MonoBehaviour
     {
         StageJson data = JsonUtility.FromJson<StageJson>(json);
         if (data == null || string.IsNullOrEmpty(data.map)) { Debug.LogWarning("PlayMapJson: map is empty"); return; }
-        StageData stage = StageData.Create("webtest", string.IsNullOrEmpty(data.name) ? "試し遊び" : data.name, data.map);
+        StageData stage = StageData.Create("webtest", string.IsNullOrEmpty(data.name) ? "Test" : data.name, data.map);
         stage.hint = data.hint;
         stage.hintAfterSwitch = data.hintAfterSwitch;
         stage.hintUntilOverview = data.hintUntilOverview;

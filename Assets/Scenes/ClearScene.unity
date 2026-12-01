@@ -483,7 +483,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u30AF\u30EA\u30A2"
+  m_text: "\u2605"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1c54e9699f801984ab907dd44d603feb, type: 2}
   m_sharedMaterial: {fileID: 7116200298157875029, guid: 1c54e9699f801984ab907dd44d603feb, type: 2}
@@ -1101,7 +1101,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u3082\u30461\u56DE"
+  m_text: <sprite="UiIcons" name="restart" tint=1>
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1c54e9699f801984ab907dd44d603feb, type: 2}
   m_sharedMaterial: {fileID: 7116200298157875029, guid: 1c54e9699f801984ab907dd44d603feb, type: 2}
@@ -1235,7 +1235,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u3064\u304E\u3078"
+  m_text: "\u25B6"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1c54e9699f801984ab907dd44d603feb, type: 2}
   m_sharedMaterial: {fileID: 7116200298157875029, guid: 1c54e9699f801984ab907dd44d603feb, type: 2}
@@ -1503,7 +1503,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u30DE\u30C3\u30D7\u3078"
+  m_text: <sprite="UiIcons" name="home" tint=1>
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1c54e9699f801984ab907dd44d603feb, type: 2}
   m_sharedMaterial: {fileID: 7116200298157875029, guid: 1c54e9699f801984ab907dd44d603feb, type: 2}

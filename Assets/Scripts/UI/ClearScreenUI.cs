@@ -44,7 +44,7 @@ public class ClearScreenUI : MonoBehaviour
         // メッセージ表示
         if (messageText != null)
         {
-            messageText.text = "クリア";
+            messageText.text = "★";   // 言葉は出さない（UiText.cs）
         }
 
         // 次のステージボタンの表示/非表示

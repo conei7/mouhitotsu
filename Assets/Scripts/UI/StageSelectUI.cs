@@ -45,7 +45,7 @@ public class StageSelectUI : MonoBehaviour
             if (btnText != null)
             {
                 // クリア状況に応じて表示を変える？（今はシンプルに）
-                btnText.text = stage.name;
+                btnText.text = StageDatabase.Instance.GetStageCode(stage);
             }
 
             // クリア済みの印

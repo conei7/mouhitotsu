@@ -55,3 +55,7 @@ crashlytics-build.properties
 
 # 家のサーバーの場所（tools/web/sbc_sync.py が読む）
 /tools/web/sbc_host.txt
+
+# 相談用のセッションが作った調査の報告。公開のリポジトリなので入れない
+/reports/
+/research_notes/

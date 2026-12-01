@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 
 /// <summary>
-/// プレイ中の表示。面に入ったときにステージ名を大きく出し、すぐ消す。やり直しでは出さない。
+/// プレイ中の表示。面に入ったときに面の番号を大きく出し、すぐ消す。やり直しでは出さない。
 /// そのステージの1行ヒントは、プレイヤーがジャンプしたら消す。
 /// </summary>
 public class StageHud : MonoBehaviour
@@ -15,7 +15,7 @@ public class StageHud : MonoBehaviour
     [SerializeField] private CanvasGroup introGroup;
     [SerializeField] private float introHold = 0.55f;
     [SerializeField] private float introFade = 0.35f;
-    [Tooltip("しばらく解けずにいるときだけ隅に出す「R やり直し」")]
+    [Tooltip("しばらく解けずにいるときだけ隅に出す、R のキーとやり直しの絵")]
     [SerializeField] private TextMeshProUGUI retryHintText;
     [Tooltip("面に入ってから、やり直しの表示を出すまでの秒数")]
     [SerializeField] private float retryHintDelay = 15f;
@@ -39,13 +39,13 @@ public class StageHud : MonoBehaviour
     }
 
     /// <summary>
-    /// ゴールしたとき、面の名前を出す所に「クリア」を大きく出す。場面が切り替わるまで残す
+    /// ゴールしたとき、面の番号を出す所に★を大きく出す。場面が切り替わるまで残す。言葉は出さない（UiText.cs）
     /// </summary>
     public void ShowClear()
     {
         if (introGroup == null || introText == null) return;
         StopAllCoroutines();
-        introText.text = "クリア";
+        introText.text = "<color=#FFD166>★</color>";
         StartCoroutine(PlayClear());
     }
 
@@ -103,7 +103,8 @@ public class StageHud : MonoBehaviour
     private void Start()
     {
         stage = StageManager.CurrentStageData;
-        string stageName = stage != null ? stage.name : "";
+        // 面の名前は出さず、番号だけを出す（「1-3」。マップ部屋は「World 1」）
+        string stageName = stage == null ? "" : StageDatabase.Instance != null ? StageDatabase.Instance.GetStageCode(stage) : stage.name;
 
         if (stageNameText != null) stageNameText.text = stageName;
 
@@ -111,7 +112,7 @@ public class StageHud : MonoBehaviour
         {
             bool hasHint = stage != null && !string.IsNullOrEmpty(stage.hint);
             hintText.gameObject.SetActive(hasHint);
-            if (hasHint) hintText.text = stage.hint;
+            if (hasHint) hintText.text = UiText.Format(stage.hint);
         }
 
         if (retryHintText != null)

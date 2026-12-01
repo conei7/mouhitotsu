@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 /// <summary>
 /// ステージデータベース - 組み込み＆ユーザーステージ管理
@@ -194,6 +195,28 @@ public class StageDatabase : MonoBehaviour
     public string GetWorldName(int world)
     {
         return world >= 1 && world <= worlds.Count ? worlds[world - 1].name : "";
+    }
+
+    /// <summary>
+    /// 画面に出すワールドの番号。名前の終わりの数字（「ワールド4」なら 4）。数字が無ければ並び順
+    /// </summary>
+    public int GetWorldNumber(int world)
+    {
+        Match match = Regex.Match(GetWorldName(world) ?? "", @"(\d+)\s*$");
+        return match.Success ? int.Parse(match.Groups[1].Value) : world;
+    }
+
+    /// <summary>
+    /// 画面に出す面の番号（「4-1」）。面の名前は出さない。マップ部屋は「World 4」。
+    /// 一覧に無い面（エディタで試しに遊ぶ面など）は名前のまま
+    /// </summary>
+    public string GetStageCode(StageData stage)
+    {
+        if (stage == null) return "";
+        if (stage.world < 1 || stage.world > worlds.Count) return stage.name;
+        if (stage.isHub) return UiText.World(GetWorldNumber(stage.world));
+        int index = GetWorldStages(stage.world).FindIndex(s => s.id == stage.id);
+        return index >= 0 ? $"{GetWorldNumber(stage.world)}-{index + 1}" : stage.name;
     }
 
     /// <summary>

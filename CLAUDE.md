@@ -25,6 +25,8 @@
   ワールド1は `world1.py` と `hub_world1.py`。ワールド2は `world2.py` と `hub_world2.py`。
   ワールド4は `world4.py` と `hub_world4.py`。ワールド6は `world6.py` と `hub_world6.py`。共通の部品は `stagekit.py`。
   ワールド7は `world7.py`（7-1〜7-6）、`world7_7to10.py`、`hub_world7.py`。ワールド8は `world8.py` と `hub_world8.py`。
+- 画面に言葉を出さない。番号・記号・キーの絵で見せ、記号にしにくい所だけ英語の1語にする。共通の「UI は日本語」より優先する。
+- 書き方は `Assets/Scripts/UI/UiText.cs`。理由と置き換えの表は `docs/decisions/2026-12-02-画面に言葉を出さない.md`。
 - 画面の文字のフォント: `Assets/Fonts/NotoSansJP-SemiBold SDF.asset`。入っている字だけを持つ。
 - 画面に出す文字を増やしたら `tools/font` の2つを順に実行して、足りない字を足す。足さないと細い別の字で出る。
 
