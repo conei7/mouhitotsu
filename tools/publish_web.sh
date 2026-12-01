@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# ブラウザ版を GitHub Pages（gh-pages ブランチ）へ置く。先に WebGL ビルドを Builds/WebGL へ出しておく。
+# 使い方（プロジェクトのフォルダで）: bash tools/publish_web.sh
+set -e
+ROOT="$(pwd)"
+OUT="${TMPDIR:-/tmp}/mouhitotsu-pages"
+git worktree remove --force "$OUT" 2>/dev/null || true
+git fetch -q origin gh-pages
+git worktree add -q -f "$OUT" origin/gh-pages --detach
+cd "$OUT"
+rm -rf Build TemplateData index.html
+cp -r "$ROOT/Builds/WebGL/index.html" "$ROOT/Builds/WebGL/TemplateData" .
+mkdir Build
+cp "$ROOT"/Builds/WebGL/Build/*.unityweb "$ROOT/Builds/WebGL/Build/WebGL.loader.js" Build/
+touch .nojekyll
+git add -A .
+git commit -q -m "WebGL ビルド（$(git -C "$ROOT" rev-parse --short HEAD)）"
+git push -q origin HEAD:gh-pages
+cd "$ROOT"
+git worktree remove --force "$OUT"
+echo "published: https://conei7.github.io/mouhitotsu/"

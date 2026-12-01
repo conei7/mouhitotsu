@@ -66,6 +66,9 @@
 - 扉をすべて開けて確かめるには、Editor のメニュー「Mouhitotsu/扉をすべて開ける」に印を付ける。ビルドでは効かない。
 - 自動操作の跳びは、計算より1コマぶん（約0.17マス）手前に降りる。足場のふちに降りる手順は実機でずれる。
 - クリアの記録は PlayerPrefs の `Cleared_<面のID>`。確認で付けた記録は消しておく。面のIDは `w1_1_3` や `w7_7_10` の形。
+- ブラウザ版は https://conei7.github.io/mouhitotsu/ にある。`umcp -i mouhitotsu build run -t webgl -o Builds/WebGL` でビルドし、`bash tools/publish_web.sh` で置く。
+- ビルドのファイルは `.unityweb`。`Build` に残っている `.gz` は前の設定の古いもの。
+- プレイ中に F2 を押すと、マップ部屋の扉を全部開けるかどうかが切り替わる。ビルドでも使える。
 - WebGL ビルドは `Builds/WebGL` に出す。`.claude/launch.json` の `webgl-build` でアプリ内のブラウザに開ける。
 - ブラウザでは実際のキー入力で動かせる。`KeyboardEvent` を canvas と window の両方へ送る。押しっぱなしは keydown と keyup の間を空ける。
 - ブラウザでボタンを押すときは、先にマウスを動かしてからクリックする。動かさないと押せない。
