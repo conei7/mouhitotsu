@@ -25,6 +25,7 @@
 //   {type:'touch', on:true}                       画面上のボタンを出す
 //   {type:'mute', on:true}                        音を止める（エディタへ戻っている間）
 // ?live=1 を付けると、GitHub にある最新のマップを読んでから始める。
+// 家のサーバー（tools/web/server）から開いたときは、いつもサーバーにあるマップで始める。
 var REPO = 'conei7/mouhitotsu', BRANCH = 'proto/surface-gravity', MAPS = 'Assets/Maps/';
 var canvas = document.getElementById('unity-canvas');
 var params = new URLSearchParams(location.search);
@@ -56,6 +57,22 @@ window.addEventListener('message', function (e) {
   if (e.origin !== location.origin) return;   // 同じ場所のページからだけ受け取る
   handle(e.data);
 });
+
+async function loadServer() {
+  // 同じ場所に保存用のサーバーがあれば、そこのマップを使う。無ければ何もしない
+  var h = await fetch('api/health', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  if (!h || !h.ok) return false;
+  var d = await (await fetch('api/maps', { cache: 'no-store' })).json();
+  if (!d.files || !d.files['catalog.json']) return false;
+  var catalog = JSON.parse(d.files['catalog.json']);
+  var text = function (f) { if (!(f in d.files)) throw new Error(f); return d.files[f].replace(/\r/g, ''); };
+  catalog.worlds.forEach(function (w) {
+    if (w.hub) w.hubMap = text(w.hub);
+    w.stages.forEach(function (s) { s.map = text(s.file); });
+  });
+  handle({ type: 'catalog', catalog: catalog });
+  return true;
+}
 
 async function loadLive() {
   var note = document.getElementById('note');
@@ -95,6 +112,7 @@ script.onload = function () {
       queue.forEach(function (q) { u.SendMessage('GameManager', q[0], q[1]); });
       queue = [];
       if (window.parent !== window) window.parent.postMessage({ type: 'ready' }, location.origin);
+      if (params.get('embed') !== '1' && params.get('live') !== '1') loadServer().catch(function (e) { document.getElementById('note').textContent = 'サーバーのマップを読めませんでした: ' + e.message; });
       if (params.get('live') === '1') loadLive().catch(function (e) { document.getElementById('note').textContent = '最新のマップを読めませんでした: ' + e.message; });
       canvas.focus();
     })
