@@ -78,6 +78,8 @@ GitHub Pages（`gh-pages` ブランチ）に置くページの元。`bash tools/
 
 こちらでマップを直したら、先に `pull` する。その後に `python tools/web/sbc_sync.py push` で送る。
 取り込んでいない保存がサーバーにあると、`push` は止まる。
+`pull` は手元で直してまだ送っていない面を上書きせず、そのまま残す。
+同じ面が手元とサーバーの両方で直されていたら、`pull` は止まる。どちらを残すかを作者に聞く。
 
 ### GitHub Pages のエディタ
 
