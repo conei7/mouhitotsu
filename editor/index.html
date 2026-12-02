@@ -540,9 +540,10 @@ function check() {
     if (count('S') !== 1) notes.push('初めの場所（S）を1つ置いてください');
     if (count('G') < 1) notes.push('ゴール（G）がありません');
   }
-  // ゲームは面の外を扱わない。外側の1周が壁でないと、そこから外へ出られてしまう
+  // ゲームは面の外を扱わない。外側の1周が閉じていないと、そこから外へ出られてしまう。
+  // トゲ（X）と落下（_）は触れたら終わりなので、壁と同じく閉じていると数える。箱はすり抜けて外へ落ちる
   const edge = rows[0].concat(rows[h - 1], rows.map(r => r[0]), rows.map(r => r[w - 1]));
-  if (edge.some(c => c !== '#')) notes.push('外側を壁で閉じてください');
+  if (edge.some(c => !'#X_'.includes(c))) notes.push('外側を壁かトゲで閉じてください');
   const changed = changedFiles().length;
   const size = `${w}×${h}${w + h > 36 ? '　カメラが追う' : ''}`;
   status(notes.length ? notes.join(' / ') : `${size}${changed ? '　未保存 ' + changed + ' 件' : ''}`, notes.length > 0);
