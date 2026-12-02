@@ -172,16 +172,22 @@ async function loadServer() {
   original['catalog.json'] = serializeCatalog(cat);
   catalog = cat; baseRev = d.rev;
 }
-async function saveServer(files) {
+function saveRequest(files, note) {
   const headers = { 'Content-Type': 'application/json' };
   if (localStorage.getItem(KEY)) headers['X-Gpp-Key'] = localStorage.getItem(KEY);
-  const r = await fetch('../api/save', { method: 'POST', headers,
-    body: JSON.stringify({ base: baseRev, note: 'editor', files: files.map(f => ({ path: f.path, content: f.content === null ? null : (f.content.endsWith('\n') ? f.content : f.content + '\n') })) }) });
+  return { method: 'POST', headers,
+    body: JSON.stringify({ base: baseRev, note, files: files.map(f => ({ path: f.path, content: f.content === null ? null : (f.content.endsWith('\n') ? f.content : f.content + '\n') })) }) };
+}
+async function saveServer(files) {
+  const r = await fetch('../api/save', saveRequest(files, 'editor'));
   const d = await r.json().catch(() => ({}));
   if (r.status === 409) { const e = new Error('ほかの端末の保存とぶつかりました。直した所は端末に残っています。もう一度「保存」を押してください'); e.conflict = true; throw e; }
   if (r.status === 401) { const e = new Error('この端末はまだ外から保存できません。直した所は端末に残っています'); e.unpaired = true; throw e; }
   if (!r.ok) throw new Error(d.error || r.status);
+  // 版が2つ以上進んでいたら、間にほかの端末（やこちらの push）が保存している。呼んだ側で合わせる
+  const others = d.rev > baseRev + 1;
   baseRev = d.rev;
+  return others;
 }
 
 // サーバーが先に進んでいたら、サーバーの新しい内容と手元の編集を合わせる。手元で直した所は捨てない。
@@ -269,6 +275,28 @@ function saveDraft() {
   if (!catalog || discarding) return;   // 読み込めていないときに、前の下書きを空で上書きしない
   commitRows();
   try { localStorage.setItem(DRAFT, JSON.stringify({ baseSha, baseRev, catalog, original, wi, si })); } catch (e) { /* 入りきらないときは下書きなし */ }
+  scheduleAutoSave();
+}
+
+// 家のサーバーで開いたときは、手を止めたら自動で保存する。続けて直している間も10秒に1回は送る。
+// GitHub に保存するときは自動にしない。保存のたびに commit になるため
+//   手を止めて2秒たったら送る。止めずに直し続けても、直し始めから10秒で送る。続けて送るときは3秒あける
+let saving = false, autoTimer = null, lastSave = 0, firstDirty = 0;
+const AUTO_IDLE = 2000, AUTO_GAP = 10000, AUTO_MIN = 3000;
+function scheduleAutoSave() {
+  if (!server || !catalog || discarding) return;
+  const now = Date.now();
+  if (!firstDirty) firstDirty = now;
+  const due = Math.max(Math.min(now + AUTO_IDLE, firstDirty + AUTO_GAP), lastSave + AUTO_MIN);
+  clearTimeout(autoTimer);
+  autoTimer = setTimeout(() => { firstDirty = 0; if (changedFiles().length) save(true); }, Math.max(0, due - now));
+}
+// ページを閉じるときは、待たずに送るだけ送る。届かなくても下書きは端末に残る
+function flushOnLeave() {
+  if (!server || !catalog || discarding || saving) return;
+  const files = changedFiles();
+  if (!files.length) return;
+  try { fetch('../api/save', Object.assign(saveRequest(files, 'editor-leave'), { keepalive: true })); } catch (e) { /* 次に開いたときに送る */ }
 }
 function loadDraft() {
   try {
@@ -569,15 +597,18 @@ function changedFiles() {
   Object.keys(original).forEach(f => { if (!(f in now)) out.push({ path: f, content: null }); });
   return out;
 }
-async function save() {
+async function save(auto) {
   if (!server && !localStorage.getItem(TOKEN)) { openSheet('sheetMenu'); status('保存には GitHub のトークンが要ります', true); $('token').focus(); return; }
+  if (saving) { if (auto) scheduleAutoSave(); return; }
   let files = changedFiles();
-  if (!files.length) { status('変わった所はありません'); return; }
+  if (!files.length) { if (!auto) status('変わった所はありません'); return; }
+  saving = true;
   $('btnSave').disabled = true;
   try {
-    status('保存しています');
+    status(auto ? '自動で保存しています' : '保存しています');
     if (server) {
-      try { await saveServer(files); }
+      let others = false;
+      try { others = await saveServer(files); }
       catch (e) {
         // ほかの端末が先に保存していた。サーバーの新しい内容と手元の編集を合わせて、もう一度送る
         if (!e.conflict) throw e;
@@ -588,8 +619,9 @@ async function save() {
         await saveServer(files);
       }
       files.forEach(f => { if (f.content === null) delete original[f.path]; else original[f.path] = f.content; });
+      if (others) await mergeLatest();     // ほかの保存で変わった面を、手元にも映す
       saveDraft();
-      status('保存しました（' + files.length + ' 件）');
+      status((auto ? '自動で保存しました' : '保存しました') + '（' + files.length + ' 件）');
       return;
     }
     const head = await gh('/branches/' + encodeURIComponent(BRANCH));
@@ -608,7 +640,11 @@ async function save() {
   } catch (e) {
     status('保存できませんでした: ' + e.message, true);
     if (e.unpaired) { localStorage.setItem(PENDING, '1'); saveDraft(); showPair(true); }
-  } finally { $('btnSave').disabled = false; }
+  } finally {
+    saving = false; lastSave = Date.now();
+    $('btnSave').disabled = false;
+    if (server && changedFiles().length) scheduleAutoSave();   // 保存している間に直した分と、失敗した分を後で送る
+  }
 }
 
 // ---------------------------------------------------------------- 試し遊び
@@ -674,7 +710,7 @@ function setPan(on) { panMode = on; $('btnPan').classList.toggle('on', on); }
 $('world').onchange = e => open(+e.target.value, 0);
 $('stageSel').onchange = e => open(wi, +e.target.value);
 $('btnPlay').onclick = play;
-$('btnSave').onclick = save;
+$('btnSave').onclick = () => save(false);
 $('btnMenu').onclick = () => { $('token').value = localStorage.getItem(TOKEN) || ''; $('mWorld').value = wi; openSheet('sheetMenu'); };
 $('btnPan').onclick = () => setPan(!panMode);
 $('btnUndo').onclick = () => { if (undo.length) { redo.push(state()); restore(undo.pop()); saveDraft(); } };
@@ -703,8 +739,9 @@ $('btnBack').onclick = backToEditor;
 window.addEventListener('resize', () => { if (resize()) fitView(); });
 window.addEventListener('beforeunload', saveDraft);
 // スマホはページを閉じるときに beforeunload が来ないことがある。隠れたときにも下書きを残す
-window.addEventListener('pagehide', saveDraft);
-document.addEventListener('visibilitychange', () => { if (document.hidden) saveDraft(); });
+window.addEventListener('pagehide', () => { saveDraft(); flushOnLeave(); });
+// スマホでほかのアプリへ移ったときも送っておく。戻らずに閉じられることがあるため
+document.addEventListener('visibilitychange', () => { if (document.hidden) { saveDraft(); if (server && changedFiles().length) save(true); } });
 
 // 外から保存できるようにする流れ。外のエディタ → 家の Wi-Fi のエディタ（#pair）→ 合言葉の付いた外のエディタ（#k=）
 // 外のエディタの下書きは、外の URL の側に残っている。戻ったら、保存できなかった分を送る

@@ -30,7 +30,7 @@ PORT = int(os.environ.get('PORT', '8000'))
 PUBLIC = os.environ.get('PUBLIC_ORIGIN', '').rstrip('/')   # 外から開くときの場所。無ければ外には出していない
 HOME = os.environ.get('HOME_ORIGIN', '').rstrip('/')       # 家の Wi-Fi から開くときの場所。外のエディタが登録へ案内するのに使う
 OPEN = os.environ.get('REMOTE_SAVE', '') == 'open'         # 外からの保存に合言葉を求めない
-REMOTE_PER_HOUR = 120                                       # 外からの保存を1時間に受ける数
+REMOTE_PER_HOUR = 600                                       # 外からの保存を1時間に受ける数。エディタは自動で保存するので多めにする
 remote_saves = []                                           # 外から受けた保存の時刻
 KEY = DATA / 'key.txt'
 MAPS = DATA / 'maps'

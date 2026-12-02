@@ -38,7 +38,7 @@
 - ステージを足すときは、先に `tools/stage_check` で解けることと抜け道がないことを確かめる。
 - マップは `tools/stage_check` のスクリプトが書き出す。マップを直すときはスクリプトのほうを直す。
 - 作者がブラウザのエディタで直した面（`catalog.json` の `edited`）は別。スクリプトは上書きしない。こちらで勝手に直さない。
-- 作者の保存は家のサーバーに入る。`python tools/web/sbc_sync.py pull` で `Assets/Maps` へ写す。
+- 作者の保存は家のサーバーに入る。エディタは直したら自動で保存するので、直しかけの面も入っている。`python tools/web/sbc_sync.py pull` で `Assets/Maps` へ写す。
 - 写したら Editor のメニュー「Mouhitotsu/面の一覧を JSON から取り込む」を実行する。
 - こちらでマップを直したら `pull` する。その後に `python tools/web/sbc_sync.py push` で送る。送らないと作者のエディタに出ない。
 - 作者がエディタで直している最中に `push` すると、作者の保存とぶつかる。エディタは合わせて保存し直すが、作者が直していると言っている間は送らずに待つ。
