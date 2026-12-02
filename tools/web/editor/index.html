@@ -178,10 +178,63 @@ async function saveServer(files) {
   const r = await fetch('../api/save', { method: 'POST', headers,
     body: JSON.stringify({ base: baseRev, note: 'editor', files: files.map(f => ({ path: f.path, content: f.content === null ? null : (f.content.endsWith('\n') ? f.content : f.content + '\n') })) }) });
   const d = await r.json().catch(() => ({}));
-  if (r.status === 409) throw new Error('ほかの端末で先に直されています（' + (d.paths || []).join('、') + '）。メニューの「読み直す」をしてください');
+  if (r.status === 409) { const e = new Error('ほかの端末の保存とぶつかりました。直した所は端末に残っています。もう一度「保存」を押してください'); e.conflict = true; throw e; }
   if (r.status === 401) { const e = new Error('この端末はまだ外から保存できません。直した所は端末に残っています'); e.unpaired = true; throw e; }
   if (!r.ok) throw new Error(d.error || r.status);
   baseRev = d.rev;
+}
+
+// サーバーが先に進んでいたら、サーバーの新しい内容と手元の編集を合わせる。手元で直した所は捨てない。
+//   マップ: 手元で直していないものはサーバーのものにする。両方で直したものは手元を残す（保存すると、サーバーの前の内容は history に入る）
+//   一覧: 面ごとに項目を比べ、手元で変えていない項目はサーバーのものにする。サーバーで足された面は足す
+//   並び: 手元で並べ替えていなければ、サーバーの並びにする
+// 合わせた後は、読み込んだときの内容（original）と版（baseRev）をサーバーの今にそろえる
+async function mergeLatest() {
+  commitRows();
+  const r = await fetch('../api/maps', { cache: 'no-store' });
+  if (!r.ok) throw new Error('サーバーが ' + r.status + ' を返した');
+  const d = await r.json();
+  const theirs = {};
+  Object.keys(d.files).forEach(f => { if (f.endsWith('.txt')) theirs[f] = clean(d.files[f]); });
+  const tCat = JSON.parse(d.files['catalog.json']), bCat = JSON.parse(original['catalog.json']);
+  const shownId = current() ? current().id : null, shownBefore = si < 0 ? world().hubMap : current() && current().map;
+  const find = (list, id) => list.find(s => s.id === id);
+  catalog.worlds.forEach((w, i) => {
+    const bw = bCat.worlds[i], tw = tCat.worlds[i];
+    if (!bw || !tw || bw.hub !== w.hub || tw.hub !== w.hub) return;
+    w.stages.forEach(s => {
+      const b = find(bw.stages, s.id), t = find(tw.stages, s.id);
+      if (b && t) ['hint', 'hintAfterSwitch', 'hintUntilOverview', 'theme', 'edited'].forEach(k => { if (s[k] === b[k]) s[k] = t[k]; });
+    });
+    tw.stages.forEach(t => {
+      if (!find(bw.stages, t.id) && !find(w.stages, t.id) && t.file in theirs) w.stages.push(Object.assign({}, t, { map: theirs[t.file] }));
+    });
+    const ids = (list, other) => list.filter(s => find(other, s.id)).map(s => s.id).join(',');
+    const mineOnly = w.stages.some(s => !find(bw.stages, s.id) && !find(tw.stages, s.id));
+    if (!mineOnly && ids(w.stages, bw.stages) === ids(bw.stages, w.stages)) {
+      const pos = id => { const k = tw.stages.findIndex(s => s.id === id); return k < 0 ? w.stages.length + 1e6 : k; };
+      w.stages.sort((a, b) => pos(a.id) - pos(b.id));
+    }
+    renumber(w);
+  });
+  const adopt = (path, mine, set) => {
+    if (!(path in theirs) || theirs[path] === original[path]) return;
+    if (mine === original[path]) set(theirs[path]);
+    original[path] = theirs[path];
+  };
+  catalog.worlds.forEach(w => {
+    if (w.hub) adopt(w.hub, w.hubMap, t => { w.hubMap = t; });
+    w.stages.forEach(s => adopt(s.file, s.map, t => { s.map = t; }));
+  });
+  original['catalog.json'] = serializeCatalog(tCat);
+  Object.keys(original).forEach(f => { if (f !== 'catalog.json' && !(f in theirs)) delete original[f]; });
+  baseRev = d.rev;
+  // 映している面がサーバーのものに替わったら、映し直す。並びが変わっても同じ面を映す
+  const k = shownId ? world().stages.findIndex(s => s.id === shownId) : -1;
+  const now = si < 0 ? world().hubMap : (k >= 0 ? world().stages[k].map : null);
+  if (k >= 0) si = k;
+  if (now !== shownBefore) { rows = []; open(wi, si); } else fillSelectors();
+  saveDraft();
 }
 
 async function loadRemote() {
@@ -517,13 +570,22 @@ function changedFiles() {
 }
 async function save() {
   if (!server && !localStorage.getItem(TOKEN)) { openSheet('sheetMenu'); status('保存には GitHub のトークンが要ります', true); $('token').focus(); return; }
-  const files = changedFiles();
+  let files = changedFiles();
   if (!files.length) { status('変わった所はありません'); return; }
   $('btnSave').disabled = true;
   try {
     status('保存しています');
     if (server) {
-      await saveServer(files);
+      try { await saveServer(files); }
+      catch (e) {
+        // ほかの端末が先に保存していた。サーバーの新しい内容と手元の編集を合わせて、もう一度送る
+        if (!e.conflict) throw e;
+        status('ほかの端末の保存と合わせています');
+        await mergeLatest();
+        files = changedFiles();
+        if (!files.length) { status('保存しました（サーバーと同じ内容でした）'); return; }
+        await saveServer(files);
+      }
       files.forEach(f => { if (f.content === null) delete original[f.path]; else original[f.path] = f.content; });
       saveDraft();
       status('保存しました（' + files.length + ' 件）');
@@ -626,9 +688,14 @@ $('mMove').onclick = () => { moveToWorld(+$('mWorld').value); $('sheetMenu').cla
 $('mDel').onclick = () => { deleteStage(); $('sheetMenu').classList.remove('open'); };
 $('mPlayAll').onclick = () => { $('sheetMenu').classList.remove('open'); playAll(); };
 $('mReload').onclick = async () => {
-  if (changedFiles().length && !confirm('保存していない編集は消えます。読み直しますか？')) return;
+  // 家のサーバーでは、直しかけを捨てずにサーバーの新しい内容と合わせる。捨てたいときは「この端末の下書きを捨てる」を使う
+  const keep = server && changedFiles().length;
+  if (!keep && changedFiles().length && !confirm('保存していない編集は消えます。読み直しますか？')) return;
   $('sheetMenu').classList.remove('open');
-  try { rows = []; await loadRemote(); open(wi, si); saveDraft(); } catch (e) { status('読めませんでした: ' + e.message, true); }
+  try {
+    if (keep) { await mergeLatest(); status('サーバーの新しい内容に、直しかけを合わせました'); }
+    else { rows = []; await loadRemote(); open(wi, si); saveDraft(); }
+  } catch (e) { status('読めませんでした: ' + e.message, true); }
 };
 $('mDiscard').onclick = () => { if (confirm('この端末の下書きを捨てて、読み直します。')) { discarding = true; localStorage.removeItem(DRAFT); location.reload(); } };
 $('btnBack').onclick = backToEditor;
@@ -681,7 +748,7 @@ $('mPair').onclick = async () => {
     else if (server && h.rev !== baseRev) {
       // サーバーのほうが新しい。手元に直しかけが無ければ、黙って読み直す
       if (!changedFiles().length) { rows = []; await loadRemote(); if (!world() || si >= world().stages.length) { wi = 0; si = 0; } }
-      else setTimeout(() => status('サーバーのマップが新しくなっています。保存するか、読み直してください', true), 0);
+      else { await mergeLatest(); setTimeout(() => status('サーバーの新しい内容に、この端末の直しかけを合わせました'), 0); }
     }
     resize();
     open(wi, si);

@@ -35,6 +35,7 @@ remote_saves = []                                           # 外から受けた
 KEY = DATA / 'key.txt'
 MAPS = DATA / 'maps'
 HISTORY = DATA / 'history'
+REJECTED = DATA / 'rejected'    # ぶつかって断った保存の中身
 STATE = DATA / 'state.json'
 PATH_OK = re.compile(r'^[A-Za-z0-9_\-]+(/[A-Za-z0-9_\-]+)*\.(txt|json)$')
 MAX_BODY = 4 * 1024 * 1024
@@ -73,6 +74,15 @@ def all_maps():
     return out
 
 
+def keep_rejected(body):
+    """ぶつかって断った保存も、中身を rejected に残す。断った後に端末の側で消えても取り戻せる。新しい50件だけ残す"""
+    REJECTED.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
+    (REJECTED / (stamp + '.json')).write_text(json.dumps(body, ensure_ascii=False), encoding='utf-8')
+    for old in sorted(REJECTED.glob('*.json'))[:-50]:
+        old.unlink()
+
+
 def apply_save(body):
     files = body.get('files')
     if not isinstance(files, list) or not files or len(files) > MAX_FILES:
@@ -89,6 +99,7 @@ def apply_save(body):
         if isinstance(base, int) and not body.get('force'):
             late = [f['path'] for f in files if state['changed'].get(f['path'], 0) > base]
             if late:
+                keep_rejected(body)
                 return 409, {'error': 'ほかの端末で先に直されている', 'paths': late, 'rev': state['rev']}
         rev = state['rev'] + 1
         stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-%05d' % rev
