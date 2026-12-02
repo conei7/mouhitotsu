@@ -7,6 +7,7 @@ JUMP_H=3.0; T_APEX=0.36; JUMP_D=6.0
 GR=2*JUMP_H/(T_APEX*T_APEX); JUMP=2*JUMP_H/T_APEX; MOVE=JUMP_D/(2*T_APEX)
 ZJUMP=9.0; MINV=3.0; BOOST=1.1; MAXFALL=24.0; CORNER=0.3
 SPIKE_HALF=0.5
+FALL_HALF=0.5       # 落下（_）の当たり判定（FallZone.prefab のコライダー 1）。トゲと同じく触れたら終わり
 SLOW=0.25           # Shift を押している間の歩く速さの倍率（GameTuning.slowMultiplier）
 BOX_HALF=0.5        # 箱は1マスちょうど
 BTN_HALF=0.4        # ボタンの当たり判定（WallButton.prefab のコライダー 0.8）
@@ -42,7 +43,7 @@ def rect_gap(o,d,dist,hs,rects):
 
 class World:
     def __init__(s,text):
-        rows=text.rstrip('\n').split('\n'); s.H=len(rows); s.solid=set(); s.sw={}; s.spikes=set(); s.goal=None; s.start=None
+        rows=text.rstrip('\n').split('\n'); s.H=len(rows); s.solid=set(); s.sw={}; s.spikes=set(); s.falls=set(); s.goal=None; s.start=None
         s.boxes=[]; s.buttons={}; s.toggle={}
         for r,line in enumerate(rows):
             for x,c in enumerate(line):
@@ -50,6 +51,7 @@ class World:
                 if c=='#': s.solid.add((x,y))
                 elif c in DIRV: s.sw[(x,y)]=c
                 elif c=='X': s.spikes.add((x,y))
+                elif c=='_': s.falls.add((x,y))
                 elif c=='G': s.goal=(x,y)
                 elif c=='S': s.start=(x,y)
                 elif c=='B': s.boxes.append((float(x),float(y)))
@@ -260,6 +262,7 @@ class P:
             for c in list(s.pend):
                 if not s.occupied(c): s.pend.discard(c)
         if any(abs(s.pos[0]-c[0])<HALF+SPIKE_HALF and abs(s.pos[1]-c[1])<HALF+SPIKE_HALF for c in s.w.spikes): s.dead=True
+        if any(abs(s.pos[0]-c[0])<HALF+FALL_HALF and abs(s.pos[1]-c[1])<HALF+FALL_HALF for c in s.w.falls): s.dead=True
         if s.w.goal and s.touch(s.w.goal): s.won=True
 def solve(name,text,plan,maxt=30,verbose=False):
     """plan: [(条件 lambda p, 動作)] を順に1回ずつ実行。動作は ('h',±1/0) / ('jump',diag)"""
