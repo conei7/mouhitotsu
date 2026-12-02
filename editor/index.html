@@ -9,6 +9,13 @@
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, sans-serif; overflow: hidden; }
+  /* スマホ: 引っぱって読み直す・長押しで文字を選ぶ・2回たたいて拡大する、のどれも起こさない。
+     iPhone の Safari は user-scalable=no を聞かないので、ボタンには manipulation を付ける */
+  html, body { overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  body, body * { touch-action: manipulation; }
+  input, textarea { -webkit-user-select: text; user-select: text; }
+  /* 切り欠きと画面の下の線に、ボタンが隠れないようにする */
+  #app { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
   button, select, input, textarea { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
   button { cursor: pointer; white-space: nowrap; }
   button:active { background: var(--line); }
@@ -28,7 +35,7 @@
   #tools button { flex: 0 0 auto; }
   .sheet { position: fixed; inset: 0; background: rgba(5, 7, 16, .8); display: none; align-items: flex-end; justify-content: center; z-index: 10; }
   .sheet.open { display: flex; }
-  .sheet > div { background: var(--panel); width: min(560px, 100%); max-height: 86%; overflow: auto; border-radius: 14px 14px 0 0; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .sheet > div { background: var(--panel); width: min(560px, 100%); max-height: 86%; overflow: auto; border-radius: 14px 14px 0 0; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
   .sheet h2 { margin: 0; font-size: 16px; }
   .sheet label { display: flex; flex-direction: column; gap: 4px; color: var(--dim); font-size: 13px; }
   .sheet textarea { min-height: 70px; resize: vertical; }
@@ -37,7 +44,7 @@
   #play { position: fixed; inset: 0; background: #000; display: none; z-index: 20; }
   #play.open { display: block; }
   #play iframe { width: 100%; height: 100%; border: 0; }
-  #play button { position: absolute; left: 8px; top: 8px; z-index: 21; opacity: .85; }
+  #play button { position: absolute; left: calc(8px + env(safe-area-inset-left)); top: calc(8px + env(safe-area-inset-top)); z-index: 21; opacity: .85; }
   small { color: var(--dim); }
   /* 横向きのスマホは縦が狭い。下の2段を1段にまとめ、上の状況の行も同じ段に入れる */
   @media (max-height: 520px) {
@@ -221,6 +228,7 @@ function serializeCatalog(cat) {
 }
 
 function saveDraft() {
+  if (!catalog) return;   // 読み込めていないときに、前の下書きを空で上書きしない
   commitRows();
   try { localStorage.setItem(DRAFT, JSON.stringify({ baseSha, baseRev, catalog, original, wi, si })); } catch (e) { /* 入りきらないときは下書きなし */ }
 }
@@ -266,10 +274,17 @@ function open(w, s) {
 
 // ---------------------------------------------------------------- 描く
 const cv = $('grid'), ctx = cv.getContext('2d');
+let shownW = 0, shownH = 0;   // 前に合わせたときの地図の場所の大きさ
+// 幅が変わった（向きを変えた）ときは true を返す。そのときだけ全体を映し直す。
+// スマホではキーボードやアドレスバーで高さだけがよく変わる。そのたびに映し直すと、拡大した所から戻されてしまう
 function resize() {
   const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  const turned = !shownW || Math.abs(r.width - shownW) > 1;
+  if (!turned) view.y += (r.height - shownH) / 2;
+  shownW = r.width; shownH = r.height;
   cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
   draw();
+  return turned;
 }
 function fitView() {
   const r = cv.getBoundingClientRect();
@@ -318,6 +333,9 @@ const pointers = new Map();
 let painting = false, eraseStroke = false, gesture = null;
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('pointerdown', e => {
+  // 指を離した知らせが届かないことがある。前の指が残っていると、1本で触っても2本の扱いになり、それきり塗れなくなる。
+  // 新しく触り始めた（最初の指）なら、残っている指は捨てる
+  if (e.isPrimary && pointers.size) { if (painting) { check(); saveDraft(); } pointers.clear(); painting = false; gesture = null; }
   cv.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pointers.size === 2) {
@@ -357,6 +375,9 @@ function endPointer(e) {
 }
 cv.addEventListener('pointerup', endPointer);
 cv.addEventListener('pointercancel', endPointer);
+cv.addEventListener('lostpointercapture', endPointer);
+// iPhone の Safari は、ボタンの上で指2本でつまむとページごと拡大する。地図の拡大は上の pointer で受けるので、ページの拡大は止める
+['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault()));
 // ホイールとノートパソコンのパッド
 //   パッドでつまむ・Ctrl+ホイール   拡大（少しずつ）
 //   パッドの2本指で滑らせる          動かす
@@ -520,13 +541,25 @@ window.addEventListener('message', e => {
   if (e.data.type !== 'ready') return;
   gameReady = true;
   if (pending) { $('game').contentWindow.postMessage(pending, location.origin); pending = null; }
+  if (!$('play').classList.contains('open')) backToEditor();   // 読み込み中に編集へ戻っていた
 });
+// 編集に戻ってもゲームは裏で動き続け、同じ主スレッドを使う。スマホではエディタが重くなるので、戻ったら止める
+function gameLoop(run) {
+  try { const m = $('game').contentWindow.unityInstance.Module; if (run) m.resumeMainLoop(); else m.pauseMainLoop(); }
+  catch (e) { /* まだ読み込み中 */ }
+}
 function sendToGame(msg) {
   $('play').classList.add('open');
   const touch = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
   if (!$('game').src) $('game').src = '../index.html?embed=1' + (touch ? '&touch=1' : '');
-  if (gameReady) { $('game').contentWindow.postMessage({ type: 'mute', on: false }, location.origin); $('game').contentWindow.postMessage(msg, location.origin); } else pending = msg;
+  if (gameReady) { gameLoop(true); $('game').contentWindow.postMessage({ type: 'mute', on: false }, location.origin); $('game').contentWindow.postMessage(msg, location.origin); } else pending = msg;
   $('game').focus();
+}
+function backToEditor() {
+  $('play').classList.remove('open');
+  $('game').contentWindow.postMessage({ type: 'mute', on: true }, location.origin);
+  // 音を止める知らせがゲームに届いて効くまで、少しだけ動かしておく
+  setTimeout(() => { if (!$('play').classList.contains('open')) gameLoop(false); }, 300);
 }
 function play() {
   commitRows();
@@ -594,9 +627,12 @@ $('mReload').onclick = async () => {
   try { rows = []; await loadRemote(); open(wi, si); saveDraft(); } catch (e) { status('読めませんでした: ' + e.message, true); }
 };
 $('mDiscard').onclick = () => { if (confirm('この端末の下書きを捨てて、読み直します。')) { localStorage.removeItem(DRAFT); location.reload(); } };
-$('btnBack').onclick = () => { $('play').classList.remove('open'); $('game').contentWindow.postMessage({ type: 'mute', on: true }, location.origin); };
-window.addEventListener('resize', () => { resize(); fitView(); });
+$('btnBack').onclick = backToEditor;
+window.addEventListener('resize', () => { if (resize()) fitView(); });
 window.addEventListener('beforeunload', saveDraft);
+// スマホはページを閉じるときに beforeunload が来ないことがある。隠れたときにも下書きを残す
+window.addEventListener('pagehide', saveDraft);
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveDraft(); });
 
 $('mPair').onclick = async () => {
   // 家の中から開いたときだけ、合言葉の入った外用の URL をもらえる。開くとその端末に合言葉が残る
