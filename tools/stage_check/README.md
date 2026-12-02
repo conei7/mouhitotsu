@@ -108,3 +108,4 @@ python tools/stage_check/search.py --drop-each Assets/Maps/World2/2-5.txt
 
 箱のある面では `--drop-each`（箱を外して探し直す方法）が当てにならない。
 箱が無いと重力を戻す人がいなくなり、壁を歩いて上がれてしまう。
+- `route.py` は作者の想定解（`routes/` の下の印を書いた絵）どおりに、区間ごとに通れるかを見る。一番短い解き方が印を通らなければ、近道の疑いとして出す。
