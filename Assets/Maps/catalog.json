@@ -14,7 +14,7 @@
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "歩いて跳べば着く。失敗する所が無い",
-                    "edited": false
+                    "edited": true
                 },
                 {
                     "id": "w1_1_2",
@@ -25,7 +25,7 @@
                     "hintAfterSwitch": false,
                     "hintUntilOverview": true,
                     "theme": "上へ進む面もある。落ちても1つ下へ戻るだけ",
-                    "edited": false
+                    "edited": true
                 },
                 {
                     "id": "w1_1_3",
@@ -39,19 +39,41 @@
                     "edited": false
                 },
                 {
-                    "id": "w1_1_4",
+                    "id": "w1_1_9",
                     "name": "1-4",
+                    "file": "World1/1-9.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "ゴールは足の下。道順を先に読んで、行って戻る",
+                    "edited": true
+                },
+                {
+                    "id": "w1_1_8",
+                    "name": "1-5",
+                    "file": "World1/1-8.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "降りる前に下の階を読む。穴ごとに降り方が違う",
+                    "edited": false
+                },
+                {
+                    "id": "w1_1_4",
+                    "name": "1-6",
                     "file": "World1/1-4.txt",
                     "map": "",
                     "hint": "[Shift] Slow",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "急ぐと通り過ぎる。Shift でゆっくり降りる",
-                    "edited": false
+                    "edited": true
                 },
                 {
                     "id": "w1_1_5",
-                    "name": "1-5",
+                    "name": "1-7",
                     "file": "World1/1-5.txt",
                     "map": "",
                     "hint": "",
@@ -62,7 +84,7 @@
                 },
                 {
                     "id": "w1_1_6",
-                    "name": "1-6",
+                    "name": "1-8",
                     "file": "World1/1-6.txt",
                     "map": "",
                     "hint": "",
@@ -73,35 +95,13 @@
                 },
                 {
                     "id": "w1_1_7",
-                    "name": "1-7",
+                    "name": "1-9",
                     "file": "World1/1-7.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "一歩ずつが賭け。踏み外すと登り直す",
-                    "edited": false
-                },
-                {
-                    "id": "w1_1_8",
-                    "name": "1-8",
-                    "file": "World1/1-8.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "降りる前に下の階を読む。穴ごとに降り方が違う",
-                    "edited": false
-                },
-                {
-                    "id": "w1_1_9",
-                    "name": "1-9",
-                    "file": "World1/1-9.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "ゴールは足の下。道順を先に読んで、行って戻る",
+                    "theme": "右へ走る。穴とトゲが少しずつ大きくなる。広い穴は高い所から跳ぶ",
                     "edited": false
                 },
                 {
@@ -112,7 +112,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "ここまでの全部を1本の長い道で。新しいことは教えない。失敗がいちばん重い",
+                    "theme": "一歩ずつが賭け。踏み外すと塔の下まで落ちて登り直す",
                     "edited": false
                 }
             ]
