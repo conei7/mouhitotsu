@@ -643,7 +643,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) saveD
 function showPair(open) {
   const h = health;
   if (!h || !h.ok) return;
-  const can = h.remote ? !!h.home && (open || !localStorage.getItem(KEY)) : !!h.public;
+  // 外からの保存に合言葉が要らない設定（open）なら、登録は出さない
+  const can = !h.open && (h.remote ? !!h.home && (open || !localStorage.getItem(KEY)) : !!h.public);
   $('mPair').hidden = !can;
   $('pairNote').hidden = !(can && h.remote);
   if (open && can) { $('mWorld').value = wi; openSheet('sheetMenu'); $('pairNote').scrollIntoView({ block: 'center' }); }
