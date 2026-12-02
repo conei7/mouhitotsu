@@ -5,6 +5,8 @@
 #   そのほか     GitHub Pages に置いたゲームとエディタをそのまま配る（取り置きあり）
 # 家の Wi-Fi と Tailscale の中からは、そのまま保存できる。
 # Cloudflare を通って外から来た保存は、合言葉（X-Gpp-Key）が合うものだけ受ける。
+# ただし REMOTE_SAVE=open のときは、外からの保存も合言葉なしで受ける（作者が選んだ。2026-12-02）。
+# 何度も送られて履歴で場所が埋まらないよう、外からの保存は1時間の数に上限を置く。
 #   /api/pair    家の中からだけ呼べる。合言葉の入った公開エディタの URL を返す
 # 外のエディタは /api/health の home を見て、家の Wi-Fi のエディタ（#pair 付き）へ案内する。
 # そこで /api/pair を呼んで外のエディタへ戻り、止まっていた保存を送る。
@@ -27,6 +29,9 @@ UPSTREAM = os.environ.get('UPSTREAM', 'https://conei7.github.io/mouhitotsu').rst
 PORT = int(os.environ.get('PORT', '8000'))
 PUBLIC = os.environ.get('PUBLIC_ORIGIN', '').rstrip('/')   # 外から開くときの場所。無ければ外には出していない
 HOME = os.environ.get('HOME_ORIGIN', '').rstrip('/')       # 家の Wi-Fi から開くときの場所。外のエディタが登録へ案内するのに使う
+OPEN = os.environ.get('REMOTE_SAVE', '') == 'open'         # 外からの保存に合言葉を求めない
+REMOTE_PER_HOUR = 120                                       # 外からの保存を1時間に受ける数
+remote_saves = []                                           # 外から受けた保存の時刻
 KEY = DATA / 'key.txt'
 MAPS = DATA / 'maps'
 HISTORY = DATA / 'history'
@@ -166,7 +171,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = self.path.split('?', 1)[0].split('#', 1)[0]
         if path == '/api/health':
-            return self.send(200, {'ok': True, 'rev': load_state()['rev'], 'remote': self.remote(), 'public': PUBLIC, 'home': HOME})
+            return self.send(200, {'ok': True, 'rev': load_state()['rev'], 'remote': self.remote(), 'public': PUBLIC, 'home': HOME, 'open': OPEN})
         if path == '/api/pair':
             if self.remote():
                 return self.send(403, {'error': '家の Wi-Fi から開いたときだけ使える'})
@@ -208,8 +213,15 @@ class Handler(BaseHTTPRequestHandler):
         origin = self.headers.get('Origin')
         if origin and origin != PUBLIC and origin.split('://', 1)[-1] != self.headers.get('Host', ''):
             return self.send(403, {'error': 'このページからは保存できない'})
-        if self.remote() and not hmac.compare_digest(self.headers.get('X-Gpp-Key', ''), save_key()):
-            return self.send(401, {'error': '合言葉が合わない'})
+        if self.remote():
+            if not OPEN and not hmac.compare_digest(self.headers.get('X-Gpp-Key', ''), save_key()):
+                return self.send(401, {'error': '合言葉が合わない'})
+            with lock:
+                now = datetime.datetime.now().timestamp()
+                remote_saves[:] = [t for t in remote_saves if now - t < 3600]
+                if len(remote_saves) >= REMOTE_PER_HOUR:
+                    return self.send(429, {'error': '保存が続きすぎている。少し待ってから保存してください'})
+                remote_saves.append(now)
         try:
             size = int(self.headers.get('Content-Length', '0'))
         except ValueError:
