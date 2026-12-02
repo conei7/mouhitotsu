@@ -24,15 +24,16 @@
   button:disabled { opacity: .4; }
   #app { display: flex; flex-direction: column; height: 100%; }
   #top { display: flex; gap: 6px; padding: 6px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
-  #top select { min-width: 0; flex: 1 1 110px; }
+  #top select { min-width: 0; flex: 1 1 auto; }
   #status { flex: 1 1 100%; color: var(--dim); font-size: 13px; min-height: 18px; }
   #status.bad { color: var(--bad); }
   #stage { flex: 1; position: relative; min-height: 0; }
   #grid { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
-  #palette { display: flex; gap: 6px; padding: 6px; overflow-x: auto; border-top: 1px solid var(--line); }
-  #palette button { flex: 0 0 auto; min-width: 46px; height: 46px; padding: 0 8px; font-size: 18px; }
-  #tools { display: flex; gap: 6px; padding: 6px; overflow-x: auto; border-top: 1px solid var(--line); }
-  #tools button { flex: 0 0 auto; }
+  /* 塗るものは全部を一度に見せる。横へ送らないと出ないボタンを作らない */
+  #palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; padding: 6px; border-top: 1px solid var(--line); }
+  #palette button { height: 42px; padding: 0 4px; font-size: 17px; }
+  #tools { display: flex; gap: 6px; padding: 6px; border-top: 1px solid var(--line); }
+  #tools button { flex: 1 1 auto; }
   .sheet { position: fixed; inset: 0; background: rgba(5, 7, 16, .8); display: none; align-items: flex-end; justify-content: center; z-index: 10; }
   .sheet.open { display: flex; }
   .sheet > div { background: var(--panel); width: min(560px, 100%); max-height: 86%; overflow: auto; border-radius: 14px 14px 0 0; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
@@ -46,14 +47,14 @@
   #play iframe { width: 100%; height: 100%; border: 0; }
   #play button { position: absolute; left: calc(8px + env(safe-area-inset-left)); top: calc(8px + env(safe-area-inset-top)); z-index: 21; opacity: .85; }
   small { color: var(--dim); }
-  /* 横向きのスマホは縦が狭い。下の2段を1段にまとめ、上の状況の行も同じ段に入れる */
+  /* 横向きのスマホは縦が狭い。下のボタンは1つの並びにまとめて折り返し、上の状況の行も同じ段に入れる */
   @media (max-height: 520px) {
     #top { flex-wrap: nowrap; padding: 4px; }
-    #top select { flex: 1 1 90px; }
     #status { flex: 2 1 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    #bottom { display: flex; overflow-x: auto; border-top: 1px solid var(--line); }
-    #tools, #palette { border-top: 0; overflow: visible; padding: 4px; }
-    #palette button { height: 40px; min-width: 40px; font-size: 16px; }
+    #bottom { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-top: 1px solid var(--line); }
+    #tools, #palette { display: contents; }
+    #tools button { flex: 0 0 auto; }
+    #palette button { height: 38px; min-width: 38px; font-size: 16px; }
     button, select { padding: 6px 8px; }
   }
 </style>
@@ -75,30 +76,10 @@
     <button id="btnUndo">戻す</button>
     <button id="btnRedo">進む</button>
     <button id="btnFit">全体</button>
-    <button id="btnInfo">名前とテーマ</button>
-    <button id="btnSize">大きさ</button>
   </div>
   <div id="palette"></div>
   </div>
 </div>
-
-<div class="sheet" id="sheetInfo"><div>
-  <h2 id="infoTitle">面</h2>
-  <label>テーマ（この面で何をさせたいか）<textarea id="theme"></textarea></label>
-  <label>ヒント（画面に出す1行。言葉は使わず、[キー] と記号で書く）<input id="hint" maxlength="30" placeholder="[Space] ↑　[R] {restart}　[Tab] {overview}"></label>
-  <label class="row" style="flex-direction:row;align-items:center"><input type="checkbox" id="hintOverview" style="flex:0"> 全体を見るまでヒントを残す</label>
-  <button data-close>閉じる</button>
-</div></div>
-
-<div class="sheet" id="sheetSize"><div>
-  <h2>大きさ <small id="sizeNow"></small></h2>
-  <div class="row"><button data-size="top+">上に1行足す</button><button data-size="top-">上を1行消す</button></div>
-  <div class="row"><button data-size="bottom+">下に1行足す</button><button data-size="bottom-">下を1行消す</button></div>
-  <div class="row"><button data-size="left+">左に1列足す</button><button data-size="left-">左を1列消す</button></div>
-  <div class="row"><button data-size="right+">右に1列足す</button><button data-size="right-">右を1列消す</button></div>
-  <small>外枠の壁は残したまま、内側を広げたり縮めたりします。幅と高さの合計が36を超えると、カメラがプレイヤーを追います。</small>
-  <button data-close>閉じる</button>
-</div></div>
 
 <div class="sheet" id="sheetMenu"><div>
   <h2>面の並び</h2>
@@ -227,8 +208,9 @@ function serializeCatalog(cat) {
   return JSON.stringify(out, null, 4) + '\n';
 }
 
+let discarding = false;   // 下書きを捨てて読み直す途中。ページを離れるときの保存で、捨てた下書きを書き戻さない
 function saveDraft() {
-  if (!catalog) return;   // 読み込めていないときに、前の下書きを空で上書きしない
+  if (!catalog || discarding) return;   // 読み込めていないときに、前の下書きを空で上書きしない
   commitRows();
   try { localStorage.setItem(DRAFT, JSON.stringify({ baseSha, baseRev, catalog, original, wi, si })); } catch (e) { /* 入りきらないときは下書きなし */ }
 }
@@ -247,7 +229,7 @@ function fillSelectors() {
   $('mWorld').innerHTML = $('world').innerHTML;
   $('world').value = wi;
   const w = world();
-  $('stageSel').innerHTML = `<option value="-1">マップ部屋</option>` + w.stages.map((s, i) => `<option value="${i}">${s.name}${s.theme ? '　' + s.theme.slice(0, 14) : ''}</option>`).join('');
+  $('stageSel').innerHTML = `<option value="-1">マップ部屋</option>` + w.stages.map((s, i) => `<option value="${i}">${s.name}</option>`).join('');
   $('stageSel').value = si;
 }
 function renumber(w) { w.stages.forEach((s, i) => { s.name = label(w) + '-' + (i + 1); }); }
@@ -266,6 +248,7 @@ function open(w, s) {
   const lines = text.split('\n');
   const width = Math.max(...lines.map(l => l.length));
   rows = lines.map(l => l.padEnd(width, ' ').split(''));
+  org = { x: 0, y: 0 };
   undo = []; redo = [];
   fillSelectors();
   fitView();
@@ -300,6 +283,12 @@ function draw() {
   ctx.fillStyle = '#0d1020'; ctx.fillRect(0, 0, cv.width, cv.height);
   if (!rows.length) return;
   const s = view.s;
+  // 面の外にも薄いマスを描く。外へ塗れば、そこまで面が広がる
+  const W = cv.width / d, H = cv.height / d, gx = ((view.x % s) + s) % s, gy = ((view.y % s) + s) % s;
+  ctx.strokeStyle = '#1b2142'; ctx.lineWidth = 1; ctx.beginPath();
+  for (let x = gx; x < W; x += s) { ctx.moveTo(Math.round(x) + 0.5, 0); ctx.lineTo(Math.round(x) + 0.5, H); }
+  for (let y = gy; y < H; y += s) { ctx.moveTo(0, Math.round(y) + 0.5); ctx.lineTo(W, Math.round(y) + 0.5); }
+  ctx.stroke();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `600 ${Math.floor(s * 0.6)}px system-ui, sans-serif`;
   for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[y].length; x++) {
     const c = rows[y][x], px = view.x + x * s, py = view.y + y * s;
@@ -312,8 +301,43 @@ function cellAt(px, py) {
   const r = cv.getBoundingClientRect();
   return { x: Math.floor((px - r.left - view.x) / view.s), y: Math.floor((py - r.top - view.y) / view.s) };
 }
-function snapshot() { undo.push(rows.map(r => r.join('')).join('\n')); if (undo.length > 100) undo.shift(); redo = []; }
-function restore(text) { rows = text.split('\n').map(l => l.split('')); draw(); check(); }
+// 面の大きさは決めない。外へ塗れば広がり、外側の空いた行と列は塗り終えたときに詰める。
+// org は rows[0][0] が初めの位置から何マスずれたか。広げても詰めても、画面の上で絵が動かないように view も同じだけずらす
+let org = { x: 0, y: 0 };
+const MAX_SIDE = 200;
+function shift(dx, dy) { org.x += dx; org.y += dy; view.x += dx * view.s; view.y += dy * view.s; }
+function grow(cell) {
+  const w = rows[0].length, h = rows.length;
+  const left = Math.max(0, -cell.x), top = Math.max(0, -cell.y);
+  const right = Math.max(0, cell.x - (w - 1)), bottom = Math.max(0, cell.y - (h - 1));
+  if (!(left || top || right || bottom)) return cell;
+  if (w + left + right > MAX_SIDE || h + top + bottom > MAX_SIDE) return null;
+  const blank = n => new Array(n).fill(' ');
+  rows = rows.map(r => blank(left).concat(r, blank(right)));
+  for (let i = 0; i < top; i++) rows.unshift(blank(w + left + right));
+  for (let i = 0; i < bottom; i++) rows.push(blank(w + left + right));
+  shift(-left, -top);
+  return { x: cell.x + left, y: cell.y + top };
+}
+function trim() {
+  const emptyRow = y => rows[y].every(c => c === ' '), emptyCol = x => rows.every(r => r[x] === ' ');
+  let t = 0, b = rows.length - 1;
+  while (t < b && emptyRow(t)) t++;
+  while (b > t && emptyRow(b)) b--;
+  rows = rows.slice(t, b + 1);
+  let l = 0, r = rows[0].length - 1;
+  while (l < r && emptyCol(l)) l++;
+  while (r > l && emptyCol(r)) r--;
+  rows = rows.map(row => row.slice(l, r + 1));
+  shift(l, t);
+}
+const state = () => ({ t: rows.map(r => r.join('')).join('\n'), x: org.x, y: org.y });
+function snapshot() { undo.push(state()); if (undo.length > 100) undo.shift(); redo = []; }
+function restore(st) {
+  shift(st.x - org.x, st.y - org.y);
+  rows = st.t.split('\n').map(l => l.split(''));
+  draw(); check();
+}
 function brushChar() {
   if (brush === '0') return String(channel);
   if (brush === 'a') return String.fromCharCode(97 + channel);
@@ -321,7 +345,8 @@ function brushChar() {
   return brush;
 }
 function paint(cell, ch) {
-  if (cell.y < 0 || cell.y >= rows.length || cell.x < 0 || cell.x >= rows[0].length) return;
+  const inside = cell.y >= 0 && cell.y < rows.length && cell.x >= 0 && cell.x < rows[0].length;
+  if (!inside) { if (ch === ' ') return; cell = grow(cell); if (!cell) return; }
   if (rows[cell.y][cell.x] === ch) return;
   if (ch === 'S') rows.forEach(r => r.forEach((c, i) => { if (c === 'S') r[i] = ' '; }));   // 初めの場所は1つだけ
   rows[cell.y][cell.x] = ch;
@@ -335,7 +360,7 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('pointerdown', e => {
   // 指を離した知らせが届かないことがある。前の指が残っていると、1本で触っても2本の扱いになり、それきり塗れなくなる。
   // 新しく触り始めた（最初の指）なら、残っている指は捨てる
-  if (e.isPrimary && pointers.size) { if (painting) { check(); saveDraft(); } pointers.clear(); painting = false; gesture = null; }
+  if (e.isPrimary && pointers.size) { if (painting) endStroke(); pointers.clear(); painting = false; gesture = null; }
   cv.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pointers.size === 2) {
@@ -368,10 +393,11 @@ cv.addEventListener('pointermove', e => {
     paint(cellAt(e.clientX, e.clientY), eraseStroke ? ' ' : brushChar());
   }
 });
+function endStroke() { trim(); draw(); check(); saveDraft(); }
 function endPointer(e) {
   pointers.delete(e.pointerId);
   if (pointers.size < 2 && gesture && !gesture.pan) gesture = null;
-  if (pointers.size === 0) { if (painting) { check(); saveDraft(); } painting = false; gesture = null; }
+  if (pointers.size === 0) { if (painting) endStroke(); painting = false; gesture = null; }
 }
 cv.addEventListener('pointerup', endPointer);
 cv.addEventListener('pointercancel', endPointer);
@@ -429,27 +455,12 @@ function check() {
     if (count('S') !== 1) notes.push('初めの場所（S）を1つ置いてください');
     if (count('G') < 1) notes.push('ゴール（G）がありません');
   }
+  // ゲームは面の外を扱わない。外側の1周が壁でないと、そこから外へ出られてしまう
+  const edge = rows[0].concat(rows[h - 1], rows.map(r => r[0]), rows.map(r => r[w - 1]));
+  if (edge.some(c => c !== '#')) notes.push('外側を壁で閉じてください');
   const changed = changedFiles().length;
-  const size = `${w}×${h}（合計 ${w + h}${w + h > 36 ? '、カメラが追う' : ''}）`;
+  const size = `${w}×${h}${w + h > 36 ? '　カメラが追う' : ''}`;
   status(notes.length ? notes.join(' / ') : `${size}${changed ? '　未保存 ' + changed + ' 件' : ''}`, notes.length > 0);
-  $('sizeNow').textContent = size;
-}
-
-// ---------------------------------------------------------------- 大きさ
-function blankRow(w) { const r = new Array(w).fill(' '); r[0] = '#'; r[w - 1] = '#'; return r; }
-function resizeMap(op) {
-  const w = rows[0].length, h = rows.length;
-  snapshot();
-  // 外枠の1行1列は残す。内側のいちばん外の行や列を足し引きする
-  if (op === 'top+') rows.splice(1, 0, blankRow(w));
-  if (op === 'bottom+') rows.splice(h - 1, 0, blankRow(w));
-  if (op === 'top-' && h > 4) rows.splice(1, 1);
-  if (op === 'bottom-' && h > 4) rows.splice(h - 2, 1);
-  if (op === 'left+') rows.forEach((r, y) => r.splice(1, 0, y === 0 || y === h - 1 ? '#' : ' '));
-  if (op === 'right+') rows.forEach((r, y) => r.splice(w - 1, 0, y === 0 || y === h - 1 ? '#' : ' '));
-  if (op === 'left-' && w > 4) rows.forEach(r => r.splice(1, 1));
-  if (op === 'right-' && w > 4) rows.forEach(r => r.splice(w - 2, 1));
-  fitView(); check(); saveDraft();
 }
 
 // ---------------------------------------------------------------- 面の並び
@@ -573,7 +584,6 @@ function playAll() { commitRows(); sendToGame({ type: 'catalog', catalog }); }
 function openSheet(id) { document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open')); $(id).classList.add('open'); }
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.sheet').classList.remove('open'));
 document.querySelectorAll('.sheet').forEach(s => s.addEventListener('pointerdown', e => { if (e.target === s) s.classList.remove('open'); }));
-document.querySelectorAll('[data-size]').forEach(b => b.onclick = () => resizeMap(b.dataset.size));
 
 function buildPalette() {
   $('palette').innerHTML = '';
@@ -600,19 +610,9 @@ $('btnPlay').onclick = play;
 $('btnSave').onclick = save;
 $('btnMenu').onclick = () => { $('token').value = localStorage.getItem(TOKEN) || ''; $('mWorld').value = wi; openSheet('sheetMenu'); };
 $('btnPan').onclick = () => setPan(!panMode);
-$('btnUndo').onclick = () => { if (undo.length) { redo.push(rows.map(r => r.join('')).join('\n')); restore(undo.pop()); saveDraft(); } };
-$('btnRedo').onclick = () => { if (redo.length) { undo.push(rows.map(r => r.join('')).join('\n')); restore(redo.pop()); saveDraft(); } };
+$('btnUndo').onclick = () => { if (undo.length) { redo.push(state()); restore(undo.pop()); saveDraft(); } };
+$('btnRedo').onclick = () => { if (redo.length) { undo.push(state()); restore(redo.pop()); saveDraft(); } };
 $('btnFit').onclick = fitView;
-$('btnSize').onclick = () => openSheet('sheetSize');
-$('btnInfo').onclick = () => {
-  if (si < 0) { status('マップ部屋にはテーマとヒントがありません'); return; }
-  const s = current();
-  $('infoTitle').textContent = s.name; $('theme').value = s.theme || ''; $('hint').value = s.hint || ''; $('hintOverview').checked = !!s.hintUntilOverview;
-  openSheet('sheetInfo');
-};
-$('theme').oninput = e => { current().theme = e.target.value; saveDraft(); };
-$('hint').oninput = e => { current().hint = e.target.value; saveDraft(); };
-$('hintOverview').onchange = e => { current().hintUntilOverview = e.target.checked; saveDraft(); };
 $('token').onchange = e => { const v = e.target.value.trim(); if (v) localStorage.setItem(TOKEN, v); else localStorage.removeItem(TOKEN); };
 $('mUp').onclick = () => moveStage(-1);
 $('mDown').onclick = () => moveStage(1);
@@ -626,7 +626,7 @@ $('mReload').onclick = async () => {
   $('sheetMenu').classList.remove('open');
   try { rows = []; await loadRemote(); open(wi, si); saveDraft(); } catch (e) { status('読めませんでした: ' + e.message, true); }
 };
-$('mDiscard').onclick = () => { if (confirm('この端末の下書きを捨てて、読み直します。')) { localStorage.removeItem(DRAFT); location.reload(); } };
+$('mDiscard').onclick = () => { if (confirm('この端末の下書きを捨てて、読み直します。')) { discarding = true; localStorage.removeItem(DRAFT); location.reload(); } };
 $('btnBack').onclick = backToEditor;
 window.addEventListener('resize', () => { if (resize()) fitView(); });
 window.addEventListener('beforeunload', saveDraft);
