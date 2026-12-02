@@ -6,6 +6,8 @@
 # 家の Wi-Fi と Tailscale の中からは、そのまま保存できる。
 # Cloudflare を通って外から来た保存は、合言葉（X-Gpp-Key）が合うものだけ受ける。
 #   /api/pair    家の中からだけ呼べる。合言葉の入った公開エディタの URL を返す
+# 外のエディタは /api/health の home を見て、家の Wi-Fi のエディタ（#pair 付き）へ案内する。
+# そこで /api/pair を呼んで外のエディタへ戻り、止まっていた保存を送る。
 import datetime
 import hashlib
 import hmac
@@ -24,6 +26,7 @@ CACHE = Path(os.environ.get('CACHE_DIR', '/tmp/gpp-cache'))
 UPSTREAM = os.environ.get('UPSTREAM', 'https://conei7.github.io/mouhitotsu').rstrip('/')
 PORT = int(os.environ.get('PORT', '8000'))
 PUBLIC = os.environ.get('PUBLIC_ORIGIN', '').rstrip('/')   # 外から開くときの場所。無ければ外には出していない
+HOME = os.environ.get('HOME_ORIGIN', '').rstrip('/')       # 家の Wi-Fi から開くときの場所。外のエディタが登録へ案内するのに使う
 KEY = DATA / 'key.txt'
 MAPS = DATA / 'maps'
 HISTORY = DATA / 'history'
@@ -163,7 +166,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = self.path.split('?', 1)[0].split('#', 1)[0]
         if path == '/api/health':
-            return self.send(200, {'ok': True, 'rev': load_state()['rev'], 'remote': self.remote(), 'public': PUBLIC})
+            return self.send(200, {'ok': True, 'rev': load_state()['rev'], 'remote': self.remote(), 'public': PUBLIC, 'home': HOME})
         if path == '/api/pair':
             if self.remote():
                 return self.send(403, {'error': '家の Wi-Fi から開いたときだけ使える'})

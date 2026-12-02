@@ -95,6 +95,7 @@
   <small>保存には、mouhitotsu のリポジトリの Contents を読み書きできるトークンが要ります。入れなくても編集と試し遊びはできます。</small>
   </div>
   <small id="serverNote" hidden>保存は家のサーバーに入ります。トークンは要りません。</small>
+  <small id="pairNote" hidden>外から保存するには、家の Wi-Fi で下のボタンを一度押します。保存できなかった分も、そのとき送ります。</small>
   <button id="mPair" hidden>この端末を外でも使えるようにする</button>
   <div class="row"><button id="mReload">読み直す</button><button id="mDiscard">この端末の下書きを捨てる</button></div>
   <button data-close>閉じる</button>
@@ -111,6 +112,8 @@
 const REPO = 'conei7/mouhitotsu', BRANCH = 'proto/surface-gravity', MAPS = 'Assets/Maps/';
 const API = 'https://api.github.com/repos/' + REPO;
 const DRAFT = 'gpp-editor-draft-v1', TOKEN = 'gpp-editor-token', KEY = 'gpp-editor-key';
+const PENDING = 'gpp-editor-pending-save';   // 外から保存できなかった。登録が済んだら送る
+let health = null;                           // /api/health の返事
 
 const TILES = [
   ['#', '壁', '#3a4374'], [' ', '消す', '#141a33'], ['S', '初め', '#ffd166'], ['G', 'ゴール', '#5eead4'], ['X', 'トゲ', '#ff5d73'],
@@ -176,7 +179,7 @@ async function saveServer(files) {
     body: JSON.stringify({ base: baseRev, note: 'editor', files: files.map(f => ({ path: f.path, content: f.content === null ? null : (f.content.endsWith('\n') ? f.content : f.content + '\n') })) }) });
   const d = await r.json().catch(() => ({}));
   if (r.status === 409) throw new Error('ほかの端末で先に直されています（' + (d.paths || []).join('、') + '）。メニューの「読み直す」をしてください');
-  if (r.status === 401) throw new Error('この端末はまだ外から保存できません。家の Wi-Fi でエディタを開き、メニューの「この端末を外でも使えるようにする」を押してください');
+  if (r.status === 401) { const e = new Error('この端末はまだ外から保存できません。直した所は端末に残っています'); e.unpaired = true; throw e; }
   if (!r.ok) throw new Error(d.error || r.status);
   baseRev = d.rev;
 }
@@ -541,6 +544,7 @@ async function save() {
     status('保存しました（' + files.length + ' 件）');
   } catch (e) {
     status('保存できませんでした: ' + e.message, true);
+    if (e.unpaired) { localStorage.setItem(PENDING, '1'); saveDraft(); showPair(true); }
   } finally { $('btnSave').disabled = false; }
 }
 
@@ -634,22 +638,44 @@ window.addEventListener('beforeunload', saveDraft);
 window.addEventListener('pagehide', saveDraft);
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveDraft(); });
 
-$('mPair').onclick = async () => {
+// 外から保存できるようにする流れ。外のエディタ → 家の Wi-Fi のエディタ（#pair）→ 合言葉の付いた外のエディタ（#k=）
+// 外のエディタの下書きは、外の URL の側に残っている。戻ったら、保存できなかった分を送る
+function showPair(open) {
+  const h = health;
+  if (!h || !h.ok) return;
+  const can = h.remote ? !!h.home && (open || !localStorage.getItem(KEY)) : !!h.public;
+  $('mPair').hidden = !can;
+  $('pairNote').hidden = !(can && h.remote);
+  if (open && can) { $('mWorld').value = wi; openSheet('sheetMenu'); $('pairNote').scrollIntoView({ block: 'center' }); }
+}
+async function pairHere() {
   // 家の中から開いたときだけ、合言葉の入った外用の URL をもらえる。開くとその端末に合言葉が残る
-  try { const d = await (await fetch('../api/pair', { cache: 'no-store' })).json(); if (!d.url) throw new Error(d.error || '失敗'); saveDraft(); location.href = d.url; }
-  catch (e) { status('できませんでした: ' + e.message, true); }
+  const d = await (await fetch('../api/pair', { cache: 'no-store' })).json();
+  if (!d.url) throw new Error(d.error || '失敗');
+  saveDraft(); location.href = d.url;
+}
+$('mPair').onclick = async () => {
+  if (health.remote) { saveDraft(); location.href = health.home + '/editor/#pair'; return; }
+  try { await pairHere(); } catch (e) { status('できませんでした: ' + e.message, true); }
 };
 
 (async function start() {
   buildPalette();
   // 外用の URL に付いてきた合言葉を、この端末に残す。URL からは消す
   const m = /[#&]k=([\w-]+)/.exec(location.hash);
-  if (m) { localStorage.setItem(KEY, m[1]); history.replaceState(null, '', location.pathname + location.search); }
+  const pairing = /^#pair$/.test(location.hash);
+  if (m) localStorage.setItem(KEY, m[1]);
+  if (m || pairing) history.replaceState(null, '', location.pathname + location.search);
   try {
     // 同じ場所に保存用のサーバーがあれば、そちらを使う
-    const h = await fetch('../api/health', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+    const h = health = await fetch('../api/health', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
     server = !!(h && h.ok);
-    if (server) { $('tokenBox').hidden = true; $('serverNote').hidden = false; $('mPair').hidden = h.remote || !h.public; }
+    if (server) { $('tokenBox').hidden = true; $('serverNote').hidden = false; showPair(false); }
+    if (pairing && server && !h.remote && h.public) {
+      // 外のエディタから案内されて来た。すぐ外のエディタへ戻す
+      status('この端末を外でも使えるようにしています');
+      try { await pairHere(); return; } catch (e) { status('できませんでした: ' + e.message, true); }
+    }
     if (!loadDraft()) { await loadRemote(); wi = 0; si = 0; }
     else if (server && h.rev !== baseRev) {
       // サーバーのほうが新しい。手元に直しかけが無ければ、黙って読み直す
@@ -659,6 +685,10 @@ $('mPair').onclick = async () => {
     resize();
     open(wi, si);
     requestAnimationFrame(() => { resize(); fitView(); });
+    if (m && server) {
+      if (localStorage.getItem(PENDING)) { localStorage.removeItem(PENDING); await save(); }
+      else status('この端末は外からも保存できるようになりました');
+    }
   } catch (e) { status('読めませんでした: ' + e.message, true); }
 })();
 </script>
