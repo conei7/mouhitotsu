@@ -46,6 +46,8 @@ public class StageHud : MonoBehaviour
         if (introGroup == null || introText == null) return;
         StopAllCoroutines();
         introText.text = "<color=#FFD166>★</color>";
+        // 星のある面では、取った星を小さく添える。取り逃したら薄く出す
+        if (StarPickup.Total > 0) introText.text += "<size=55%>" + UiText.Star(StarPickup.AllCollected) + "</size>";
         StartCoroutine(PlayClear());
     }
 
@@ -100,13 +102,32 @@ public class StageHud : MonoBehaviour
         if (player != null) hintAnchor = player.transform.position;
     }
 
+    private string baseStageName = "";
+
+    /// <summary>
+    /// 隅に面の番号を出す。星のある面では後ろに星の印を付け、取ったら金色にする（UiText.Star）
+    /// </summary>
+    private void ShowStageName()
+    {
+        if (stageNameText == null) return;
+        bool hasStar = StarPickup.Total > 0;
+        stageNameText.text = baseStageName + (hasStar ? UiText.Star(StarPickup.AllCollected) : "");
+    }
+
+    private void OnDestroy()
+    {
+        StarPickup.Changed -= ShowStageName;
+    }
+
     private void Start()
     {
         stage = StageManager.CurrentStageData;
         // 面の名前は出さず、番号だけを出す（「1-3」。マップ部屋は「World 1」）
         string stageName = stage == null ? "" : StageDatabase.Instance != null ? StageDatabase.Instance.GetStageCode(stage) : stage.name;
 
-        if (stageNameText != null) stageNameText.text = stageName;
+        baseStageName = stageName;
+        ShowStageName();
+        StarPickup.Changed += ShowStageName;
 
         if (hintText != null)
         {

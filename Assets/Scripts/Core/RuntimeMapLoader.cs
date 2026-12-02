@@ -178,11 +178,21 @@ public class RuntimeMapLoader : MonoBehaviour
         // 壁のマス（乗れる面のふちを光らせるのに使う）
         var solidCells = new HashSet<Vector2Int>();
 
+        // 取らなくてもよい星（*）。数え直してから置く
+        StarPickup.ResetCount();
+        GameObject starPrefab = Resources.Load<GameObject>("StarPickup");
+
         for (int x = 0; x < width; x++)
         {
             for (int y = 0; y < height; y++)
             {
                 char symbol = map[x, y];
+                if (symbol == '*')
+                {
+                    if (starPrefab != null && !stageData.isHub)
+                        Instantiate(starPrefab, new Vector3(x * gridSize, y * gridSize, 0), Quaternion.identity, objectsContainer).name = $"Star_{x}_{y}";
+                    continue;
+                }
                 GameObject prefab = mapSettings.GetPrefab(symbol);
 
                 if (prefab != null)

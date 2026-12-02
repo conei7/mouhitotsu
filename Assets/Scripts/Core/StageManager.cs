@@ -217,6 +217,23 @@ public static class StageManager
             && PlayerPrefs.GetInt(CLEARED_PREFIX + stage.id, 0) == 1;
     }
 
+    private const string STAR_PREFIX = "Star_";
+
+    /// <summary>その面に、取らなくてもよい星（*）があるか</summary>
+    public static bool HasStar(StageData stage)
+    {
+        if (stage == null || stage.isHub) return false;
+        string text = stage.GetResolvedMapText();
+        return !string.IsNullOrEmpty(text) && text.IndexOf('*') >= 0;
+    }
+
+    /// <summary>その面を、星を全部取ってクリアしたことがあるか</summary>
+    public static bool IsStarCollected(StageData stage)
+    {
+        return stage != null && !string.IsNullOrEmpty(stage.id)
+            && PlayerPrefs.GetInt(STAR_PREFIX + stage.id, 0) == 1;
+    }
+
     public static void ClearCurrentStage()
     {
         if (CurrentStageData != null && !CurrentStageData.isHub && !string.IsNullOrEmpty(CurrentStageData.id))
@@ -224,6 +241,8 @@ public static class StageManager
             JustClearedStage = CurrentStageData.stageNumber;
             JustClearedFirstTime = !IsCleared(CurrentStageData);
             PlayerPrefs.SetInt(CLEARED_PREFIX + CurrentStageData.id, 1);
+            // 星を全部取ってゴールしたら、星も覚える。取らずにクリアしても、前に取った記録は消さない
+            if (StarPickup.AllCollected) PlayerPrefs.SetInt(STAR_PREFIX + CurrentStageData.id, 1);
             PlayerPrefs.Save();
         }
 

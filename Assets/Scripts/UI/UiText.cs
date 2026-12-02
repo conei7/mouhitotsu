@@ -22,6 +22,13 @@ public static class UiText
     /// <summary>マップ部屋とワールドの扉に出す名前</summary>
     public static string World(int number) => $"World {number}";
 
+    /// <summary>星の印。取った星は金色、まだの星は薄く出す。面の番号の後ろに付ける</summary>
+    public static string Star(bool collected) => collected ? " <color=#FFD166>★</color>" : " <alpha=#40>★";
+
+    /// <summary>面の番号の後ろに付ける星の印。星の無い面は空</summary>
+    public static string StarMark(StageData stage) =>
+        StageManager.HasStar(stage) ? Star(StageManager.IsStarCollected(stage)) : "";
+
     /// <summary>[R] と {restart} の書き方を、画面に出す形へ直す</summary>
     public static string Format(string text)
     {

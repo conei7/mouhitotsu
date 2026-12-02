@@ -116,7 +116,7 @@ const PENDING = 'gpp-editor-pending-save';   // 外から保存できなかっ�
 let health = null;                           // /api/health の返事
 
 const TILES = [
-  ['#', '壁', '#3a4374'], [' ', '消す', '#141a33'], ['S', '初め', '#ffd166'], ['G', 'ゴール', '#5eead4'], ['X', 'トゲ', '#ff5d73'],
+  ['#', '壁', '#3a4374'], [' ', '消す', '#141a33'], ['S', '初め', '#ffd166'], ['G', 'ゴール', '#5eead4'], ['*', '星', '#facc15'], ['X', 'トゲ', '#ff5d73'],
   ['<', '左', '#a78bfa'], ['>', '右', '#a78bfa'], ['^', '上', '#a78bfa'], ['v', '下', '#a78bfa'],
   ['B', '箱', '#f4a261'], ['0', 'ボタン', '#60a5fa'], ['a', '閉じた壁', '#4b6cb7'], ['k', '開いた壁', '#27406f'],
   ['_', '落下', '#7f1d3a'], ['D', '扉', '#34d399'], ['N', '次へ', '#34d399'], ['P', '前へ', '#34d399'],
@@ -350,7 +350,7 @@ function draw() {
     const c = rows[y][x], px = view.x + x * s, py = view.y + y * s;
     ctx.fillStyle = c === ' ' ? '#141a33' : tileColor(c);
     ctx.fillRect(px + 0.5, py + 0.5, s - 1, s - 1);
-    if (c !== ' ' && c !== '#' && s >= 12) { ctx.fillStyle = '#0d1020'; ctx.fillText(c === 'X' ? '✱' : c, px + s / 2, py + s / 2 + 1); }
+    if (c !== ' ' && c !== '#' && s >= 12) { ctx.fillStyle = '#0d1020'; ctx.fillText(c === 'X' ? '✱' : c === '*' ? '★' : c, px + s / 2, py + s / 2 + 1); }
   }
 }
 function cellAt(px, py) {
@@ -507,6 +507,7 @@ function check() {
     const doors = count('D');
     if (count('S') !== 1) notes.push('初めの場所（S）を1つ置いてください');
     if (doors !== world().stages.length) notes.push(`扉が ${doors} 個、面が ${world().stages.length} 個`);
+    if (count('*')) notes.push('マップ部屋の星は出ません');
   } else {
     if (count('S') !== 1) notes.push('初めの場所（S）を1つ置いてください');
     if (count('G') < 1) notes.push('ゴール（G）がありません');
