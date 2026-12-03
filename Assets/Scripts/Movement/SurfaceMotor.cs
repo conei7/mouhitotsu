@@ -186,6 +186,7 @@ public sealed class SurfaceMotor
             return;
         }
 
+        Vector2 start = Position;
         Position += dir * dist;
         if (Supported(Position, normal)) return;
 
@@ -204,9 +205,32 @@ public sealed class SurfaceMotor
             }
         }
 
-        // 回り込めない: 歩いていた勢いのまま面を離れる。少しの間はまだ跳べる。無重力ではそのまままっすぐ飛ぶ
+        // 回り込めない: 歩いていた勢いのまま面を離れる。少しの間はまだ跳べる。無重力ではそのまままっすぐ飛ぶ。
+        // 離れるのは足場の端ちょうど。コマの残りの時間は捨て、次のコマの頭から落ち始める。
+        // 1コマ進めた位置から落とすと、落ち始めが端から最大1コマぶん先にばらつき、着地点もばらつく。
+        // 残りの時間を空中で進めても、落ち始めとコマの区切りがずれるので着地点はばらつく（2026-12-03 に測った）
+        Position = start + dir * EdgeDistance(start, dir, dist);
         LeaveSurface(dir * Mathf.Abs(walk), true, dt);
     }
+
+    /// <summary>
+    /// start から dir へ進んで、足場の支えが切れるまでの距離。0 では支えがあり、dist では無いこと。
+    /// 二分探索で求める。どこから歩いても、離れる位置と端との差は 0.00001 マス未満になる
+    /// </summary>
+    private float EdgeDistance(Vector2 start, Vector2 dir, float dist)
+    {
+        float lo = 0f;
+        float hi = dist;
+        for (int i = 0; i < EdgeSearchSteps; i++)
+        {
+            float mid = (lo + hi) * 0.5f;
+            if (Supported(start + dir * mid, normal)) lo = mid;
+            else hi = mid;
+        }
+        return hi;
+    }
+
+    private const int EdgeSearchSteps = 16;
 
     private void Jump(Vector2 fromNormal, float walk, Vector2 gravity)
     {

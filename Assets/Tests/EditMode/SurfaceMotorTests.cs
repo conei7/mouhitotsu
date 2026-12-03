@@ -572,4 +572,33 @@ public class SurfaceMotorTests
         for (int i = 0; i < 200 && !motor.Grounded; i++) motor.Step(1f, false, Down, Dt);
         Assert.AreEqual(start, motor.Position.x, 0.2f);
     }
+
+    [Test]
+    public void 歩いて足場から落ちると歩き出しの位置によらず同じ所に着地する()
+    {
+        // 浮き足場（x=7..10, y=6）の上から右へ歩いて落ち、床に着地した x を比べる。
+        // 歩き出しを 0.01 マスずつ、1コマぶん（約0.17マス）より広くずらす。ゆっくり歩きでも同じ
+        foreach (bool slow in new[] { false, true })
+        {
+            float first = float.NaN;
+            for (int k = 0; k <= 20; k++)
+            {
+                motor.Reset(new Vector2(8f + k * 0.01f, 7.2f));
+                Steps(30, 0f, Down);
+                Assert.IsTrue(motor.Grounded);
+                Assert.AreEqual(6.9f, motor.Position.y, 0.03f);
+
+                bool landed = false;
+                for (int i = 0; i < 2000 && !landed; i++)
+                {
+                    landed = motor.Step(1f, slow, Down, Dt).Landed;
+                }
+                Assert.IsTrue(landed, "着地しなかった");
+                Assert.AreEqual(FloorY, motor.Position.y, 0.03f);
+
+                if (k == 0) first = motor.Position.x;
+                else Assert.AreEqual(first, motor.Position.x, 0.001f, $"歩き出し {8f + k * 0.01f}、ゆっくり {slow}");
+            }
+        }
+    }
 }

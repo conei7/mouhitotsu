@@ -179,13 +179,24 @@ class P:
             s.pos=add(s.pos,mul(d,r[0]))
             if s.st(r[1],g): s.n=r[1]
             return
+        start=s.pos
         s.pos=add(s.pos,mul(d,dist))
         if s.sup(s.pos,n): return
         # 外側の角で側面が立てる面なら回り込む。無重力では回り込まず、歩いた勢いのまま放り出す（2026-12-03）
         if g!=(0.0,0.0) and s.st(d,g):
             probe=add(s.pos,mul(n,-(SKIN+0.03))); r=s.cast(probe,neg(d),dist+0.05)
             if r and dot(r[1],d)>0.5: s.pos=add(probe,mul(d,-r[0])); s.n=d; return
+        # 離れるのは足場の端ちょうど。コマの残りは捨て、次のコマから落ちる。どこから歩いても同じ所に着地する
+        s.pos=add(start,mul(d,s.edge(start,d,dist,n)))
         s.gr=False; s.v=mul(d,abs(walk)); s.coy=0.1; s.coyn=n; s.log.append(('walkoff',round(s.t,2),tuple(round(c,2) for c in s.pos)))
+    def edge(s,start,d,dist,n):
+        """start から d へ進んで、足場の支えが切れるまでの距離。SurfaceMotor.EdgeDistance と同じ二分探索"""
+        lo=0.0; hi=dist
+        for _ in range(16):
+            m=(lo+hi)*0.5
+            if s.sup(add(start,mul(d,m)),n): lo=m
+            else: hi=m
+        return hi
     def air(s,walk,g):
         if s.jq is not None and s.coy>0: s.v=s.launch(s.coyn,walk,s.jq,g); s.coy=0
         if g==(0.0,0.0):
