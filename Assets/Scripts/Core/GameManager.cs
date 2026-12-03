@@ -141,7 +141,7 @@ public class GameManager : MonoBehaviour
         isGameOver = true;
 
         StageManager.ClearCurrentStage();
-        if (StageHud.Instance != null) StageHud.Instance.ShowClear();
+        // ゴールの瞬間に文字や印は出さない。ゴールへ寄ってはねる動きと粒の輪で見せる（2026-12-03 に★を外した）
         StartCoroutine(ClearAfterCelebration());
     }
 

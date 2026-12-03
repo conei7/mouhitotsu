@@ -39,36 +39,6 @@ public class StageHud : MonoBehaviour
     }
 
     /// <summary>
-    /// ゴールしたとき、面の番号を出す所に★を大きく出す。場面が切り替わるまで残す。言葉は出さない（UiText.cs）
-    /// </summary>
-    public void ShowClear()
-    {
-        if (introGroup == null || introText == null) return;
-        StopAllCoroutines();
-        introText.text = "<color=#FFD166>★</color>";
-        // 星のある面では、取った星を小さく添える。取り逃したら薄く出す
-        if (StarPickup.Total > 0) introText.text += "<size=55%>" + UiText.Star(StarPickup.AllCollected) + "</size>";
-        StartCoroutine(PlayClear());
-    }
-
-    private IEnumerator PlayClear()
-    {
-        introGroup.alpha = 1f;
-        Transform t = introText.transform;
-        Vector3 rest = t.localScale;
-        float time = 0f;
-        while (time < 0.25f)
-        {
-            time += Time.deltaTime;
-            float k = Mathf.Clamp01(time / 0.25f);
-            // 大きく出て、少し行き過ぎてから落ち着く
-            t.localScale = rest * (1f + 0.5f * (1f - k) * (1f - k) - 0.08f * Mathf.Sin(k * Mathf.PI));
-            yield return null;
-        }
-        t.localScale = rest;
-    }
-
-    /// <summary>
     /// 消えたヒントを、同じ場所にとどまっていたらもう一度出す。操作を忘れて止まっている人に見せる
     /// </summary>
     private void UpdateHintAgain()
