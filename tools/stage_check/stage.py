@@ -181,7 +181,8 @@ class P:
             return
         s.pos=add(s.pos,mul(d,dist))
         if s.sup(s.pos,n): return
-        if s.st(d,g):
+        # 外側の角で側面が立てる面なら回り込む。無重力では回り込まず、歩いた勢いのまま放り出す（2026-12-03）
+        if g!=(0.0,0.0) and s.st(d,g):
             probe=add(s.pos,mul(n,-(SKIN+0.03))); r=s.cast(probe,neg(d),dist+0.05)
             if r and dot(r[1],d)>0.5: s.pos=add(probe,mul(d,-r[0])); s.n=d; return
         s.gr=False; s.v=mul(d,abs(walk)); s.coy=0.1; s.coyn=n; s.log.append(('walkoff',round(s.t,2),tuple(round(c,2) for c in s.pos)))

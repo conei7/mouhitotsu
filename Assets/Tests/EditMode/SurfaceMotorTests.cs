@@ -235,21 +235,26 @@ public class SurfaceMotorTests
     }
 
     [Test]
-    public void 無重力では足場を一周できる()
+    public void 無重力で足場の端まで歩くと放り出されて向かいの壁に立つ()
     {
+        // 2026-12-03 に、無重力の角は回り込まずに放り出す動きへ戻した
         motor.Reset(new Vector2(8.5f, 6.9f));
-        Vector2 center = new Vector2(8.5f, 6f);
+        Step(1f, Vector2.zero);
+        Assert.IsTrue(motor.Grounded);
 
-        var normals = new HashSet<Vector2>();
-        for (int i = 0; i < 300; i++)
+        bool left = false;
+        for (int i = 0; i < 300 && !(left && motor.Grounded); i++)
         {
             Step(1f, Vector2.zero);
-            if (i > 0) Assert.IsTrue(motor.Grounded, $"面から離れた: {motor.Position}");
-            normals.Add(motor.Normal);
-            Assert.Less(Vector2.Distance(motor.Position, center), 3.2f);
+            if (!motor.Grounded) left = true;
+            if (motor.Grounded) Assert.AreNotEqual(Vector2.right, motor.Normal, $"足場の右の面へ回り込んだ: {motor.Position}");
         }
 
-        Assert.AreEqual(4, normals.Count, "上下左右の4面すべてに立つはず");
+        Assert.IsTrue(left, "足場の端で面を離れるはず");
+        Assert.IsTrue(motor.Grounded, "右の壁に着くはず");
+        Assert.AreEqual(Vector2.left, motor.Normal);
+        Assert.AreEqual(24.1f, motor.Position.x, 0.03f);
+        Assert.AreEqual(6.9f, motor.Position.y, 0.03f, "無重力なので高さは変わらない");
     }
 
     [Test]

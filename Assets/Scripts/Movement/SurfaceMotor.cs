@@ -190,8 +190,9 @@ public sealed class SurfaceMotor
         if (Supported(Position, normal)) return;
 
         // 外側の角: 足場の端を越えた。側面が立てる面なら回り込む
+        // 無重力では回り込まず、歩いた勢いのまま放り出す（2026-12-03 に決めた。回り込むと無重力が強すぎる）
         Vector2 sideNormal = dir;
-        if (Standable(sideNormal, gravity))
+        if (gravity != Vector2.zero && Standable(sideNormal, gravity))
         {
             Vector2 probe = Position - normal * (tuning.skin + 0.03f);
             if (Cast(probe, -sideNormal, dist + 0.05f, out float back, out Vector2 backNormal)
@@ -203,7 +204,7 @@ public sealed class SurfaceMotor
             }
         }
 
-        // 回り込めない: 歩いていた勢いのまま面を離れる。少しの間はまだ跳べる
+        // 回り込めない: 歩いていた勢いのまま面を離れる。少しの間はまだ跳べる。無重力ではそのまままっすぐ飛ぶ
         LeaveSurface(dir * Mathf.Abs(walk), true, dt);
     }
 
