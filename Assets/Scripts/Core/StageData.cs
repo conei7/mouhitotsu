@@ -165,7 +165,6 @@ public class StageData
         }
 
         bool hasStart = resolvedMapText.Contains("S");
-        bool hasGoal = resolvedMapText.Contains("G");
 
         if (!hasStart)
         {
@@ -173,12 +172,8 @@ public class StageData
             return false;
         }
 
-        if (!hasGoal && !isHub)
-        {
-            errorMessage = "ゴール(G)がありません";
-            return false;
-        }
-
+        // ゴール（G）が無い面も読み込む。作りかけの面をエディタで試せるようにするため（2026-12-03）。
+        // ゴールが無ければクリアできないだけで、ほかは普通に動く。マップ部屋も同じくゴールを持たない
         return true;
     }
 
