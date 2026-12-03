@@ -24,10 +24,35 @@
   button:disabled { opacity: .4; }
   #app { display: flex; flex-direction: column; height: 100%; }
   #top { display: flex; gap: 6px; padding: 6px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
-  #top select { min-width: 0; flex: 1 1 auto; }
-  #status { flex: 1 1 100%; color: var(--dim); font-size: 13px; min-height: 18px; }
+  #top .gap { flex: 1 1 0; }
+  #btnPrev, #btnNext { padding: 8px 12px; }
+  #btnName { min-width: 4.6em; }
+  #btnName::after { content: ' ▾'; color: var(--dim); }
+  #status { flex: 1 1 100%; order: 10; color: var(--dim); font-size: 13px; min-height: 18px; }
   #status.bad { color: var(--bad); }
-  #stage { flex: 1; position: relative; min-height: 0; }
+  #main { flex: 1; display: flex; min-height: 0; }
+  #stage { flex: 1; position: relative; min-height: 0; min-width: 0; }
+  /* 面の一覧。広い画面では左に出したままにする。狭い画面では面の名前を押すと下から出る */
+  #list { display: none; flex-direction: column; gap: 8px; padding: 12px; background: var(--panel); overflow: auto; }
+  #list.open { display: flex; position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; width: min(560px, 100%); max-height: 86%;
+    border-radius: 14px 14px 0 0; padding-bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 10; }
+  #listBack { display: none; position: fixed; inset: 0; background: rgba(5, 7, 16, .8); z-index: 9; }
+  #list.open + #listBack { display: block; }
+  #list h2 { margin: 2px 0 0; font-size: 13px; font-weight: 600; color: var(--dim); }
+  #list .head { display: flex; align-items: center; justify-content: space-between; }
+  .btns { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+  .btns button { padding: 6px 0; }
+  #list .row button, #list .row select, #list > button { padding: 6px 8px; }
+  .btns .hub { grid-column: span 2; }
+  .btns button.cur { background: var(--accent); color: #1a1a1a; border-color: var(--accent); font-weight: 600; }
+  @media (min-width: 900px) and (min-height: 521px) {
+    #list, #list.open { display: flex; position: static; width: 240px; max-height: none; margin: 0; border-radius: 0; padding-bottom: 12px; z-index: auto; border-right: 1px solid var(--line); }
+    #list.open + #listBack, #listClose { display: none; }
+    #btnName { pointer-events: none; border-color: transparent; background: none; }
+    #btnName::after { content: none; }
+    /* 遊ぶと編集に戻るは同じ角の同じ幅にする。行き来でマウスを動かさなくてよい */
+    #btnPlay, #btnBack { min-width: 7em; }
+  }
   #grid { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
   /* 塗るものは全部を一度に見せる。横へ送らないと出ないボタンを作らない */
   #palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; padding: 6px; border-top: 1px solid var(--line); }
@@ -45,12 +70,14 @@
   #play { position: fixed; inset: 0; background: #000; display: none; z-index: 20; }
   #play.open { display: block; }
   #play iframe { width: 100%; height: 100%; border: 0; }
-  #play button { position: absolute; left: calc(8px + env(safe-area-inset-left)); top: calc(8px + env(safe-area-inset-top)); z-index: 21; opacity: .85; }
+  /* 編集に戻るは、遊ぶと同じ左上の角に置く。右上はゲームの画面上のボタン（止める・やり直す・全画面）と重なる */
+  #play button { position: absolute; left: calc(6px + env(safe-area-inset-left)); top: calc(6px + env(safe-area-inset-top)); z-index: 21; opacity: .85; }
   small { color: var(--dim); }
   /* 横向きのスマホは縦が狭い。下のボタンは1つの並びにまとめて折り返し、上の状況の行も同じ段に入れる */
   @media (max-height: 520px) {
     #top { flex-wrap: nowrap; padding: 4px; }
-    #status { flex: 2 1 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #status { flex: 2 1 120px; order: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #play button { left: calc(4px + env(safe-area-inset-left)); top: calc(4px + env(safe-area-inset-top)); }
     #bottom { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-top: 1px solid var(--line); }
     #tools, #palette { display: contents; }
     #tools button { flex: 0 0 auto; }
@@ -62,14 +89,31 @@
 <body>
 <div id="app">
   <div id="top">
-    <select id="world"></select>
-    <select id="stageSel"></select>
     <button id="btnPlay" class="primary">遊ぶ</button>
-    <button id="btnSave">保存</button>
-    <button id="btnMenu">…</button>
+    <button id="btnPrev" title="前の面">◀</button>
+    <button id="btnName" title="面の一覧"></button>
+    <button id="btnNext" title="次の面">▶</button>
     <div id="status">読み込み中</div>
+    <div class="gap"></div>
+    <button id="btnSave">保存</button>
+    <button id="btnMenu" title="保存の設定">…</button>
   </div>
+  <div id="main">
+  <div id="list">
+    <div class="head"><h2>ワールド</h2><button id="listClose">閉じる</button></div>
+    <div id="worlds" class="btns"></div>
+    <h2>面</h2>
+    <div id="stages" class="btns"></div>
+    <h2>この面を</h2>
+    <div class="row"><button id="mUp">前へずらす</button><button id="mDown">後ろへずらす</button></div>
+    <div class="row"><button id="mDup">複製</button><button id="mAdd">空の面を足す</button></div>
+    <div class="row"><select id="mWorld"></select><button id="mMove">へ移す</button></div>
+    <button id="mDel">消す</button>
+    <button id="mPlayAll">初めから通しで遊ぶ</button>
+  </div>
+  <div id="listBack"></div>
   <div id="stage"><canvas id="grid"></canvas></div>
+  </div>
   <div id="bottom">
   <div id="tools">
     <button id="btnPan">動かす</button>
@@ -82,13 +126,6 @@
 </div>
 
 <div class="sheet" id="sheetMenu"><div>
-  <h2>面の並び</h2>
-  <div class="row"><button id="mUp">前へ</button><button id="mDown">後ろへ</button></div>
-  <div class="row"><button id="mAdd">空の面を足す</button><button id="mDup">この面を複製</button></div>
-  <div class="row"><select id="mWorld"></select><button id="mMove">このワールドへ移す</button></div>
-  <button id="mDel">この面を消す</button>
-  <h2>遊ぶ</h2>
-  <button id="mPlayAll">いまの編集内容で初めから通しで遊ぶ</button>
   <h2>保存</h2>
   <div id="tokenBox">
   <label>GitHub のトークン（このブラウザにだけ保存します）<input id="token" type="password" autocomplete="off" placeholder="github_pat_..."></label>
@@ -115,18 +152,21 @@ const DRAFT = 'gpp-editor-draft-v1', TOKEN = 'gpp-editor-token', KEY = 'gpp-edit
 const PENDING = 'gpp-editor-pending-save';   // 外から保存できなかった。登録が済んだら送る
 let health = null;                           // /api/health の返事
 
+// 塗るもの。4つめに 'hub' があるものはマップ部屋でだけ出す（扉は普通の面では使わない）
 const TILES = [
   ['#', '壁', '#3a4374'], [' ', '消す', '#141a33'], ['S', '初め', '#ffd166'], ['G', 'ゴール', '#5eead4'], ['*', '星', '#facc15'], ['X', 'トゲ', '#ff5d73'],
   ['<', '左', '#a78bfa'], ['>', '右', '#a78bfa'], ['^', '上', '#a78bfa'], ['v', '下', '#a78bfa'],
   ['B', '箱', '#f4a261'], ['0', 'ボタン', '#60a5fa'], ['a', '閉じた壁', '#4b6cb7'], ['k', '開いた壁', '#27406f'],
-  ['_', '落下', '#7f1d3a'], ['D', '扉', '#34d399'], ['N', '次へ', '#34d399'], ['P', '前へ', '#34d399'],
+  ['D', '扉', '#34d399', 'hub'], ['N', '次へ', '#34d399', 'hub'], ['P', '前へ', '#34d399', 'hub'],
 ];
+// 塗るものには出さないが、前の面に残っていれば描く。落下（_）は役目がトゲと同じなので塗るものから外した。ゲームは今も読む
+const OLD_TILES = { '_': '#7f1d3a' };
 function tileColor(c) {
   if (c >= '0' && c <= '9') return '#60a5fa';
   if (c >= 'a' && c <= 'j') return '#4b6cb7';
   if (c >= 'k' && c <= 't') return '#27406f';
   const t = TILES.find(t => t[0] === c);
-  return t ? t[2] : '#555';
+  return t ? t[2] : OLD_TILES[c] || '#555';
 }
 
 let catalog = null;            // {worlds:[{name, hub, hubMap, stages:[{id,name,file,map,hint,...}]}]}
@@ -308,14 +348,33 @@ function loadDraft() {
 }
 
 // ---------------------------------------------------------------- 面の選択
+// ワールドと面はボタンで並べ、1回押せば移れるようにする。◀ ▶ は隣の面へ移る。
+// 並びはワールドごとに「マップ部屋、1、2、…」。ワールドの最後の次は、次のワールドのマップ部屋
 function fillSelectors() {
-  $('world').innerHTML = catalog.worlds.map((w, i) => `<option value="${i}">${w.name}</option>`).join('');
-  $('mWorld').innerHTML = $('world').innerHTML;
-  $('world').value = wi;
   const w = world();
-  $('stageSel').innerHTML = `<option value="-1">マップ部屋</option>` + w.stages.map((s, i) => `<option value="${i}">${s.name}</option>`).join('');
-  $('stageSel').value = si;
+  const button = (text, cls, on) => { const b = document.createElement('button'); b.textContent = text; if (cls) b.className = cls; b.onclick = on; return b; };
+  $('worlds').replaceChildren(...catalog.worlds.map((x, i) => {
+    const b = button(label(x), i === wi ? 'cur' : '', () => open(i, 0));
+    b.title = x.name;
+    return b;
+  }));
+  $('stages').replaceChildren(
+    button('部屋', 'hub' + (si < 0 ? ' cur' : ''), () => { open(wi, -1); closeList(); }),
+    ...w.stages.map((s, i) => button(String(i + 1), i === si ? 'cur' : '', () => { open(wi, i); closeList(); })));
+  $('mWorld').innerHTML = catalog.worlds.map((x, i) => i === wi ? '' : `<option value="${i}">${x.name}</option>`).join('');
+  $('btnName').textContent = si < 0 ? label(w) + ' 部屋' : current().name;
+  $('btnPrev').disabled = wi === 0 && si < 0;
+  $('btnNext').disabled = wi === catalog.worlds.length - 1 && si === w.stages.length - 1;
+  ['mUp', 'mDown', 'mDup', 'mMove', 'mDel', 'mWorld'].forEach(id => { $(id).disabled = si < 0; });
+  if (si >= 0) { $('mUp').disabled = si === 0; $('mDown').disabled = si === w.stages.length - 1; }
 }
+function step(delta) {
+  let w = wi, s = si + delta;
+  if (s >= catalog.worlds[w].stages.length) { if (w + 1 >= catalog.worlds.length) return; w++; s = -1; }
+  else if (s < -1) { if (w === 0) return; w--; s = catalog.worlds[w].stages.length - 1; }
+  open(w, s);
+}
+function closeList() { $('list').classList.remove('open'); }
 function renumber(w) { w.stages.forEach((s, i) => { s.name = label(w) + '-' + (i + 1); }); }
 
 function commitRows() {
@@ -335,6 +394,7 @@ function open(w, s) {
   org = { x: 0, y: 0 };
   undo = []; redo = [];
   fillSelectors();
+  buildPalette();
   fitView();
   check();
 }
@@ -685,15 +745,21 @@ function play() {
 function playAll() { commitRows(); sendToGame({ type: 'catalog', catalog }); }
 
 // ---------------------------------------------------------------- 画面
-function openSheet(id) { document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open')); $(id).classList.add('open'); }
+function openSheet(id) { closeList(); document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open')); $(id).classList.add('open'); }
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.sheet').classList.remove('open'));
 document.querySelectorAll('.sheet').forEach(s => s.addEventListener('pointerdown', e => { if (e.target === s) s.classList.remove('open'); }));
 
+let paletteHub = null;   // いま並べている塗るものが、マップ部屋のものか
 function buildPalette() {
+  const hub = si < 0;
+  if (hub === paletteHub) return;
+  paletteHub = hub;
+  const tiles = TILES.filter(t => hub || t[3] !== 'hub');
+  if (!tiles.some(t => t[0] === brush)) brush = '#';
   $('palette').innerHTML = '';
-  TILES.forEach(t => {
+  tiles.forEach(t => {
     const b = document.createElement('button');
-    b.textContent = t[0] === ' ' ? '消' : t[0] === '#' ? '壁' : t[0] === '0' ? '⓪' : t[1].length <= 2 ? t[1] : t[0];
+    b.textContent = '0ak'.includes(t[0]) && t[0] === brush ? brushChar() : t[0] === ' ' ? '消' : t[0] === '#' ? '壁' : t[0] === '0' ? '⓪' : t[1].length <= 2 ? t[1] : t[0];
     b.title = t[1]; b.style.borderBottom = '4px solid ' + t[2];
     b.onclick = () => {
       if (brush === t[0] && '0ak'.includes(t[0])) channel = (channel + 1) % 10;      // もう一度押すと番号が進む
@@ -708,11 +774,14 @@ function buildPalette() {
 }
 function setPan(on) { panMode = on; $('btnPan').classList.toggle('on', on); }
 
-$('world').onchange = e => open(+e.target.value, 0);
-$('stageSel').onchange = e => open(wi, +e.target.value);
+$('btnPrev').onclick = () => step(-1);
+$('btnNext').onclick = () => step(1);
+$('btnName').onclick = () => $('list').classList.toggle('open');
+$('listClose').onclick = closeList;
+$('listBack').addEventListener('pointerdown', e => { e.preventDefault(); closeList(); });
 $('btnPlay').onclick = play;
 $('btnSave').onclick = () => save(false);
-$('btnMenu').onclick = () => { $('token').value = localStorage.getItem(TOKEN) || ''; $('mWorld').value = wi; openSheet('sheetMenu'); };
+$('btnMenu').onclick = () => { $('token').value = localStorage.getItem(TOKEN) || ''; openSheet('sheetMenu'); };
 $('btnPan').onclick = () => setPan(!panMode);
 $('btnUndo').onclick = () => { if (undo.length) { redo.push(state()); restore(undo.pop()); saveDraft(); } };
 $('btnRedo').onclick = () => { if (redo.length) { undo.push(state()); restore(redo.pop()); saveDraft(); } };
@@ -720,11 +789,11 @@ $('btnFit').onclick = fitView;
 $('token').onchange = e => { const v = e.target.value.trim(); if (v) localStorage.setItem(TOKEN, v); else localStorage.removeItem(TOKEN); };
 $('mUp').onclick = () => moveStage(-1);
 $('mDown').onclick = () => moveStage(1);
-$('mAdd').onclick = () => { addStage(false); $('sheetMenu').classList.remove('open'); };
-$('mDup').onclick = () => { addStage(true); $('sheetMenu').classList.remove('open'); };
-$('mMove').onclick = () => { moveToWorld(+$('mWorld').value); $('sheetMenu').classList.remove('open'); };
-$('mDel').onclick = () => { deleteStage(); $('sheetMenu').classList.remove('open'); };
-$('mPlayAll').onclick = () => { $('sheetMenu').classList.remove('open'); playAll(); };
+$('mAdd').onclick = () => { addStage(false); closeList(); };
+$('mDup').onclick = () => { addStage(true); closeList(); };
+$('mMove').onclick = () => { if ($('mWorld').value !== '') moveToWorld(+$('mWorld').value); closeList(); };
+$('mDel').onclick = () => { deleteStage(); closeList(); };
+$('mPlayAll').onclick = () => { closeList(); playAll(); };
 $('mReload').onclick = async () => {
   // 家のサーバーでは、直しかけを捨てずにサーバーの新しい内容と合わせる。捨てたいときは「この端末の下書きを捨てる」を使う
   const keep = server && changedFiles().length;
@@ -753,7 +822,7 @@ function showPair(open) {
   const can = !h.open && (h.remote ? !!h.home && (open || !localStorage.getItem(KEY)) : !!h.public);
   $('mPair').hidden = !can;
   $('pairNote').hidden = !(can && h.remote);
-  if (open && can) { $('mWorld').value = wi; openSheet('sheetMenu'); $('pairNote').scrollIntoView({ block: 'center' }); }
+  if (open && can) { openSheet('sheetMenu'); $('pairNote').scrollIntoView({ block: 'center' }); }
 }
 async function pairHere() {
   // 家の中から開いたときだけ、合言葉の入った外用の URL をもらえる。開くとその端末に合言葉が残る
