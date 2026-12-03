@@ -177,15 +177,15 @@ stage('1-9', c.text(), wide=True)
 ways_needed('1-9', MAPS['1-9'], jump=True, walkoff=True)
 
 # ---------------------------------------------------------------- 1-10.txt（画面の 1-7）
-# 作者の頼み（2026-12-03）でジャンプキングの最初の森の雰囲気に寄せる。
-# 最初の森5画面の地形を参考にする。低い広場から左右の岸を使い40マス上がる。
-from world1_1_7 import build as jumpking_woods, parts as jumpking_parts
-stage('1-10', jumpking_woods(), wide=True)
-each_needed('1-10', MAPS['1-10'], jumpking_parts())
+# 作者の頼み（2026-12-03）で新しい発見がある一画面の面にする。
+# 天井に頭を当てて低く跳ぶ。星は天井のない場所で高く跳んで取る。
+from world1_1_7 import build as ceiling_jump, verify as verify_ceiling_jump
+MAPS['1-10'] = write(out, '1-10', ceiling_jump())
+verify_ceiling_jump(MAPS['1-10'], name='1-10')
 
 # ---------------------------------------------------------------- 後ろの面ほど長い
-# 画面の1-7は森5画面を登る面。1-8は長い横の面にする。
-rising(["1-10", "1-7"], [12, 10])
+# 画面の1-7は天井の使い方を見つける短い面。1-8は長い横の面にする。
+rising(["1-7"], [10])
 
 if len(sys.argv) > 2:
     import replay
