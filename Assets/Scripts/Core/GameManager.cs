@@ -131,7 +131,7 @@ public class GameManager : MonoBehaviour
     private IEnumerator RetryAfterDeath()
     {
         yield return new WaitForSeconds(deathRetryDelay);
-        isGameOver = false;
+        // isGameOver は読み込み直した後の OnSceneLoaded で戻す。ここで戻すと、暗転中に R やゴールがもう一度効いてしまう
         StageManager.RetryCurrentStage();
     }
 
@@ -152,7 +152,9 @@ public class GameManager : MonoBehaviour
     private IEnumerator ClearAfterCelebration()
     {
         yield return new WaitForSeconds(GameTuning.Instance.goalCelebrateTime);
-        if (StageManager.IsWebTestPlay) { isGameOver = false; StageManager.RetryCurrentStage(); }
+        // isGameOver はここで戻さない。暗転中もプレイヤーはゴールに重なっていて、2回めのクリアになり、もう一度読み込み直してしまう。
+        // 読み込み直した後の OnSceneLoaded で戻る
+        if (StageManager.IsWebTestPlay) StageManager.RetryCurrentStage();
         else if (StageManager.IsEditorTestPlay) SceneFlow.Load(editorSceneName);
         else if (StageManager.ReturnsToHubOnClear) StageManager.GoToHub();
         else SceneFlow.Load(clearSceneName);
