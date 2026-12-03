@@ -9,11 +9,11 @@ public class GameTuning : ScriptableObject
 {
     [Header("ジャンプ（通常重力・マス単位）")]
     [Tooltip("その場ジャンプで届く高さ")]
-    public float jumpHeight = 3f;
+    public float jumpHeight = 3.4f;
     [Tooltip("ジャンプの頂点までの時間（秒）。短いほどきびきび動く。0.25〜0.45 が目安")]
     public float timeToApex = 0.36f;
     [Tooltip("歩きながら跳んだときに同じ高さへ着地するまでの横の距離")]
-    public float jumpDistance = 6f;
+    public float jumpDistance = 6.4f;
     [Tooltip("Q/E の斜めジャンプの速さの倍率")]
     public float diagonalJumpBoost = 1.1f;
 

@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9d4a805329dddb8418714a80b5ba27fd, type: 3}
   m_Name: GameTuning
   m_EditorClassIdentifier: 
-  jumpHeight: 3
+  jumpHeight: 3.4
   timeToApex: 0.36
-  jumpDistance: 6
+  jumpDistance: 6.4
   diagonalJumpBoost: 1.1
   zeroGravityJumpSpeed: 9
   zeroGravityMinSpeed: 3
