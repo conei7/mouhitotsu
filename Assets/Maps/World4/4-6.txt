@@ -1,8 +1,26 @@
-##########################
-#                        #
-#                        #
-#   kkkkkkkkkkkkkkkkkkkk #
-#                        #
-#                        #
-#0 S    XX  XX  XX  XX G #
-##########################
+####################
+#X                X#
+#X                X#
+#X                X#
+#X                X#
+#X G              X#
+#X####            X#
+#X                X#
+#X         0      X#
+#X     aaa        X#
+#X                X#
+#X         0      X#
+#X           kkk  X#
+#X                X#
+#X         0      X#
+#X     aaa        X#
+#X                X#
+#X         0      X#
+#X           kkk  X#
+#X                X#
+#X                X#
+#X     aaa        X#
+#X                X#
+#X S              X#
+#X####XXXXXXXXXXXXX#
+####################

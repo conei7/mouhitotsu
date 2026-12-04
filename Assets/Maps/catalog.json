@@ -163,7 +163,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "足場を出ると斜めに落ちる。落ちる先を読む",
+                    "theme": "宙のスイッチに跳びこむと、右の壁まで流される",
                     "edited": false
                 },
                 {
@@ -174,7 +174,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "逆向きを足すと打ち消せる。傾きは戻せる",
+                    "theme": "左を足すと、右の壁から離れてまっすぐ飛ぶ",
                     "edited": false
                 },
                 {
@@ -185,7 +185,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "重力は足し算。同じ向きを2つ足すと反対へ傾く",
+                    "theme": "傾けてから落ちると、穴のふちを回って横へ流れる",
                     "edited": false
                 },
                 {
@@ -196,7 +196,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "スイッチは跳びながらでも踏める。空中で世界が変わる",
+                    "theme": "右を2つ足すと、低い天井の下でも遠くへ跳べる",
                     "edited": false
                 },
                 {
@@ -207,7 +207,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "壁から壁へ。柱の面を次々に渡る",
+                    "theme": "窓の高さに合わせて、棚からの出方を変える",
                     "edited": false
                 },
                 {
@@ -218,7 +218,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "傾けたまま進む。戻すと詰む所を見抜く",
+                    "theme": "壁を下りながら跳ぶと、トゲの帯を越えられる",
                     "edited": false
                 },
                 {
@@ -229,7 +229,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "段ごとに足すか打ち消すか。折り返しながら登る",
+                    "theme": "ゴールはすぐ横。塊を一周して上から入る",
                     "edited": false
                 }
             ]
@@ -247,7 +247,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "ボタンを踏むと扉が開く。ボタンは道の外にある",
+                    "theme": "扉と同じ色のボタンが、S の後ろの宙にある",
                     "edited": false
                 },
                 {
@@ -258,7 +258,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "壁は橋にもなる。歩くと目の前に道ができる",
+                    "theme": "渡ってきた橋が、帰りには穴に変わる",
                     "edited": false
                 },
                 {
@@ -269,7 +269,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "ボタンは通るたびに切り替わる。踏まずに跳び越す",
+                    "theme": "宙のボタンに触れると、降りる島が出てくる",
                     "edited": false
                 },
                 {
@@ -280,7 +280,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "開けると別の所が閉じる。足もとが消える",
+                    "theme": "落ちる途中のボタンでも、下の床が開く",
                     "edited": false
                 },
                 {
@@ -291,7 +291,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "踏み直して戻す。踏む順番を決める",
+                    "theme": "天井を下ろすと跳びが短くなり、細かい足場に降りられる",
                     "edited": false
                 },
                 {
@@ -302,7 +302,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "じゃまな天井を、自分で出して使う",
+                    "theme": "跳ぶたびに、乗っていた足場が消える",
                     "edited": false
                 },
                 {
@@ -313,7 +313,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "跳ぶたびに足場が入れ替わる。止まれない",
+                    "theme": "上の扉と下の扉は、片方しか開かない",
                     "edited": false
                 },
                 {
@@ -324,7 +324,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "入った順に戻す。奥へ進むほど帰り道が変わる",
+                    "theme": "押す順を間違えると、帰り道がふさがる",
                     "edited": false
                 },
                 {
@@ -335,7 +335,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "行きの道は帰りには無い。帰り道を先に見ておく",
+                    "theme": "島の色を見て、跳ぶか歩いて落ちるかを決める",
                     "edited": false
                 },
                 {
@@ -346,7 +346,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "1つめのボタンが、2つめへの足場を作る",
+                    "theme": "壁の向こうのゴールへは、塔を登って回り込む",
                     "edited": false
                 }
             ]
@@ -364,7 +364,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "ボタンは壁にある。傾けて壁を歩けば踏める",
+                    "theme": "ゴールは後ろの扉の中。開けるボタンは右の壁の上",
                     "edited": false
                 },
                 {
@@ -375,7 +375,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "ボタンで柱を出し、その柱を上がる",
+                    "theme": "扉のボタンの踏み方で、落ちる先が変わる",
                     "edited": false
                 },
                 {
@@ -386,7 +386,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "踏むとじゃまが出るボタン。壁の途中で跳び越す",
+                    "theme": "上るほど、壁のトゲの切れ目が長くなる",
                     "edited": false
                 },
                 {
@@ -397,7 +397,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "左の壁のボタンが、右の壁を変える。両方の壁を使う",
+                    "theme": "柱の下はトゲ。上のきれいな所へ跳び移る",
                     "edited": false
                 },
                 {
@@ -408,7 +408,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "スイッチが閉じ込められている。開けた後で踏み直す",
+                    "theme": "上の戸を開けると、下の戸が閉じる",
                     "edited": false
                 },
                 {
@@ -419,7 +419,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "出すのは右、上がるのは左。傾け直す",
+                    "theme": "ボタンは壁の外の宙。跳び降りて触る",
                     "edited": false
                 },
                 {
@@ -430,7 +430,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "高い所の扉から、となりの部屋へ落ちる",
+                    "theme": "左右の壁を両方上らないと、箱のふたが開かない",
                     "edited": false
                 },
                 {
@@ -441,7 +441,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "左右を両方足すと打ち消す。片方ずつ使う",
+                    "theme": "ボタンを踏むと、立っている壁が消える",
                     "edited": false
                 },
                 {
@@ -452,7 +452,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "開ける順番を読む。先に開けないと踏めない",
+                    "theme": "スイッチを2つ重ねないと、長い穴を越せない",
                     "edited": false
                 },
                 {
@@ -463,7 +463,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "部屋を3つ抜ける。扉ごとに傾け方が違う",
+                    "theme": "上の部屋の戸と下の橋は、同じボタンで動く",
                     "edited": false
                 }
             ]
@@ -481,7 +481,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "ボタンを踏むと、同じ色の壁が開く",
+                    "theme": "S の後ろのボタンを踏むと、上の箱が段へ下りてくる",
                     "edited": false
                 },
                 {
@@ -492,7 +492,7 @@
                     "hint": "箱は重力のまま滑る",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "箱は重力のまま滑る。自分が通れない所を箱が通る",
+                    "theme": "箱を長い穴に落とすと、足場になる",
                     "edited": false
                 },
                 {
@@ -503,7 +503,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "自分で踏むと閉じ込められる。箱に踏ませる",
+                    "theme": "扉のボタンは自分の入れない縦穴の底にある",
                     "edited": false
                 },
                 {
@@ -514,7 +514,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "箱は足場になる。箱がスイッチを踏んで重力を戻す",
+                    "theme": "傾いたままでは箱から棚へ跳べない",
                     "edited": false
                 },
                 {
@@ -525,7 +525,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "先に箱の道を開ける。順番を間違えても戻せる",
+                    "theme": "ボタンは自分で踏まずに、箱に踏ませる",
                     "edited": false
                 },
                 {
@@ -536,7 +536,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "送った箱を、もう一度足場にする",
+                    "theme": "右スイッチを2回踏むと、箱が帰ってくる",
                     "edited": false
                 },
                 {
@@ -547,7 +547,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "箱を呼び戻す。戻りすぎて反対側で止まる",
+                    "theme": "箱を2つ重ねると、高い段に届く",
                     "edited": false
                 },
                 {
@@ -558,7 +558,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "開けても箱は動かない。呼び戻して送り直す",
+                    "theme": "橋をかけてからでないと、箱は渡れない",
                     "edited": false
                 },
                 {
@@ -569,7 +569,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "箱を重ねる。下の箱に乗ると、上の箱が落ちてくる",
+                    "theme": "塔を上ったら、箱に重力を戻してもらう",
                     "edited": false
                 },
                 {
@@ -580,7 +580,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "出入口と重ねる箱を続けて使う",
+                    "theme": "1つの箱を、足場にしてから鍵にする",
                     "edited": false
                 }
             ]
@@ -598,7 +598,7 @@
                     "hint": "Space で面を蹴る",
                     "hintAfterSwitch": true,
                     "hintUntilOverview": false,
-                    "theme": "上を足すと浮く。跳んだ向きへまっすぐ飛ぶ",
+                    "theme": "浮くと、天井にも立てる",
                     "edited": false
                 },
                 {
@@ -609,7 +609,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "当たった面が床になる。壁から壁へ飛ぶ",
+                    "theme": "トゲの無い所へ、壁から壁へ跳ぶ",
                     "edited": false
                 },
                 {
@@ -620,7 +620,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "天井も床。浮いて真上のボタンを踏む",
+                    "theme": "もう一度踏むと、重力が戻る",
                     "edited": false
                 },
                 {
@@ -631,7 +631,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "浮いたまま、開けたくぼみへ入る",
+                    "theme": "浮いたまま歩いて出ると、真横へ飛ぶ",
                     "edited": false
                 },
                 {
@@ -642,7 +642,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "上と右を足すと真横に落ちる。右の壁が床になる",
+                    "theme": "右へ落ちると壁が床になり、窓が穴になる",
                     "edited": false
                 },
                 {
@@ -653,7 +653,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "重力を一周させる。部屋をぐるりと歩く",
+                    "theme": "上を2つ踏むと、天井へ落ちる",
                     "edited": false
                 },
                 {
@@ -664,7 +664,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "壁のボタンと天井のボタン。開ける順番を読む",
+                    "theme": "通れる面を選んで、上下へ跳び移る",
                     "edited": false
                 },
                 {
@@ -675,7 +675,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "高い所で打ち消すと真横に落ちる。落ちる先を選ぶ",
+                    "theme": "2つめに踏んだ上スイッチの真上へ落ちる",
                     "edited": false
                 },
                 {
@@ -686,7 +686,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "先に踏むとふさがるボタン。踏む順番を読む",
+                    "theme": "閉めた壁は宙で止まれる足場になる",
                     "edited": false
                 },
                 {
@@ -697,7 +697,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "崖を上がり、打ち消して跳び、浮いて飛ぶ",
+                    "theme": "帰りは浮いて、窓の真向かいから跳ぶ",
                     "edited": false
                 },
                 {

@@ -1,365 +1,165 @@
-# ワールド7の後半（7-7〜7-10）を書き出し、想定の解き方を再生し、全部の手順について決まりを確かめる
+# ワールド7の後半（7-7〜7-10）を書き出し、解けること・触れる順・置いたものが全部要ることを確かめる
 # 使い方: python tools/stage_check/world7_7to10.py Assets/Maps/World7
+# ワールド全体の決まりと箱の事実は world7.py の先頭にある。ここには後半で使う事実を足す。
 #
-# 後半の決まり
-# - 右スイッチは通路の屋根の上に置く。歩いて踏むので、踏んだときに流されない（7-4〜7-6 は跳びながら触れていた）。
-# - 右スイッチをもう一度踏むと右が消え、通路の中の左スイッチだけが残る。重力が左へ傾き、箱が帰ってくる。
-#   箱は帰り道でも左スイッチを踏むので、重力は元に戻る。3回目に踏めば、箱はまた右へ行く。
-# - 箱は止まっているプレイヤーにも当たって止まる。途中で止めてしまっても、踏み直せば呼び戻せる。
-# - 箱は通路の中で4マス加速してから左スイッチを踏む。出てくる速さは歩きの2倍あまりで、先回りして待つことはできない。
-#   遅いと、プレイヤーが先に崖へ着いて箱を体で止めてしまい、箱と崖の間にすき間が残る。
-# - 箱がくぐる出入口は高さ2マス。箱が中で止まっても、上を乗り越えて戻れる。
-# - 部屋全体が映るのは、幅と高さの合計が36マスまで。それより大きいとカメラがプレイヤーを追い、仕掛けの全体が見えなくなる。
-# - 7-8 からは、右スイッチの奥も壁にする。踏んだら引き返すしかないので、1回の出入りで1回だけ切り替わる。
-#   奥が通れると、行き止まりまで歩いて戻るだけで2回踏んでしまい、送った箱が帰ってくる。
-# - 右スイッチの真上に壁を1マス置く。スイッチの範囲では高く跳べないので、跳びながら触れて右へ飛ばされることがない。
-# - 箱を落とすボタンは、下の箱に乗らないと届かない高さに置く。先に落としてしまう失敗を、うっかりでは起こさない。
-import io, os, sys
+# 後半の事実
+# - 箱は箱の上に載る。上の箱を支える切り替え壁を開けると、真下の箱の上に重なる（7-7）。
+# - 傾いた重力のまま壁を上がっているとき、壁で跳ぶと壁ぞいに3マス進むが、壁から0.4マスしか離れない。
+#   壁の面の前に置いたトゲは越せない。壁のくぼみの奥に置いたトゲは跳んで越せる（7-9）。
+# - 傾いた向きと逆へ跳ぶと、低くて短い跳びになる。傾いたままでは傾きと逆の棚へ跳び移れない（7-9）。
+# - 宙のスイッチに跳びながら触れると、その場で傾いて飛ばされる。箱から跳ぶ弧の上に置くと、
+#   跳び移るのと箱を送るのが1回の跳びになる（7-10）。
+#
+# 実機の事実（world7.py の先頭にもある）
+# - 実機の当たり判定は計算より0.02広い。トゲを0.15マス太らせても解けることを margin で確かめる。
+# - 重力スイッチとボタンは、切り替わると0.18秒だけ最大1.3倍に膨らむ。止まっている箱は、触れさせたくないスイッチやボタンから1マス以上離す。
+#
+# 詰む状態を残した面（dead_ok）
+# - 7-8: 橋をかける前に左スイッチに触れると、箱は橋の無い穴に落ちて戻らない。やり直して順番を覚える面。
+# - 7-9: 箱を流して重力を戻したあとに棚へ跳び損ねて落ちると、もう一度戻す手が無い。箱を流す前には詰まない。
+#
+# 面ごとのコメントに、形・気づく/選ぶ/やる・素直な手が失敗する所・星の案を書く。
+# 星の案の座標は（列, 下から数えた行）。外枠を0として数える。星はマップに置かない。置くかどうかは作者が決める。
+import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import stage, search
+import search, stagekit
+import stage as sim        # 下の関数 stage と名前が重ならないように
+search.SLOW_MOVES = True
+from stagekit import each_needed, staged, finish
 
-stage.SPIKE_HALF = 0.3
-
-on_floor = lambda p: p.gr and p.n == (0, 1)
-low = lambda p: on_floor(p) and p.pos[1] < 1.5              # いちばん下の床に立っている
-at_height = lambda p, y: on_floor(p) and abs(p.pos[1] - y) < 0.15
-normal = lambda p: p.sec == [0.0, 0.0]
+out = sys.argv[1]
+os.makedirs(out, exist_ok=True)
+MAPS = {}
 
 
-def write(out, name, text):
-    text = text.strip('\n')
-    assert len(set(len(r) for r in text.split('\n'))) == 1, name + ': 行の長さが揃っていない'
-    io.open(os.path.join(out, name + '.txt'), 'w', newline='\n').write(text)
-    print(text); print()
+def margin(name, text):
+    """トゲを0.15マス太らせて解けるか。そのうえで、スイッチとボタンの当たり判定を0.1マス小さくしても
+    （触れる跳びに余裕がある）、大きくしても（触れずに通る跳びに余裕がある）解けるかを見る"""
+    sw, btn, thin = sim.SW_BOX_HALF, sim.BTN_HALF, sim.SPIKE_HALF
+    notes = []
+    ok = True
+    for label, d in (('spikes+0.15', 0.0), ('touch-0.1', -0.1), ('pass+0.1', 0.1)):
+        sim.SPIKE_HALF = 0.45
+        sim.SW_BOX_HALF, sim.BTN_HALF = sw + d, btn + d
+        good = search.search(text)[0] is not None
+        ok &= good
+        notes.append(label + (' ok' if good else ' NG'))
+    sim.SW_BOX_HALF, sim.BTN_HALF, sim.SPIKE_HALF = sw, btn, thin
+    print('    %-58s %s  %s' % (name + ': margin', ', '.join(notes), 'ok' if ok else 'NG'))
+    stagekit.results.append(ok)
+
+
+def stage(name, text, expected, obstacles='', dead_ok=False, each=True, wide=False):
+    text = staged(out, MAPS, name, text, expected, obstacles, dead_ok, each, wide)
+    margin(name, text)
     return text
 
 
-def play(name, text, policy, maxt=60, expect='CLEAR'):
-    """毎コマ policy(p, s) を呼んで動かす。s は方針が自由に使う覚え書き（s['phase'] など）"""
-    w = stage.World(text); p = stage.P(w); s = {'phase': 0, 'mark': 0.0}
-    while p.t < maxt and not p.dead and not p.won:
-        policy(p, s)
-        p.step()
-    res = 'CLEAR' if p.won else ('DEAD' if p.dead else 'TIMEOUT')
-    flag = '' if res == expect else '   <-- 想定と違う'
-    print('%-52s %s t=%.2f pos=(%.2f,%.2f) phase=%s%s' % (name, res, p.t, p.pos[0], p.pos[1], s['phase'], flag))
-    if res != expect:
-        for l in p.log[-10:]: print('    ', l)
-    return res == expect
+def at(text, y, x0, x1):
+    """マップの (x0..x1, y)（外枠を0、y は下から）を、each_needed の (行, 列の初め, 列の終わり) にする"""
+    h = len(text.strip('\n').split('\n'))
+    return (h - 2 - y, x0 - 1, x1 - 1)
 
 
-def go(s, phase, p):
-    s['phase'] = phase; s['mark'] = p.t
+# ---------------------------------------------------------------- 7-7 2つ重ねる
+# 形: 縦に高い。下の床から、左右に互い違いの段を上る。左の壁はトゲで、その上のくぼみに箱がもう1つ載っている。
+# 気づく: 最初の段は箱1つに乗っても届かず、左の壁の上のくぼみにもう1つ箱がある。
+# 選ぶ: 下の箱をくぼみの真下まで寄せて、上の箱を重ねる。
+# やる: 左スイッチを入れて切り、箱に乗って宙のボタンを押す。2つ重なった箱から段へ跳び、段の端のトゲをよけて上る。
+# 素直な手: 箱1つから最初の段へ跳んでも届かない。ボタンは床から跳んでも届かない。
+# トゲ: 左の壁のトゲ（箱の上で跳ぶ向きを決める）と、3段めの左の端のトゲ。
+# ゴールの段は左の壁へ寄せる。右寄りだと3段めから跳んだ空中でゴールに触れ、いちばん上の段が要らなくなる。
+#   3段めの端のトゲを2つにすると、トゲを0.15マス太らせたときに解けない（実機で当たった）。
+# 星の案: (13, 15)。3段めの右の端の上。ゴールと逆の右の端まで行き、真上へ跳んで取ってから戻る。
+t = stage('7-7', '''
+################
+#              #
+# G            #
+# ####         #
+###            #
+#B#            #
+#a#      X######
+#X             #
+#X             #
+#X#####        #
+#X             #
+#X             #
+#X0   ##########
+#              #
+#              #
+#              #
+#         B S <#
+################''', '')
+each_needed('7-7', t, {'step y5': [at(t, 5, 6, 14)], 'step y8': [at(t, 8, 2, 6)],
+                       'step y11': [at(t, 11, 9, 14)], 'step y14': [at(t, 14, 2, 5)]})
 
+# ---------------------------------------------------------------- 7-8 橋が先
+# 形: 横に長い。真ん中に橋の出る穴、左に箱だけが通るトゲのトンネル。ゴールはトンネルの屋根の上の扉の奥。
+# 気づく: ゴールの扉のボタンはトゲのトンネルの奥にあり、真ん中の穴には橋が無い。
+# 選ぶ: 先に右上のボタンで橋をかけ、それから左スイッチで箱を送る。
+# やる: 箱に乗って跳び、ボタンを押して右の端の左スイッチに降りる。左へ傾いたまま穴を越え、屋根の面を上がってゴールへ。
+# 素直な手: 先に左スイッチに触れると、箱は橋の無い穴に落ちて戻らない。やり直して順番を覚える。
+# トゲ: 穴の底、穴の上の天井から下がるトゲ、屋根の右の端のトゲ。
+# 箱は左スイッチから1マス離して置く。0.05マスの所に置くと、入れたスイッチが膨らんで箱に触れてすぐ切り戻した（実機）。
+# 星の案: (14, 6)。穴の上の天井のトゲの右下。橋を渡る前に跳んで取り、トゲに触れない低さで降りる。
+stage('7-8', '''
+########################
+#       #######        #
+#          X        0  #
+###                    #
+#Gb   X                #
+#######                #
+#1XXXXX           S B <#
+##########kkkk##########
+##########XXXX##########
+########################''', '0 < 1 0', dead_ok=True)
 
-def still(p, i, x):
-    """i 番目の箱が x の近くで止まっているか"""
-    return abs(p.boxes[i][0] - x) < 0.3 and abs(p.bv[i][0]) < 1e-6 and abs(p.bv[i][1]) < 1e-6
+# ---------------------------------------------------------------- 7-9 箱に戻してもらう
+# 形: 右に高い塔、左に高い棚。間の谷の床はトゲ。塔の下を箱のトンネルが通る。
+# 気づく: ゴールの棚は高くて床から届かず、宙の右スイッチで塔の壁を上がれそうだ。
+# 選ぶ: 傾いたままでは棚へ跳べない。天井のボタンで塔の下の箱を流し、箱に左スイッチを踏ませて重力を戻す。
+# やる: 右スイッチに跳びついて谷を越え、壁のくぼみ（1マス・2マス）を跳んで上る。右の壁から跳んでボタンを押し、棚へ跳ぶ。
+# 素直な手: 床からゴールへ跳んでも届かない。塔の上から傾いたまま左へ跳ぶと、跳びが低くて谷に落ちる。
+# トゲ: 谷の床と、塔の壁のくぼみの奥のトゲ。くぼみは3マスおきで、1マスの次は2マス。
+# トンネルの左スイッチは、通り過ぎた箱が止まる所から1マス離す。
+# 星の案: (10, 5)。谷の上。右スイッチへの踏み切りを遅らせて、高い弧で谷を越えるときに取る。
+stage('7-9', '''
+####################
+#              0   #
+#                  #
+#                  #
+# G                #
+#######      #######
+#            X######
+#            X######
+#            #######
+#            #######
+#            X######
+#            #######
+#     >      #######
+#            #######
+#  S   XXXXXXBaX<XX#
+####################''', '> 0 <', dead_ok=True)
 
+# ---------------------------------------------------------------- 7-10 足場から鍵へ
+# 形: 横に長い部屋。真ん中に7マスのトゲの谷、その上の天井から箱のかごが下がる。右の台の上にゴールの小部屋がある。
+# 気づく: 谷は跳んで越せず、ゴールの扉のボタンは右の低いトンネルの奥にある。
+# 選ぶ: 1つの箱を先に谷の足場に使い、渡ってから扉の鍵に使う。
+# やる: S の後ろのボタンで箱を谷に落とし、かごの柱の先のトゲをよけて箱へ跳ぶ。箱から跳ぶ途中で右スイッチに触れ、箱をトンネルへ流す。
+# 素直な手: 右へ歩くと谷に落ちる。箱の左の端から右へ跳ぶと、右の柱の先のトゲに当たる。
+# トゲ: 谷の床、かごの柱の先のトゲ2つ（箱へ跳ぶ所と箱から跳ぶ所）、箱だけが通るトンネルの床。
+# 星の案: (7, 4)。谷の左の端の上。早めに踏み切った高い弧で取り、そのまま箱に降りる。
+stage('7-10', '''
+######################
+#        ###         #
+#        #B#         #
+#        #a#     #####
+#        # #     b   #
+#        X X     b   #
+#0             > b G #
+#                #####
+#                #####
+# S    XXXXXXX   XXX1#
+######################''', '0 > 1')
 
-results = []
-out = sys.argv[1]
-os.makedirs(out, exist_ok=True)
-
-# ---------------------------------------------------------------- 7-7 箱を呼び戻す
-# ゴールは左の崖の上。箱を崖の下へ寄せたいが、スイッチは右向きしかない。
-# 1回踏むと箱は右の通路の奥へ行く。もう1回踏むと箱が帰ってきて、元の場所を通り過ぎ、崖の下で止まる。
-M7 = write(out, '7-7', '''
-##########################
-#                        #
-#                        #
-#G                       #
-###               #      #
-###               >      #
-###           ############
-###  S      B    X  X<XX #
-##########################''')
-SW7 = (18, 3)
-
-
-def policy7(keep_right=False, turn_at=20.5):
-    def policy(p, s):
-        ph = s['phase']
-        if ph == 0:                                  # 屋根へ跳び乗り、スイッチを踏む
-            p.h = 1
-            if low(p) and 9.0 <= p.pos[0] < 11.0: p.jq = 0
-            if p.on.get(SW7): go(s, 1, p)
-        elif ph == 1:                                # 通り過ぎて、1秒待つ
-            p.h = 1 if (keep_right or p.pos[0] < turn_at) else 0
-            if p.t - s['mark'] > 1.3 and still(p, 0, 24.0): go(s, 2, p)
-        elif ph == 2:                                # 戻ってもう一度踏む
-            p.h = -1
-            if not p.on.get(SW7): go(s, 3, p)
-        else:                                        # 左へ。屋根から降り、崖の下の箱に乗って崖へ
-            p.h = -1
-            if low(p) and p.pos[0] <= 4.2: p.jq = 0
-            if at_height(p, 1.9) and p.pos[0] < 3.7: p.jq = 0
-    return policy
-
-
-results.append(play('7-7 intended: touch twice, climb the box', M7, policy7()))
-results.append(play('7-7 keep walking right after the first touch', M7, policy7(keep_right=True)))
-results.append(play('7-7 turn back at once (waits out the cooldown)', M7, policy7(turn_at=19.2)))
-
-
-def once7(p, s):
-    # 1回しか踏まない。箱は右の奥に行ったきりで、崖は上がれない
-    if s['phase'] == 0:
-        p.h = 1
-        if low(p) and 9.0 <= p.pos[0] < 11.0: p.jq = 0
-        if p.on.get(SW7) and p.pos[0] > 20.5: go(s, 1, p)
-    else:
-        p.h = -1
-        if low(p) and p.pos[0] <= 4.2: p.jq = 0
-
-
-results.append(play('7-7 touch once only (should fail)', M7, once7, maxt=12, expect='TIMEOUT'))
-
-# ---------------------------------------------------------------- 7-8 箱で上がって、箱の道を開ける
-# 箱を送ると、出入口をふさぐ壁の前で止まる。その箱に乗って壁の上のくぼみへ上がり、ボタンで出入口を開ける。
-# 開けても箱は動かない。スイッチを踏み直して呼び戻し、もう一度送ると、箱は出入口を抜けて崖の下まで行く。
-M8 = write(out, '7-8', '''
-##########################
-#                  #     #
-#                  #     #
-#                 0#    G#
-#     #          ###   ###
-######>          ###   ###
-###########      a     ###
-#B XXX<XXXX  S   a     ###
-##########################''')
-SW8 = (6, 3)
-
-
-def left_part(p, s, gate_x, base_x, after):
-    """7-8 と 7-10 の前半。箱を壁の前へ送り、くぼみのボタンを押し、呼び戻してもう一度送る。終わったら after の段階へ"""
-    ph = s['phase']
-    if ph == 0:                                      # 左へ跳んで屋根に乗り、スイッチを踏む
-        p.h = -1
-        if low(p): p.jq = 0
-        if p.on.get(SW8): go(s, 1, p)
-    elif ph == 1:                                    # スイッチの奥は壁。そこで止まり、箱が壁の前で止まるまで待つ
-        p.h = 0
-        if still(p, s['box'], gate_x - 1): go(s, 2, p)
-    elif ph == 2:                                    # 右へ。箱に乗り、くぼみへ上がってボタンを押す
-        p.h = 1
-        if low(p) and p.pos[0] >= gate_x - 2.1: p.jq = 0
-        if at_height(p, 1.9) and p.pos[0] > gate_x - 1.8: p.jq = 0
-        if p.tog.get(0): go(s, 3, p)
-    elif ph == 3:                                    # 左へ戻り、屋根のスイッチを踏み直す（箱が帰る）。屋根の下の端はトゲなので、手前で跳ぶ
-        p.h = -1
-        if low(p) and 11.3 <= p.pos[0] <= 13.5: p.jq = 0
-        if not p.on.get(SW8): go(s, 4, p)
-    elif ph == 4:                                    # 右へ離れて1秒待ち、もう一度踏む（箱がまた行く）
-        if p.t - s['mark'] < 1.2: p.h = 1 if p.pos[0] < 7.6 else 0
-        else: p.h = -1
-        if p.on.get(SW8): go(s, 5, p)
-    elif ph == 5:                                    # 箱が崖の下で止まるまで待つ
-        p.h = 1 if p.pos[0] < 8.5 else 0
-        if still(p, s['box'], base_x): go(s, after, p)
-
-
-def policy8(p, s):
-    s.setdefault('box', 0)
-    if s['phase'] < 6:
-        left_part(p, s, 17, 22, 6)
-    else:                                            # 出入口をくぐり、崖の下の箱に乗って崖へ
-        p.h = 1
-        if low(p) and p.pos[0] >= 20.9: p.jq = 0
-        if at_height(p, 1.9) and p.pos[0] > 21.3: p.jq = 0
-
-
-results.append(play('7-8 intended: climb, open, recall, send again', M8, policy8))
-
-
-def no_button8(p, s):
-    # ボタンを押さずに呼び戻して送り直す。箱はまた壁の前で止まる
-    s.setdefault('box', 0)
-    ph = s['phase']
-    if ph < 2: left_part(p, s, 17, 22, 6)
-    elif ph == 2: go(s, 3, p)
-    elif ph in (3, 4):
-        left_part(p, s, 17, 22, 6)
-    else:
-        p.h = 1
-
-
-results.append(play('7-8 recall without the button (should fail)', M8, no_button8, maxt=25, expect='TIMEOUT'))
-
-# ---------------------------------------------------------------- 7-9 箱を重ねる
-# 崖は5マス。箱1個では届かない。崖の下の真上に、もう1個の箱が壁に乗っている。
-# 下の箱に乗って左へ跳ぶと、宙のボタンに届く。壁が開いて上の箱が落ち、下の箱に重なる。
-# ボタンは床からは届かない高さ。下の箱が来る前に落としてしまうことは、うっかりでは起きない。
-M9 = write(out, '7-9', '''
-##########################
-#                   #B#  #
-#                   #a#  #
-#                       G#
-#                 0   ####
-#     #               ####
-######>               ####
-###########           ####
-#B XXX<XXXX  S        ####
-##########################''')
-
-
-def stack_part(p, s, base_x, first):
-    """崖の下の箱に乗り、左へ跳んでボタンを押し、重なった箱に乗って崖へ。first はこの部分の最初の段階の番号"""
-    ph = s['phase'] - first
-    if ph == 0:                                      # 崖の下の箱に乗る
-        p.h = 1
-        if low(p) and p.pos[0] >= base_x - 1.1: p.jq = 0
-        if at_height(p, 1.9) and p.pos[0] > base_x - 0.7: go(s, first + 1, p)
-    elif ph == 1:                                    # 左へ跳んで、宙のボタンに触れる
-        p.h = -1
-        if at_height(p, 1.9): p.jq = 0
-        if p.tog.get(s['drop']): go(s, first + 2, p)
-    elif ph == 2:                                    # 床に降りたら右へ戻り、重なった箱へ跳び乗って崖へ
-        p.h = 1 if p.gr else p.h
-        if low(p) and p.pos[0] >= base_x - 1.1: p.jq = 0
-        if at_height(p, 2.9) and p.pos[0] > base_x - 0.7: p.jq = 0
-
-
-def policy9(run_ahead=False):
-    def policy(p, s):
-        s['drop'] = 0
-        ph = s['phase']
-        if ph == 0:
-            p.h = -1
-            if low(p): p.jq = 0
-            if p.on.get(SW8): go(s, 1, p)
-        elif ph == 1:
-            if run_ahead:                            # 踏んですぐ屋根から右へ跳び、箱の前を走る。箱が追いついて体に当たり、途中で止まる
-                p.h = 1
-                if at_height(p, 2.9): p.jq = 0
-                if p.t - s['mark'] > 1.0 and abs(p.bv[1][0]) < 1e-6:
-                    go(s, 2 if still(p, 1, 21.0) else 5, p)
-            else:
-                p.h = 0
-                if still(p, 1, 21.0): go(s, 2, p)
-        elif ph == 5:                                # 箱は床の途中で止まった。左へ跳んで箱を越える
-            p.h = -1
-            if low(p): p.jq = 0
-            if not p.gr: go(s, 6, p)
-        elif ph == 6:                                # 屋根へ戻って呼び戻す
-            p.h = -1
-            if low(p) and 11.3 <= p.pos[0] <= 13.5: p.jq = 0
-            if not p.on.get(SW8): go(s, 7, p)
-        elif ph == 7:                                # 右へ離れて1秒待ち、もう一度踏む
-            if p.t - s['mark'] < 1.2: p.h = 1 if p.pos[0] < 7.6 else 0
-            else: p.h = -1
-            if p.on.get(SW8): go(s, 8, p)
-        elif ph == 8:                                # 今度は屋根の上で待つ
-            p.h = 0
-            if still(p, 1, 21.0): go(s, 9, p)
-        elif ph >= 9:
-            stack_part(p, s, 21.0, 9)
-        else:
-            stack_part(p, s, 21.0, 2)
-    return policy
-
-
-results.append(play('7-9 intended: send, climb, hit the button, climb', M9, policy9()))
-results.append(play('7-9 run ahead, the box stops halfway, send it again', M9, policy9(run_ahead=True)))
-
-
-def one_box9(p, s):
-    # 箱1個で崖に跳ぶ。届かない
-    ph = s['phase']
-    if ph == 0:
-        p.h = -1
-        if low(p): p.jq = 0
-        if p.on.get(SW8): go(s, 1, p)
-    elif ph == 1:
-        p.h = 0
-        if still(p, 1, 21.0): go(s, 2, p)
-    else:
-        p.h = 1
-        if low(p) and p.pos[0] >= 19.9: p.jq = 0
-        if at_height(p, 1.9) and p.pos[0] > 20.3: p.jq = 0
-
-
-results.append(play('7-9 one box only (should fail)', M9, one_box9, maxt=14, expect='TIMEOUT'))
-
-# ---------------------------------------------------------------- 7-10 まとめ
-# 7-8 の出入口と 7-9 の重ねる箱を続けて使う。
-# 箱を壁の前へ送る → 箱に乗ってくぼみのボタンで出入口を開ける → 呼び戻して送り直す →
-# 出入口をくぐり、崖の下の箱に乗って宙のボタンを押す → 重なった箱から崖へ。
-M10 = write(out, '7-10', '''
-##########################
-#                  # #B# #
-#                  # #b# #
-#                  #    G#
-#                 0#1  ###
-#     #          ###   ###
-######>          ###   ###
-###########      a     ###
-#B XXX<XXXX  S   a     ###
-##########################''')
-
-
-def policy10(p, s):
-    s['box'] = 1; s['drop'] = 1
-    if s['phase'] < 6:
-        left_part(p, s, 17, 22, 6)
-    else:
-        stack_part(p, s, 22.0, 6)
-
-
-results.append(play('7-10 intended', M10, policy10, maxt=90))
-
-
-# ---------------------------------------------------------------- 全部の手順について確かめる
-def box_at(p, i, x, y, tol=1.2):
-    return abs(p.boxes[i][0] - x) < tol and abs(p.boxes[i][1] - y) < 0.3
-
-
-def check_all(name, text, rules):
-    """届く状態と手を全部調べ、rules の決まりを破る手が無いことを確かめる。rules: [(説明, 関数(p, q) -> 破っていたら True)]"""
-    moves = search.explore(text)
-    wins = sum(1 for p, a, q in moves if q.won)
-    line = '%-6s moves=%d wins=%d' % (name, len(moves), wins)
-    ok = wins > 0
-    for label, broken in rules:
-        bad = [(p, a, q) for p, a, q in moves if broken(p, q)]
-        line += '  [%s: %s]' % (label, 'ok' if not bad else 'NG %d' % len(bad))
-        if bad:
-            ok = False
-            p, a, q = bad[0]
-            print('    NG', label, 'player (%.1f,%.1f) %s boxes %s -> %s' % (p.pos[0], p.pos[1], a, p.boxes, q.boxes))
-    print(line)
-    return ok
-
-
-pressed = lambda ch: (lambda p, q: not p.tog.get(ch) and q.tog.get(ch, False))
-
-# 7-7: ゴールするとき、箱は必ず崖の下にある
-results.append(check_all('7-7', M7, [
-    ('win needs the box at the cliff', lambda p, q: q.won and not box_at(p, 0, 3, 1)),
-]))
-# 7-8: ボタンを押すとき箱は通路の外（送った後）。ゴールするとき箱は崖の下
-# 箱を体で止めて、壁の手前の箱からくぼみへ跳ぶ手もある。それでも送る・押す・呼び戻す・送り直すは要る
-results.append(check_all('7-8', M8, [
-    ('button needs the box out of the tunnel', lambda p, q: pressed(0)(p, q) and p.boxes[0][0] < 10),
-    ('win needs the box at the cliff', lambda p, q: q.won and not box_at(p, 0, 22, 1)),
-]))
-# 7-9: ゴールするとき、箱は崖の下で重なっている（箱の番号は上の段が 0）
-results.append(check_all('7-9', M9, [
-    ('win needs the stack', lambda p, q: q.won and not (box_at(p, 1, 21, 1) and box_at(p, 0, 21, 2))),
-]))
-# 7-10: 出入口のボタンは箱を送った後。箱を落とすボタンは、下の箱が出入口を抜けた後。ゴールは上の箱を落とした後
-# 重ねた後に呼び戻すと、2個の箱が左スイッチを続けて踏み、重力が左へ傾いたままになる。
-# そうなると台の右の壁を歩いて上がり、崖へ跳べる。重ねた後でしか起きないので、近道にはならない
-results.append(check_all('7-10', M10, [
-    ('doorway button needs the box out of the tunnel', lambda p, q: pressed(0)(p, q) and p.boxes[1][0] < 10),
-    ('drop button needs the box past the doorway', lambda p, q: pressed(1)(p, q) and p.boxes[0][1] > 7 and p.boxes[1][0] < 19.5),
-    ('win needs the upper box dropped', lambda p, q: q.won and p.boxes[0][1] > 7),
-]))
-
-# 詰む状態の数
-for name, text in (('7-7', M7), ('7-8', M8), ('7-9', M9), ('7-10', M10)):
-    total, dead, ex = search.dead_ends(text)
-    print('%-6s states=%d dead ends=%d' % (name, total, dead))
-
-print()
-print('ALL OK' if all(results) else 'SOMETHING FAILED')
+finish()

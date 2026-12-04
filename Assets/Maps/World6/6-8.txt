@@ -1,10 +1,30 @@
-######################
-#                    #
-#0                  1#
-#                    #
-#                    #
-#                    #
-#         ####       #
-#         # ba       #
-#  <   S  #Gba   >   #
-######################
+XXXXXXXXXXX
+X         X
+X        GX
+X        #X
+X        aX
+X        aX
+X        aX
+X        aX
+X        #X
+X        #X
+X        #X
+X       0kX
+X        kX
+X        kX
+X        kX
+X        kX
+X        kX
+X        #X
+X        #X
+X        #X
+X       0aX
+X        aX
+X        aX
+X        aX
+X>       #X
+X        #X
+X        #X
+X S      XX
+X#####XXXXX
+XXXXXXXXXXX

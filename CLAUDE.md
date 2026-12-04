@@ -16,7 +16,7 @@
 - 調整値: `Assets/Resources/GameTuning.asset`。配色: `Assets/Resources/VisualTheme.asset`。
 - ステージの並び: `Assets/Resources/StageCatalog.asset`。マップ: `Assets/Maps`。
 - ワールドの並び: 1 何もなし・2 重力・3 箱・4 スイッチ。続きは 5 重力箱・6 重力スイッチ・7 重力箱スイッチ・8 無重力。
-  いまあるのは 1・2・4・6・7・8。上スイッチ（無重力）はワールド8まで出さない。表は `SPECIFICATION.md` の「ワールドの並び」。
+  いまあるのは 1・2・4・6・7・8。無重力はワールド8まで出さない。横の重力が必ず残る所なら、ワールド2でも上スイッチを使ってよい。表は `SPECIFICATION.md` の「ワールドの並び」。
 - マップ: `Assets/Maps/World<番号>`。面は `1-3.txt` の形、マップ部屋は `hub.txt`。扉は `Assets/Prefabs/StageDoor.prefab`。
 - 面ごとのテーマ: `docs/design/面ごとのテーマ.md`。面を直すときの基準。`tools/stage_check/themes.py` が書く。
 - 取らなくてもよい星（マップの `*`）: `docs/decisions/2026-12-02-取らなくてもよい星.md`。
@@ -98,6 +98,8 @@
 - スクリプトを足すときは、Editor が起動する前にコンパイルが通る状態にしておく。通らないと起動時の確認で止まる。
 - 扉をすべて開けて確かめるには、Editor のメニュー「Mouhitotsu/扉をすべて開ける」に印を付ける。ビルドでは効かない。
 - 自動操作の跳びは、計算より1コマぶん（約0.17マス）手前に降りる。足場のふちに降りる手順は実機でずれる。
+- 実機の当たり判定は `stage.py` より0.02マス広い（Physics2D の contact offset）。トゲやスイッチとの隙間が0.1マスより狭い手順は、実機で結果が変わる。一画面の面も `margin` で確かめる。
+- 重力スイッチとボタンは切り替わると0.18秒だけ1.3倍に膨らみ、当たり判定も膨らむ（`Effects.Pop`）。箱は通るたびに切り替えるので、触れさせたくないスイッチから箱を1マス以上離す。
 - クリアの記録は PlayerPrefs の `Cleared_<面のID>`。確認で付けた記録は消しておく。面のIDは `w1_1_3` や `w7_7_10` の形。
 - ブラウザ版は https://conei7.github.io/mouhitotsu/ にある。
 - 家のサーバー（Orange Pi）も同じページを配る。場所は `tools/web/sbc_host.txt`。エディタは `/editor/`。

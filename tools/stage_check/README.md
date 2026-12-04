@@ -35,12 +35,12 @@ python tools/stage_check/search.py --dead-ends Assets/Maps/World7/7-3.txt
 - 広い面はトゲを0.15マス大きくしても解けることも見る（`margin`）。踏み切りに余裕が無い面を見つける。
 - 面ごとに `jumps` と秒数が出る。歩けば済む所は歩く手順（`search.plain`）で数えた、跳ぶ回数と通す時間。
 - 後ろの面が決めた秒数より長いことは `stagekit.rising` が見る。
-- `world4.py` の最後は想定の道すじの再生。踏み切りを前後に0.15マスずらしても通ることを見る。
-- `world4.py` は引数の2つめにファイル名を渡すと、道すじを書き出す。Editor の自動操作で同じ道すじを使える。
+- `world4.py` はボタンを1個ずつ外す。要るボタンは外すと解けず、おとりは外しても解けることを見る。
+- `world4.py` は引数の2つめにファイル名を渡すと、10面ぶんの手順を書き出す。`replay.cs` で再生する。
 - `hub_doors.py` はマップ部屋の扉ごとに、届くかどうかと要るスイッチを調べる。
 - どの扉の前からでも初めの場所へ戻れるかは `hub_doors.returns` が調べる。`hub_world1.py` と `hub_world7.py` が呼ぶ。
 - 共通の部品は `stagekit.py` にある。マップの書き出し、解けるかの確認、道すじの再生。
-- `world4.py` は自動探索の手順でボタンを踏んだ順も出す。4-5 は 0 1 0、4-8 は 2 1 0 1 2 になる。
+- `world4.py` は自動探索の手順でボタンを踏んだ順も出す。4-3 は 0 1 2、4-8 は 0 1 になる。
 - `world2.py`・`world6.py`・`world8.py` は置いたものを1個ずつ外す。全部が要ることを見る。
 - この3つは自動探索の手順で触れた順も出す。決めた順と違えば NG になる。
 - `world8.py`・`hub_world7.py`・`hub_world8.py` は終わるまで1〜3分かかる。調べる状態が多い。
@@ -53,20 +53,21 @@ python tools/stage_check/search.py --dead-ends Assets/Maps/World7/7-3.txt
 計算で解けた面を、実機でも同じ手順で動かす。`tools/stage_check/editor` の C# を `umcp code execute -f` で実行する。
 
 ```
-python tools/stage_check/world4.py Assets/Maps/World4 Library/stage_check/routes.txt
+python tools/stage_check/world4.py Assets/Maps/World4 Library/stage_check/replay.txt
 python tools/stage_check/world6.py Assets/Maps/World6 Library/stage_check/replay.txt
 echo w6_6_3 > Library/stage_check/stage_id.txt
 ```
 
 - TitleScene から再生し、`go_stage.cs` で面へ移る。行き先は `stage_id.txt` に書いた面のID。
-- `follow.cs` は `world4.py` が書き出した道すじを再生する。床を歩く面に使う。
-- `world1.py` は引数の2つめに、10面ぶんの手順を書き出す。`replay.cs` で再生する。`world4.py` は3つめに 4-9 と 4-10 を書き出す。
+- `follow.cs` は `routes.txt` の道すじを再生する。書き出していたのは作り直す前の `world4.py` で、いまは書き出すスクリプトが無い。
+- `world1.py` と `world4.py` は引数の2つめに、10面ぶんの手順を書き出す。`replay.cs` で再生する。
 - `replay.cs` は自動探索の手順をそのまま再生する。壁や天井を歩く面に使う。手順は `world2.py`・`world6.py`・`world8.py` か `replay.py` が書き出す。
 - どちらも結果を `read_log.cs` で読む。`GOAL` が出れば通っている。
 - 書き出す手順は `search.plain` のもの。歩けば済む所は歩き、トゲを太らせても通る道を選ぶ。
 - 最後の手を終えてもゴールしていなければ、同じ向きへ1.5秒歩く。計算では跳んでいる途中でゴールに触れる面があるため。
 - `replay.cs` は1手ごとに、計算上の場所とのずれを見る。ずれていたら、ゆっくり歩いて寄せてから次の手に移る。
 - 跳びながら重力スイッチに触れると、着地が計算と0.2マスほどずれる。重力の変わるコマが1〜2コマ違うため。
+- 手順の「待つ秒数」には、箱が落ちきるまでの待ちが入らない。同じスイッチを続けて踏む面（7-3）は、実機で1秒の待ちに当たって切り替わらないことがある。
 - 再生中にマップを書き換えたら、再生を止めて読み込み直す。
 
 ## 書き方
