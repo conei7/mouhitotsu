@@ -100,24 +100,10 @@ MonoBehaviour:
       cameraOffsetX: 0
       cameraOffsetY: 0
       createdAt: 0
-    - id: w1_1_5
+    - id: w1_1_10
       name: 1-7
       mapText: 
-      mapTextAsset: {fileID: 4900000, guid: c8d8f652ef8605443a52db29581b678a, type: 3}
-      hint: 
-      hintAfterSwitch: 0
-      hintUntilOverview: 0
-      isHub: 0
-      isBuiltIn: 0
-      stageNumber: 0
-      cameraSize: 0
-      cameraOffsetX: 0
-      cameraOffsetY: 0
-      createdAt: 0
-    - id: w1_1_6
-      name: 1-8
-      mapText: 
-      mapTextAsset: {fileID: 4900000, guid: e86dee749b124a9409f7a9b2294ff154, type: 3}
+      mapTextAsset: {fileID: 4900000, guid: 3e23a9ec35b3f6044aaef58dbff6bb8d, type: 3}
       hint: 
       hintAfterSwitch: 0
       hintUntilOverview: 0
@@ -129,7 +115,7 @@ MonoBehaviour:
       cameraOffsetY: 0
       createdAt: 0
     - id: w1_1_7
-      name: 1-9
+      name: 1-8
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: 6c8093f3aff9cf8408c43916de2c89d9, type: 3}
       hint: 
@@ -142,10 +128,24 @@ MonoBehaviour:
       cameraOffsetX: 0
       cameraOffsetY: 0
       createdAt: 0
-    - id: w1_1_10
+    - id: w1_1_6
+      name: 1-9
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: e86dee749b124a9409f7a9b2294ff154, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
+    - id: w1_1_5
       name: 1-10
       mapText: 
-      mapTextAsset: {fileID: 4900000, guid: 3e23a9ec35b3f6044aaef58dbff6bb8d, type: 3}
+      mapTextAsset: {fileID: 4900000, guid: c8d8f652ef8605443a52db29581b678a, type: 3}
       hint: 
       hintAfterSwitch: 0
       hintUntilOverview: 0
@@ -861,6 +861,48 @@ MonoBehaviour:
       name: 8-10
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: cc0a52d3f587d5d4d9df6417906b6321, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
+    - id: w8_8_11
+      name: 8-11
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: 521a2f914cc297b4f86ff60053582a90, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
+    - id: w8_8_12
+      name: 8-12
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: c84a4f0de9d7f6143b9906283c336d1d, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
+    - id: w8_8_13
+      name: 8-13
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: 3170a344f4f076145a21b5b366f9c3a7, type: 3}
       hint: 
       hintAfterSwitch: 0
       hintUntilOverview: 0

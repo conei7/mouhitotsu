@@ -36,11 +36,33 @@
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "触れたらやり直し。跳ぶ場所を自分で決める",
-                    "edited": false
+                    "edited": true
+                },
+                {
+                    "id": "w1_1_4",
+                    "name": "1-4",
+                    "file": "World1/1-4.txt",
+                    "map": "",
+                    "hint": "[Shift] Slow",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "急ぐと通り過ぎる。Shift でゆっくり降りる",
+                    "edited": true
+                },
+                {
+                    "id": "w1_1_10",
+                    "name": "1-5",
+                    "file": "World1/1-10.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "天井を使う所と避ける所を見分ける。星は高い足場を往復する",
+                    "edited": true
                 },
                 {
                     "id": "w1_1_9",
-                    "name": "1-4",
+                    "name": "1-6",
                     "file": "World1/1-9.txt",
                     "map": "",
                     "hint": "",
@@ -51,69 +73,47 @@
                 },
                 {
                     "id": "w1_1_8",
-                    "name": "1-5",
+                    "name": "1-7",
                     "file": "World1/1-8.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "降りる前に下の階を読む。穴ごとに降り方が違う",
-                    "edited": false
-                },
-                {
-                    "id": "w1_1_4",
-                    "name": "1-6",
-                    "file": "World1/1-4.txt",
-                    "map": "",
-                    "hint": "[Shift] Slow",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "急ぐと通り過ぎる。Shift でゆっくり降りる",
                     "edited": true
                 },
                 {
-                    "id": "w1_1_5",
-                    "name": "1-7",
-                    "file": "World1/1-5.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "見えているのに届かない。遠回りを探し、高い所から跳ぶ",
-                    "edited": false
-                },
-                {
-                    "id": "w1_1_6",
-                    "name": "1-8",
-                    "file": "World1/1-6.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "同じ足場でも降り方は3つ。下を見て選ぶ",
-                    "edited": false
-                },
-                {
                     "id": "w1_1_7",
-                    "name": "1-9",
+                    "name": "1-8",
                     "file": "World1/1-7.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "右へ走る。穴とトゲが少しずつ大きくなる。広い穴は高い所から跳ぶ",
-                    "edited": false
+                    "edited": true
                 },
                 {
-                    "id": "w1_1_10",
-                    "name": "1-10",
-                    "file": "World1/1-10.txt",
+                    "id": "w1_1_6",
+                    "name": "1-9",
+                    "file": "World1/1-6.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "一歩ずつが賭け。踏み外すと塔の下まで落ちて登り直す",
-                    "edited": false
+                    "theme": "同じ足場でも降り方は3つ。下を見て選ぶ",
+                    "edited": true
+                },
+                {
+                    "id": "w1_1_5",
+                    "name": "1-10",
+                    "file": "World1/1-5.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "見えているのに届かない。遠回りを探し、高い所から跳ぶ",
+                    "edited": true
                 }
             ]
         },
@@ -131,7 +131,7 @@
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "右を足すと、右の壁が坂になる",
-                    "edited": false
+                    "edited": true
                 },
                 {
                     "id": "w2_2_2",
@@ -142,7 +142,7 @@
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "傾けて跳ぶと、低く遠くへ飛ぶ",
-                    "edited": false
+                    "edited": true
                 },
                 {
                     "id": "w2_2_3",
@@ -153,7 +153,7 @@
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "左右どちらを足すか。足す前に、どの壁が床になるかを読む",
-                    "edited": false
+                    "edited": true
                 },
                 {
                     "id": "w2_2_4",
@@ -698,6 +698,39 @@
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "崖を上がり、打ち消して跳び、浮いて飛ぶ",
+                    "edited": false
+                },
+                {
+                    "id": "w8_8_11",
+                    "name": "8-11",
+                    "file": "Remake/stage1.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "右を足して右の壁を上がる。上で重力を真横にして、壁のトゲを越える",
+                    "edited": false
+                },
+                {
+                    "id": "w8_8_12",
+                    "name": "8-12",
+                    "file": "Remake/stage2.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "スイッチを踏むたびに重力が45°回る。部屋をひと回りする",
+                    "edited": false
+                },
+                {
+                    "id": "w8_8_13",
+                    "name": "8-13",
+                    "file": "Remake/stage3.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "右を足して塔を上がり、てっぺんで上を足して横へ落ちる",
                     "edited": false
                 }
             ]
