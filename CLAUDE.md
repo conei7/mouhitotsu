@@ -111,6 +111,9 @@
 - 保存の合言葉を画面やログに出さない。`/api/pair` の返事をそのまま表示しない。
 - 家のサーバーの中身は `tools/web/server`。直したら PC の `sbc-ops` で `ops.ps1 deploy mouhitotsu` をする。
 - ビルドは `umcp -i mouhitotsu build run -t webgl -o Builds/WebGL`。置くのは `bash tools/publish_web.sh`。
+- Project Hub の「遊ぶ」は、PC から Hub へ送った `Builds/WebGL` を出す。送るのは project-hub の待機コマンドで、動いている間だけ5分おきに送る。
+- ビルドした後に待機コマンドが動いていなければ、下のコマンドで送る。前に送ってから5分たつまでは送らない（`false` が出る）。
+  `node --input-type=module -e "const m = await import('file:///C:/Dev/Services/project-hub/server/agent.js'); console.log(await m.sync())"`
 - ビルドのファイルは `.unityweb`。`Build` に残っている `.gz` は前の設定の古いもの。
 - プレイ中に F2 を押すと、マップ部屋の扉を全部開けるかどうかが切り替わる。ビルドでも使える。
 - WebGL ビルドは `Builds/WebGL` に出す。`.claude/launch.json` の `webgl-build` でアプリ内のブラウザに開ける。
