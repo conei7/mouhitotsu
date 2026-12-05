@@ -182,7 +182,7 @@ def shaky(p):
         x = p.pos[0] - n[0] * 0.6 + t[0] * s
         y = p.pos[1] - n[1] * 0.6 + t[1] * s
         c = (int(round(x)), int(round(y)))
-        if c not in p.w.solid and c not in closed:
+        if c not in p.w.solid and c not in closed and p.w.oneway.get(c) != n:
             return True
     return False
 

@@ -182,6 +182,9 @@ public class RuntimeMapLoader : MonoBehaviour
         StarPickup.ResetCount();
         GameObject starPrefab = Resources.Load<GameObject>("StarPickup");
 
+        // 一方通行の足場（T U [ ]）。上向きのプレハブを回して、立てる面の向きに合わせる
+        GameObject oneWayPrefab = Resources.Load<GameObject>("OneWayBlock");
+
         for (int x = 0; x < width; x++)
         {
             for (int y = 0; y < height; y++)
@@ -191,6 +194,15 @@ public class RuntimeMapLoader : MonoBehaviour
                 {
                     if (starPrefab != null && !stageData.isHub)
                         Instantiate(starPrefab, new Vector3(x * gridSize, y * gridSize, 0), Quaternion.identity, objectsContainer).name = $"Star_{x}_{y}";
+                    continue;
+                }
+                if (OneWay.TryGetFace(symbol, out Vector2 oneWayFace))
+                {
+                    if (oneWayPrefab != null)
+                    {
+                        Quaternion turn = Quaternion.Euler(0f, 0f, Vector2.SignedAngle(Vector2.up, oneWayFace));
+                        Instantiate(oneWayPrefab, new Vector3(x * gridSize, y * gridSize, 0), turn, objectsContainer).name = $"OneWay_{x}_{y}";
+                    }
                     continue;
                 }
                 GameObject prefab = mapSettings.GetPrefab(symbol);

@@ -3,11 +3,13 @@ using NUnit.Framework;
 using UnityEngine;
 
 /// <summary>
-/// テスト用の世界。'#' を1x1の壁として扱う。タイルの中心は整数座標、下の行が y=0
+/// テスト用の世界。'#' を1x1の壁として扱う。タイルの中心は整数座標、下の行が y=0。
+/// 'T' 'U' '[' ']' は一方通行の足場（OneWay の決まりで当たる）
 /// </summary>
 public sealed class TileWorld : ISurfaceWorld
 {
     private readonly HashSet<Vector2Int> solid = new HashSet<Vector2Int>();
+    private readonly Dictionary<Vector2Int, Vector2> oneWay = new Dictionary<Vector2Int, Vector2>();
 
     public TileWorld(string map)
     {
@@ -18,6 +20,7 @@ public sealed class TileWorld : ISurfaceWorld
             for (int x = 0; x < lines[row].Length; x++)
             {
                 if (lines[row][x] == '#') solid.Add(new Vector2Int(x, y));
+                else if (OneWay.TryGetFace(lines[row][x], out Vector2 face)) oneWay[new Vector2Int(x, y)] = face;
             }
         }
     }
@@ -47,10 +50,12 @@ public sealed class TileWorld : ISurfaceWorld
 
         bool found = false;
         float best = float.MaxValue;
-        foreach (Vector2Int tile in solid)
+        foreach (Vector2Int tile in Tiles())
         {
             Vector2 t = tile;
             if (Mathf.Abs(origin[other] - t[other]) >= half + 0.5f - 1e-6f) continue;
+            if (oneWay.TryGetValue(tile, out Vector2 face)
+                && !OneWay.Blocks(face, Vector2.Dot(t, face) + 0.5f, origin, half, direction)) continue;
 
             float gap = (t[axis] - sign * 0.5f - lead) * sign;
             float far = (t[axis] + sign * 0.5f - trail) * sign;
@@ -69,6 +74,12 @@ public sealed class TileWorld : ISurfaceWorld
         hitDistance = best;
         hitNormal = -direction;
         return true;
+    }
+
+    private IEnumerable<Vector2Int> Tiles()
+    {
+        foreach (Vector2Int t in solid) yield return t;
+        foreach (Vector2Int t in oneWay.Keys) yield return t;
     }
 }
 

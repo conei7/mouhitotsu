@@ -79,7 +79,8 @@ public class StandableEdges : MonoBehaviour
         {
             Vector2 probe = (Vector2)transform.position + Normals[d] * 0.75f;
             Collider2D hit = Physics2D.OverlapPoint(probe, solidLayers);
-            blocked[d] = hit != null && hit != ownCollider && !hit.isTrigger;
+            // 一方通行の足場は横や裏から抜けられるので、ふさいでいると数えない
+            blocked[d] = hit != null && hit != ownCollider && !hit.isTrigger && !hit.TryGetComponent(out OneWayBlock _);
         }
     }
 

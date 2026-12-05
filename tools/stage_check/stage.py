@@ -1,5 +1,6 @@
 # SurfaceMotor.cs と同じ手順でステージを解けるか確かめる。タイルは整数座標中心の1x1。
 # 箱（SlidingBody.cs）、ボタン（WallButton.cs）、切り替え壁（ToggleableWall*.cs）も同じ決まりで動かす。
+# 一方通行の足場（T U [ ]）は OneWay.cs と同じ決まり。立てる面へ外側から向かう動きだけを止める。
 import math, sys
 SKIN=0.02; PROBE=0.04; HALF=0.4; DT=0.02
 # GameTuning と同じ値。高さ3マス・頂点まで0.36秒・歩きながらの距離6マス
@@ -17,6 +18,8 @@ COOLDOWN=1.0        # 重力スイッチを続けて踏めるまでの秒数
 BTN_COOLDOWN=0.5    # ボタンは 0.5 秒（WallButton.prefab の値）
 GRAVITY_PAUSE=0.1   # 重力が変わるとプレイヤーだけ少し止まる（GameTuning.gravityChangePause）。箱は止まらない
 DIRV={'^':(0,1),'v':(0,-1),'<':(-1,0),'>':(1,0)}
+ONEWAY={'T':(0,1),'U':(0,-1),'[':(-1,0),']':(1,0)}   # 一方通行の足場。値は立てる面の向き（世界で決まっていて、重力で変わらない）
+ONEWAY_TOL=0.005    # OneWay.Tolerance。面の内側へこれより深く入っていたら、もう外側とは数えない
 def add(a,b): return (a[0]+b[0],a[1]+b[1])
 def mul(a,s): return (a[0]*s,a[1]*s)
 def dot(a,b): return a[0]*b[0]+a[1]*b[1]
@@ -44,12 +47,13 @@ def rect_gap(o,d,dist,hs,rects):
 class World:
     def __init__(s,text):
         rows=text.rstrip('\n').split('\n'); s.H=len(rows); s.solid=set(); s.sw={}; s.spikes=set(); s.falls=set(); s.goal=None; s.start=None
-        s.boxes=[]; s.buttons={}; s.toggle={}
+        s.boxes=[]; s.buttons={}; s.toggle={}; s.oneway={}
         for r,line in enumerate(rows):
             for x,c in enumerate(line):
                 y=s.H-1-r
                 if c=='#': s.solid.add((x,y))
                 elif c in DIRV: s.sw[(x,y)]=c
+                elif c in ONEWAY: s.oneway[(x,y)]=ONEWAY[c]
                 elif c=='X': s.spikes.add((x,y))
                 elif c=='_': s.falls.add((x,y))
                 elif c=='G': s.goal=(x,y)
@@ -67,7 +71,11 @@ class World:
         for ta in range(int(math.floor(a0-0.5)),int(math.ceil(a1+0.5))+1):
             for tp in range(int(math.floor(o[pe]-hs-0.5)),int(math.ceil(o[pe]+hs+0.5))+1):
                 t=(ta,tp) if ax==0 else (tp,ta)
-                if t not in s.solid: continue
+                if t not in s.solid:
+                    f=s.oneway.get(t)
+                    if f is None: continue
+                    # 一方通行の足場: 立てる面へ向かい、箱のふちがまだ面の外側にあるときだけ当たる（OneWay.Blocks）
+                    if dot(d,f)>-0.5 or dot(o,f)-hs<dot(t,f)+0.5-ONEWAY_TOL: continue
                 if abs(o[pe]-t[pe])>=hs+0.5-1e-6: continue
                 gap=(t[ax]-sg*0.5-lead)*sg; far=(t[ax]+sg*0.5-trail)*sg
                 if far<=1e-6 or gap>D: continue

@@ -32,8 +32,18 @@ public sealed class PhysicsSurfaceWorld : ISurfaceWorld
         for (int i = 0; i < count; i++)
         {
             if (ignore != null && hits[i].collider == ignore) continue;
-            Vector2 n = SnapToAxis(hits[i].normal);
-            if (Vector2.Dot(n, direction) > -0.5f) continue; // 進む向きをふさぐ面だけ見る
+            Vector2 n;
+            if (hits[i].collider.TryGetComponent(out OneWayBlock oneWay))
+            {
+                // 一方通行の足場: 立てる面へ外側から向かうときだけ当たる
+                n = oneWay.Face;
+                if (!OneWay.Blocks(n, oneWay.FacePlane, origin, half, direction)) continue;
+            }
+            else
+            {
+                n = SnapToAxis(hits[i].normal);
+                if (Vector2.Dot(n, direction) > -0.5f) continue; // 進む向きをふさぐ面だけ見る
+            }
             if (hits[i].distance < nearest)
             {
                 nearest = hits[i].distance;
