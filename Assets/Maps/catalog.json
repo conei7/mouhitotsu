@@ -145,19 +145,8 @@
                     "edited": true
                 },
                 {
-                    "id": "w2_2_3",
-                    "name": "2-3",
-                    "file": "World2/2-3.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "左右どちらを足すか。足す前に、どの壁が床になるかを読む",
-                    "edited": true
-                },
-                {
                     "id": "w2_2_4",
-                    "name": "2-4",
+                    "name": "2-3",
                     "file": "World2/2-4.txt",
                     "map": "",
                     "hint": "",
@@ -168,51 +157,51 @@
                 },
                 {
                     "id": "w2_2_5",
-                    "name": "2-5",
+                    "name": "2-4",
                     "file": "World2/2-5.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "左を足すと、右の壁から離れてまっすぐ飛ぶ",
+                    "theme": "傾けたまま左へは跳べない。上で打ち消してから跳ぶ",
                     "edited": false
                 },
                 {
                     "id": "w2_2_6",
-                    "name": "2-6",
+                    "name": "2-5",
                     "file": "World2/2-6.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "傾けてから落ちると、穴のふちを回って横へ流れる",
-                    "edited": false
+                    "edited": true
                 },
                 {
                     "id": "w2_2_7",
-                    "name": "2-7",
+                    "name": "2-6",
                     "file": "World2/2-7.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "右を2つ足すと、低い天井の下でも遠くへ跳べる",
+                    "theme": "打ち消すだけでは左の塔に立てない。右を外して左へ傾ける",
                     "edited": false
                 },
                 {
                     "id": "w2_2_8",
-                    "name": "2-8",
+                    "name": "2-7",
                     "file": "World2/2-8.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "窓の高さに合わせて、棚からの出方を変える",
+                    "theme": "右を入れて上を足すと、床が床でなくなり真横へ落ちる",
                     "edited": false
                 },
                 {
                     "id": "w2_2_9",
-                    "name": "2-9",
+                    "name": "2-8",
                     "file": "World2/2-9.txt",
                     "map": "",
                     "hint": "",
@@ -223,7 +212,7 @@
                 },
                 {
                     "id": "w2_2_10",
-                    "name": "2-10",
+                    "name": "2-9",
                     "file": "World2/2-10.txt",
                     "map": "",
                     "hint": "",
@@ -231,6 +220,17 @@
                     "hintUntilOverview": false,
                     "theme": "ゴールはすぐ横。塊を一周して上から入る",
                     "edited": false
+                },
+                {
+                    "id": "w2_2_3",
+                    "name": "2-10",
+                    "file": "World2/2-3.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "左右どちらを足すか。足す前に、どの壁が床になるかを読む",
+                    "edited": true
                 }
             ]
         },
