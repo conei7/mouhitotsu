@@ -8,7 +8,8 @@
 - 入力は旧 `Input` クラスを直接読んでいる。
 - MCP for Unity v10.3.0 を入れてある。Editor は `C:/Dev/Unity/tools` の `umcp -i mouhitotsu ...` で操作する。
 - プロジェクトは `Active/` にあるので、`unity-open` にはフルパスを渡す。
-- `unity-close` は `Active/` の Editor を見つけない。閉じるときは `umcp` の `code execute` で `EditorApplication.Exit(0)` を呼ぶ。先に未保存が無いことを見る。
+- `unity-close` は `Active/` の Editor を見つけない。閉じるときは `umcp -i mouhitotsu editor menu "File/Exit"` を使う。先に未保存が無いことを見る。
+- このコマンドは Editor が閉じても返事を返さない。閉じたかどうかは Unity のプロセスで見る。`code execute` の `EditorApplication.Exit` は umcp に止められる。
 
 ## どこに何があるか
 
