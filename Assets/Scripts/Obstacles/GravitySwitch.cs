@@ -199,6 +199,17 @@ public class GravitySwitch : MonoBehaviour
         UpdateVisual();
     }
 
+    /// <summary>入っているか</summary>
+    public bool IsOn => isActive;
+
+    /// <summary>
+    /// 音や演出を出さずに入れる。マップ部屋へ戻ったとき、覚えていた状態に戻すのに使う（HubMemory）
+    /// </summary>
+    public void TurnOnQuietly()
+    {
+        if (!isActive) ToggleSwitch();
+    }
+
     /// <summary>
     /// スイッチをOFF状態にリセット
     /// </summary>

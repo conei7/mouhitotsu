@@ -40,6 +40,8 @@ print(HUB); print()
 
 ok = hub_doors.main(path)
 ok = hub_doors.returns(path) and ok
+# 面から戻ると、入る前の仕掛けの状態のまま扉の前に立つ（HubMemory.cs）
+ok = hub_doors.remembered(path) and ok
 ok = hub_doors.spacing(path) and ok
 
 

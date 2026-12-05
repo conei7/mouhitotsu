@@ -342,6 +342,8 @@ public static class StageManager
     /// </summary>
     public static void GoToStage(StageData stageData)
     {
+        // マップ部屋から面に入るときは、部屋の仕掛けの状態を覚えておく。同じ扉へ戻ったときに戻す
+        if (IsInHub && stageData.isBuiltIn) HubMemory.Remember(CurrentStageData.world, stageData.stageNumber);
         CurrentStageId = stageData.id;
         CurrentStageData = stageData;
         CurrentStage = stageData.stageNumber;

@@ -9,7 +9,8 @@
 # - 天井: 8-7〜8-10 の扉と、次のワールドへの扉（N）。床のかご（b）の中の上スイッチで浮く。
 #   かごを開けるボタン（1）は右の壁のいちばん上にある。出っ張りを引っ込めないと届かない。
 #
-# 面から戻ると、その面の扉の前に立つ。重力も仕掛けも初めに戻るので、床へ落ちる。囲いは無いので歩いて戻れる。
+# 部屋で R を押すかやられると、重力も仕掛けも初めに戻るので、床へ落ちる。囲いは無いので歩いて戻れる。
+# 面から戻ると、その面の扉の前に、入る前の仕掛けの状態のまま立つ（HubMemory.cs）。確かめるのは hub_doors.remembered。
 import io, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stage, search, hub_doors
@@ -45,6 +46,8 @@ ok = True
 ok &= hub_doors.main(path)
 print()
 ok &= hub_doors.returns(path)
+print()
+ok &= hub_doors.remembered(path)
 print()
 
 # 扉ごとに、要るものが決めたとおりかを見る

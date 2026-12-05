@@ -9,7 +9,8 @@
 # - 左上の棚: 6-7〜6-10 の扉と、次のワールドへの扉（N）。棚の裏には立てないので、左の壁からは上がれない。
 #   右の壁のいちばん上のボタン（1）で棚の先に柱（l）を出し、左を足して柱の右の面を上がる。
 #
-# 面から戻ると、その面の扉の前に立つ。重力も仕掛けも初めに戻るので、壁の扉からは床へ落ちる。
+# 部屋で R を押すかやられると、重力も仕掛けも初めに戻るので、壁の扉からは床へ落ちる。
+# 面から戻ると、その面の扉の前に、入る前の仕掛けの状態のまま立つ（HubMemory.cs）。確かめるのは hub_doors.remembered。
 # 棚からは、右の端から歩いて降りる。
 import io, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -46,6 +47,8 @@ ok = True
 ok &= hub_doors.main(path)
 print()
 ok &= hub_doors.returns(path)
+print()
+ok &= hub_doors.remembered(path)
 print()
 ok &= hub_doors.spacing(path)
 print()

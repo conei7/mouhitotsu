@@ -321,7 +321,12 @@ public class RuntimeMapLoader : MonoBehaviour
             }
         }
 
-        if (stageData.isHub) SetupDoors(stageData);
+        if (stageData.isHub)
+        {
+            SetupDoors(stageData);
+            // 面から同じ扉へ戻ってきたなら、入る前の仕掛けの状態に戻す
+            HubMemory.Restore(objectsContainer, stageData.world > 0 ? stageData.world : StageManager.CurrentWorld, StageManager.HubReturnStage);
+        }
     }
 
     /// <summary>

@@ -100,6 +100,16 @@ public class WallButton : MonoBehaviour
     }
 
     /// <summary>
+    /// 音や演出を出さずに押す。マップ部屋へ戻ったとき、覚えていた状態に戻すのに使う（HubMemory）
+    /// </summary>
+    public void PressQuietly()
+    {
+        ToggleableWall.ToggleChannel(channelId);
+        isActivated = !isActivated;
+        UpdateVisual();
+    }
+
+    /// <summary>
     /// ボタンの状態をリセット
     /// </summary>
     public void ResetButton()

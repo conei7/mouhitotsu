@@ -9,7 +9,8 @@
 # - 左の壁: 2-9・2-10。右の部屋の左スイッチで左へ傾け、柱を右の面から越えて、左の壁まで落ちる。
 #   初めの場所から行くと右が入ったままなので、左を2つ足す。左スイッチが2つあるのはそのため。
 #
-# 面から戻ると重力は初めに戻る。右の部屋からは、左スイッチ1つで柱を越えて戻れる。
+# 部屋で R を押すかやられると、重力は初めに戻る。右の部屋からは、左スイッチ1つで柱を越えて戻れる。
+# 面から戻ると、その面の扉の前に、入る前の仕掛けの状態のまま立つ（HubMemory.cs）。確かめるのは hub_doors.remembered。
 import io, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stage, search, hub_doors
@@ -49,6 +50,8 @@ print()
 ok &= hub_doors.spacing(path)
 print()
 ok &= hub_doors.tour(path)
+print()
+ok &= hub_doors.remembered(path)
 print()
 
 # 扉ごとに、要るスイッチが決めたとおりかを見る。左スイッチは2つあるので、片方を外しても届く扉がある

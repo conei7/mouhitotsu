@@ -52,7 +52,7 @@ def main(path):
 
 
 def returns(path):
-    """面から戻ると、その面の扉の前に立つ。仕掛けは初めの状態に戻っている。
+    """部屋で R を押すかやられると、最後に入った扉の前に、仕掛けが初めの状態のまま立つ。
     どの扉の前からでも、初めの場所（S）へ戻れるかを調べる。戻れない扉があると、そこで行き止まりになる"""
     lines = search.load(path).splitlines()
     height = len(lines)
@@ -158,7 +158,7 @@ def _from(lines, spot):
 
 
 def tour(path):
-    """面から戻ると、その面の扉の前に立つ。仕掛けは初めの状態に戻っている。
+    """部屋で R を押すかやられると、最後に入った扉の前に、仕掛けが初めの状態のまま立つ。
     どの扉の前からでも、ほかの全部の扉と、前後のワールドへの扉へ行けるかを調べる。
     returns は初めの場所へ戻れるかしか見ない。戻った先で仕掛けが元に戻らず、どこへも行けなくなる部屋を見逃した"""
     lines = search.load(path).splitlines()
@@ -176,3 +176,91 @@ def tour(path):
         ok &= not missing
         print('from %-7s at (%d,%d): %s' % (names[i], spot[1], spot[0], 'can reach every door' if not missing else 'CANNOT REACH ' + ', '.join(missing)))
     return ok
+
+
+def _explore_from(start):
+    """start（settle 済みの状態）から届く状態を全部調べる。search.explore と同じ手順"""
+    moves = []
+    seen = {search.key(start)}
+    queue = [start]
+    head = 0
+    while head < len(queue) and len(seen) < search.NODE_LIMIT:
+        p = queue[head]; head += 1
+        for act in search.actions(p):
+            q = search.apply(p, act)
+            if q is None:
+                continue
+            moves.append((p, act, q))
+            if q.won:
+                continue
+            qk = search.key(q)
+            if qk not in seen:
+                seen.add(qk)
+                queue.append(q)
+    return moves
+
+
+def _state(q):
+    """扉に入ったときに覚える仕掛けの状態（HubMemory と同じもの）。箱の位置は0.25マスで丸める"""
+    return (frozenset(c for c, v in q.on.items() if v), tuple(q.sec),
+            frozenset(ch for ch, v in q.tog.items() if v),
+            tuple((round(b[0] * 4) / 4, round(b[1] * 4) / 4) for b in q.boxes))
+
+
+def _returned(q):
+    """扉に入ったときの状態 q から、面を終えて戻ってきた状態を作る。場所と仕掛けはそのまま、待ち時間は消える"""
+    r = search.clone(q)
+    r.cool = {}
+    r.v = (0.0, 0.0)
+    r.h = 0
+    return r
+
+
+def remembered(path, limit=300):
+    """面の扉に立って入ると、そのときの場所とスイッチ・ボタン・箱の状態を覚え、その面から戻るとその状態に戻る（HubMemory.cs）。
+    空中で入ったときと、箱のある部屋では覚えない。初めの場所から行ける「扉と状態の組」を、戻った先からさらに行ける組まで全部集める。
+    どの組からでも、初めの場所（S）とほかの全部の扉と前後のワールドへの扉へ行けるかを調べる。
+    部屋で R を押すかやられると、仕掛けは初めに戻る。そちらは tour と returns が受け持つ"""
+    lines = search.load(path).splitlines()
+    names, spots = _places(lines)
+    door_count = sum(1 for n in names if n.startswith('door '))
+    world = search.World(_from(lines, spots[-1]))
+    if world.boxes:
+        # 箱のある部屋は覚えない。戻ると仕掛けは初めの状態になる。確かめるのは tour と returns
+        print('room has a box: nothing is remembered (tour and returns cover it)')
+        return True
+    first = search.settle(search.P(world))
+    todo = [(len(spots) - 1, first)]
+    done = set()
+    ok = True
+    failed = 0
+    while todo and len(done) < limit:
+        i, start = todo.pop(0)
+        k = (i, _state(start))
+        if k in done:
+            continue
+        done.add(k)
+        moves = _explore_from(start)
+        seen = {i}
+        # 扉ごと・状態ごとに、扉のいちばん近くに立った状態を1つ選ぶ
+        nearest = {}
+        for (p, a, q) in moves:
+            for j, (y, x) in enumerate(spots):
+                dx = abs(q.pos[0] - x); dy = abs(q.pos[1] - y)
+                if dx < 0.9 and dy < 0.9:
+                    seen.add(j)
+                    if j < door_count and q.gr and not q.won:
+                        nk = (j, _state(q))
+                        if nk not in done and (nk not in nearest or dx + dy < nearest[nk][0]):
+                            nearest[nk] = (dx + dy, q)
+        for nk, (_, q) in nearest.items():
+            todo.append((nk[0], _returned(q)))
+        missing = [names[j] for j in range(len(spots)) if j not in seen]
+        if missing:
+            ok = False
+            failed += 1
+            on = ' '.join(sorted(world.sw[c] for c in k[1][0])) or '-'
+            print('back at %-7s with switches on [%s] buttons %s: CANNOT REACH %s' % (
+                names[i], on, sorted(k[1][2]) or '-', ', '.join(missing)))
+    print('door and switch states checked: %d%s, stuck: %d' % (len(done), ' (stopped at the limit)' if todo else '', failed))
+    return ok and not todo
