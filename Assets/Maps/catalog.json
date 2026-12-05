@@ -207,7 +207,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "壁を下りながら跳ぶと、トゲの帯を越えられる",
+                    "theme": "流れる途中で宙の上を通ると、斜め上へ曲がる",
                     "edited": false
                 },
                 {
@@ -218,7 +218,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "ゴールはすぐ横。塊を一周して上から入る",
+                    "theme": "左を1つでは天井止まり。2つで左の壁が床になる",
                     "edited": false
                 },
                 {
