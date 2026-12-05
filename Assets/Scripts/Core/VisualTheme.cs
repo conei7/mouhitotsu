@@ -22,6 +22,8 @@ public class VisualTheme : ScriptableObject
 
     [Header("予告線")]
     public Color trajectory = new Color32(0xFF, 0xD1, 0x66, 0xC0);
+    [Tooltip("跳ぶとトゲや落下に当たるときの予告線。線はそこで切れる")]
+    public Color trajectoryDanger = new Color32(0xFF, 0x3B, 0x52, 0xB0);
 
     private static VisualTheme instance;
 

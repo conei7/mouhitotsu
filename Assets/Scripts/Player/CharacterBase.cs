@@ -59,6 +59,9 @@ public class CharacterBase : MonoBehaviour
     /// <summary>いま押している左右（-1 / 0 / 1）</summary>
     public float MoveInput => horizontalInput;
 
+    /// <summary>当たり判定の箱の半分の大きさ</summary>
+    public float Half => half;
+
     /// <summary>向いている側（-1 / 1）。最後に歩いた向き</summary>
     public float Facing => spriteRenderer != null && spriteRenderer.flipX ? -1f : 1f;
 
