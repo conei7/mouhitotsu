@@ -397,7 +397,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "傾いたままでは箱から棚へ跳べない",
+                    "theme": "柱は箱を止めるが、自分は通り抜けられる",
                     "edited": false
                 },
                 {
@@ -408,7 +408,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "ボタンは自分で踏まずに、箱に踏ませる",
+                    "theme": "ゴールを開けるボタンは、箱も落とす",
                     "edited": false
                 },
                 {
