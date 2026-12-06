@@ -17,8 +17,8 @@
 - 移動の計算: `Assets/Scripts/Movement/SurfaceMotor.cs`。テスト: `Assets/Tests/EditMode`。
 - 調整値: `Assets/Resources/GameTuning.asset`。配色: `Assets/Resources/VisualTheme.asset`。
 - ステージの並び: `Assets/Resources/StageCatalog.asset`。マップ: `Assets/Maps`。
-- ワールドの並び: 1 何もなし・2 重力・3 箱・4 スイッチ。続きは 5 重力箱・6 重力スイッチ・7 重力箱スイッチ・8 無重力。
-  いまあるのは 1・2・4・6・7・8。無重力はワールド8まで出さない。横の重力が必ず残る所なら、ワールド2でも上スイッチを使ってよい。表は `SPECIFICATION.md` の「ワールドの並び」。
+- ワールドは5つにまとめる（2026-12-06 に決めた）。1 何もなし・2 重力・3 重力＋ボタン・4 重力＋ボタン＋箱・5 無重力＋全部。
+  元は今の 1・2・6・7・8。番号の付け替えはまだで、フォルダと ID は前の番号のまま。今の4は並びから外す。表は `SPECIFICATION.md` の「ワールドの並び」。
 - マップ: `Assets/Maps/World<番号>`。面は `1-3.txt` の形、マップ部屋は `hub.txt`。扉は `Assets/Prefabs/StageDoor.prefab`。
 - 面ごとのテーマ: `docs/design/面ごとのテーマ.md`。面を直すときの基準。`tools/stage_check/themes.py` が書く。
 - 取らなくてもよい星（マップの `*`）: `docs/decisions/2026-12-02-取らなくてもよい星.md`。
