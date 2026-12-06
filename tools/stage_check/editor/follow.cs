@@ -1,4 +1,4 @@
-// いまの面を、world1.py や world4.py が書き出した道すじどおりに自動操作する。
+// いまの面を、world1.py や unused_world4.py が書き出した道すじどおりに自動操作する。
 // 道すじは Library/stage_check/routes.txt から読む。結果は SessionState "mhauto" に書く。読むのは read_log.cs
 // 再生中の面で実行する: umcp -i mouhitotsu code execute -f tools/stage_check/editor/follow.cs
 var c = UnityEngine.Object.FindObjectOfType<CharacterBase>();

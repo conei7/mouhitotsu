@@ -18,7 +18,8 @@
 - 調整値: `Assets/Resources/GameTuning.asset`。配色: `Assets/Resources/VisualTheme.asset`。
 - ステージの並び: `Assets/Resources/StageCatalog.asset`。マップ: `Assets/Maps`。
 - ワールドは5つにまとめる（2026-12-06 に決めた）。1 何もなし・2 重力・3 重力＋ボタン・4 重力＋ボタン＋箱・5 無重力＋全部。
-  元は今の 1・2・6・7・8。番号の付け替えはまだで、フォルダと ID は前の番号のまま。今の4は並びから外す。表は `SPECIFICATION.md` の「ワールドの並び」。
+  元は前の 1・2・6・7・8。2026-12-06 に番号を付け替えた。前のワールド4（ボタンだけ）は `Assets/Maps/Unused/World4` に残し、並びから外した。
+  表は `SPECIFICATION.md` の「ワールドの並び」。前の版のクリアの記録は、起動したときに `SaveMigration.cs` が新しい ID へ移す。
 - マップ: `Assets/Maps/World<番号>`。面は `1-3.txt` の形、マップ部屋は `hub.txt`。扉は `Assets/Prefabs/StageDoor.prefab`。
 - 面ごとのテーマ: `docs/design/面ごとのテーマ.md`。面を直すときの基準。`tools/stage_check/themes.py` が書く。
 - 取らなくてもよい星（マップの `*`）: `docs/decisions/2026-12-02-取らなくてもよい星.md`。
@@ -26,8 +27,9 @@
 - マップを作るスクリプトは `tools/stage_check` にあり、名前がワールドの番号で始まる。
   面ごとの考えと番号の変わり方は `docs/decisions/2026-11-30-面の並べ直しと広い面.md` にある。
   ワールド1は `world1.py` と `hub_world1.py`。ワールド2は `world2.py` と `hub_world2.py`。
-  ワールド4は `world4.py` と `hub_world4.py`。ワールド6は `world6.py` と `hub_world6.py`。共通の部品は `stagekit.py`。
-  ワールド7は `world7.py`（7-1〜7-6）、`world7_7to10.py`、`hub_world7.py`。ワールド8は `world8.py` と `hub_world8.py`。
+  ワールド3は `world3.py` と `hub_world3.py`。ワールド5は `world5.py` と `hub_world5.py`。共通の部品は `stagekit.py`。
+  ワールド4は `world4.py`（4-1〜4-6）、`world4_7to10.py`、`hub_world4.py`。
+  外したワールド4の面は `unused_world4.py` と `unused_hub_world4.py` が書く。
 - 画面に言葉を出さない。番号・記号・キーの絵で見せ、記号にしにくい所だけ英語の1語にする。共通の「UI は日本語」より優先する。
 - 書き方は `Assets/Scripts/UI/UiText.cs`。理由と置き換えの表は `docs/decisions/2026-12-02-画面に言葉を出さない.md`。
 - 画面の文字のフォント: `Assets/Fonts/NotoSansJP-SemiBold SDF.asset`。入っている字だけを持つ。
@@ -111,7 +113,7 @@
 - 自動操作の跳びは、計算より1コマぶん（約0.17マス）手前に降りる。足場のふちに降りる手順は実機でずれる。
 - 実機の当たり判定は `stage.py` より0.02マス広い（Physics2D の contact offset）。トゲやスイッチとの隙間が0.1マスより狭い手順は、実機で結果が変わる。一画面の面も `margin` で確かめる。
 - 重力スイッチとボタンは切り替わると0.18秒だけ1.3倍に膨らみ、当たり判定も膨らむ（`Effects.Pop`）。箱は通るたびに切り替えるので、触れさせたくないスイッチから箱を1マス以上離す。
-- クリアの記録は PlayerPrefs の `Cleared_<面のID>`。確認で付けた記録は消しておく。面のIDは `w1_1_3` や `w7_7_10` の形。
+- クリアの記録は PlayerPrefs の `Cleared_<面のID>`。確認で付けた記録は消しておく。面のIDは `w1_1_3` や `w4_4_10` の形。
 - ブラウザ版は https://conei7.github.io/mouhitotsu/ にある。
 - 家のサーバー（Orange Pi）も同じページを配る。場所は `tools/web/sbc_host.txt`。エディタは `/editor/`。
 - 外からは https://mouhitotsu.conei7-finance.workers.dev/ で開く。受けるのは `tools/web/server/worker.mjs`。
@@ -136,11 +138,11 @@
 - ビルドが終わったかどうかは `Build` の中のファイルの時刻で見る。
 - ブラウザで面を直接開くには、下の呼び出しをコンソールから使う。`window.unityInstance` はページが用意する。
 - キーを読む所は `GameInput` を通す。画面上のボタン（`TouchButton`）も同じ入口に入る。`Input.GetKey` を直接足さない。
-- 使える呼び出しは下のとおり。面の番号はカタログの並び順。ワールド1が 1〜10、2が 11〜20、4が 21〜30、6が 31〜40、7が 41〜50、8が 51〜60。
+- 使える呼び出しは下のとおり。面の番号はカタログの並び順。ワールド1が 1〜10、2が 11〜20、3が 21〜30、4が 31〜40、5が 41〜53。
 - ブラウザで付いたクリアの記録は IndexedDB に入る。同じ場所の別のページへ移ってから消す。
 
 ```js
-unityInstance.SendMessage('GameManager', 'StartStage', 47);  // 7-7 を開く
+unityInstance.SendMessage('GameManager', 'StartStage', 37);  // 4-7 を開く
 unityInstance.SendMessage('PauseMenu', 'OnHubClick');        // 面からマップ部屋へ
 indexedDB.deleteDatabase('/idbfs');                          // クリアの記録を消す
 ```

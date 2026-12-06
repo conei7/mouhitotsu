@@ -235,6 +235,123 @@
             ]
         },
         {
+            "name": "ワールド3",
+            "hub": "World3/hub.txt",
+            "hubMap": "",
+            "stages": [
+                {
+                    "id": "w3_3_1",
+                    "name": "3-1",
+                    "file": "World3/3-1.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "ゴールは後ろの扉の中。開けるボタンは右の壁の上",
+                    "edited": false
+                },
+                {
+                    "id": "w3_3_2",
+                    "name": "3-2",
+                    "file": "World3/3-2.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "扉のボタンの踏み方で、落ちる先が変わる",
+                    "edited": false
+                },
+                {
+                    "id": "w3_3_3",
+                    "name": "3-3",
+                    "file": "World3/3-3.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "上るほど、壁のトゲの切れ目が長くなる",
+                    "edited": false
+                },
+                {
+                    "id": "w3_3_4",
+                    "name": "3-4",
+                    "file": "World3/3-4.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "柱の下はトゲ。上のきれいな所へ跳び移る",
+                    "edited": false
+                },
+                {
+                    "id": "w3_3_5",
+                    "name": "3-5",
+                    "file": "World3/3-5.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "上の戸を開けると、下の戸が閉じる",
+                    "edited": false
+                },
+                {
+                    "id": "w3_3_6",
+                    "name": "3-6",
+                    "file": "World3/3-6.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "ボタンは壁の外の宙。跳び降りて触る",
+                    "edited": false
+                },
+                {
+                    "id": "w3_3_7",
+                    "name": "3-7",
+                    "file": "World3/3-7.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "左右の壁を両方上らないと、箱のふたが開かない",
+                    "edited": false
+                },
+                {
+                    "id": "w3_3_8",
+                    "name": "3-8",
+                    "file": "World3/3-8.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "ボタンを踏むと、立っている壁が消える",
+                    "edited": false
+                },
+                {
+                    "id": "w3_3_9",
+                    "name": "3-9",
+                    "file": "World3/3-9.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "スイッチを2つ重ねないと、長い穴を越せない",
+                    "edited": false
+                },
+                {
+                    "id": "w3_3_10",
+                    "name": "3-10",
+                    "file": "World3/3-10.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "上の部屋の戸と下の橋は、同じボタンで動く",
+                    "edited": false
+                }
+            ]
+        },
+        {
             "name": "ワールド4",
             "hub": "World4/hub.txt",
             "hubMap": "",
@@ -247,7 +364,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "扉と同じ色のボタンが、S の後ろの宙にある",
+                    "theme": "S の後ろのボタンを踏むと、上の箱が段へ下りてくる",
                     "edited": false
                 },
                 {
@@ -255,10 +372,10 @@
                     "name": "4-2",
                     "file": "World4/4-2.txt",
                     "map": "",
-                    "hint": "",
+                    "hint": "箱は重力のまま滑る",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "渡ってきた橋が、帰りには穴に変わる",
+                    "theme": "箱を長い穴に落とすと、足場になる",
                     "edited": false
                 },
                 {
@@ -269,7 +386,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "宙のボタンに触れると、降りる島が出てくる",
+                    "theme": "扉のボタンは自分の入れない縦穴の底にある",
                     "edited": false
                 },
                 {
@@ -280,7 +397,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "落ちる途中のボタンでも、下の床が開く",
+                    "theme": "傾いたままでは箱から棚へ跳べない",
                     "edited": false
                 },
                 {
@@ -291,7 +408,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "天井を下ろすと跳びが短くなり、細かい足場に降りられる",
+                    "theme": "ボタンは自分で踏まずに、箱に踏ませる",
                     "edited": false
                 },
                 {
@@ -302,7 +419,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "跳ぶたびに、乗っていた足場が消える",
+                    "theme": "右スイッチを2回踏むと、箱が帰ってくる",
                     "edited": false
                 },
                 {
@@ -313,7 +430,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "上の扉と下の扉は、片方しか開かない",
+                    "theme": "箱を2つ重ねると、高い段に届く",
                     "edited": false
                 },
                 {
@@ -324,7 +441,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "押す順を間違えると、帰り道がふさがる",
+                    "theme": "橋をかけてからでないと、箱は渡れない",
                     "edited": false
                 },
                 {
@@ -335,7 +452,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "島の色を見て、跳ぶか歩いて落ちるかを決める",
+                    "theme": "塔を上ったら、箱に重力を戻してもらう",
                     "edited": false
                 },
                 {
@@ -346,254 +463,20 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "壁の向こうのゴールへは、塔を登って回り込む",
-                    "edited": false
-                }
-            ]
-        },
-        {
-            "name": "ワールド6",
-            "hub": "World6/hub.txt",
-            "hubMap": "",
-            "stages": [
-                {
-                    "id": "w6_6_1",
-                    "name": "6-1",
-                    "file": "World6/6-1.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "ゴールは後ろの扉の中。開けるボタンは右の壁の上",
-                    "edited": false
-                },
-                {
-                    "id": "w6_6_2",
-                    "name": "6-2",
-                    "file": "World6/6-2.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "扉のボタンの踏み方で、落ちる先が変わる",
-                    "edited": false
-                },
-                {
-                    "id": "w6_6_3",
-                    "name": "6-3",
-                    "file": "World6/6-3.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "上るほど、壁のトゲの切れ目が長くなる",
-                    "edited": false
-                },
-                {
-                    "id": "w6_6_4",
-                    "name": "6-4",
-                    "file": "World6/6-4.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "柱の下はトゲ。上のきれいな所へ跳び移る",
-                    "edited": false
-                },
-                {
-                    "id": "w6_6_5",
-                    "name": "6-5",
-                    "file": "World6/6-5.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "上の戸を開けると、下の戸が閉じる",
-                    "edited": false
-                },
-                {
-                    "id": "w6_6_6",
-                    "name": "6-6",
-                    "file": "World6/6-6.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "ボタンは壁の外の宙。跳び降りて触る",
-                    "edited": false
-                },
-                {
-                    "id": "w6_6_7",
-                    "name": "6-7",
-                    "file": "World6/6-7.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "左右の壁を両方上らないと、箱のふたが開かない",
-                    "edited": false
-                },
-                {
-                    "id": "w6_6_8",
-                    "name": "6-8",
-                    "file": "World6/6-8.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "ボタンを踏むと、立っている壁が消える",
-                    "edited": false
-                },
-                {
-                    "id": "w6_6_9",
-                    "name": "6-9",
-                    "file": "World6/6-9.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "スイッチを2つ重ねないと、長い穴を越せない",
-                    "edited": false
-                },
-                {
-                    "id": "w6_6_10",
-                    "name": "6-10",
-                    "file": "World6/6-10.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "上の部屋の戸と下の橋は、同じボタンで動く",
-                    "edited": false
-                }
-            ]
-        },
-        {
-            "name": "ワールド7",
-            "hub": "World7/hub.txt",
-            "hubMap": "",
-            "stages": [
-                {
-                    "id": "w7_7_1",
-                    "name": "7-1",
-                    "file": "World7/7-1.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "S の後ろのボタンを踏むと、上の箱が段へ下りてくる",
-                    "edited": false
-                },
-                {
-                    "id": "w7_7_2",
-                    "name": "7-2",
-                    "file": "World7/7-2.txt",
-                    "map": "",
-                    "hint": "箱は重力のまま滑る",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "箱を長い穴に落とすと、足場になる",
-                    "edited": false
-                },
-                {
-                    "id": "w7_7_3",
-                    "name": "7-3",
-                    "file": "World7/7-3.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "扉のボタンは自分の入れない縦穴の底にある",
-                    "edited": false
-                },
-                {
-                    "id": "w7_7_4",
-                    "name": "7-4",
-                    "file": "World7/7-4.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "傾いたままでは箱から棚へ跳べない",
-                    "edited": false
-                },
-                {
-                    "id": "w7_7_5",
-                    "name": "7-5",
-                    "file": "World7/7-5.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "ボタンは自分で踏まずに、箱に踏ませる",
-                    "edited": false
-                },
-                {
-                    "id": "w7_7_6",
-                    "name": "7-6",
-                    "file": "World7/7-6.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "右スイッチを2回踏むと、箱が帰ってくる",
-                    "edited": false
-                },
-                {
-                    "id": "w7_7_7",
-                    "name": "7-7",
-                    "file": "World7/7-7.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "箱を2つ重ねると、高い段に届く",
-                    "edited": false
-                },
-                {
-                    "id": "w7_7_8",
-                    "name": "7-8",
-                    "file": "World7/7-8.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "橋をかけてからでないと、箱は渡れない",
-                    "edited": false
-                },
-                {
-                    "id": "w7_7_9",
-                    "name": "7-9",
-                    "file": "World7/7-9.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "塔を上ったら、箱に重力を戻してもらう",
-                    "edited": false
-                },
-                {
-                    "id": "w7_7_10",
-                    "name": "7-10",
-                    "file": "World7/7-10.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
                     "theme": "1つの箱を、足場にしてから鍵にする",
                     "edited": false
                 }
             ]
         },
         {
-            "name": "ワールド8",
-            "hub": "World8/hub.txt",
+            "name": "ワールド5",
+            "hub": "World5/hub.txt",
             "hubMap": "",
             "stages": [
                 {
-                    "id": "w8_8_1",
-                    "name": "8-1",
-                    "file": "World8/8-1.txt",
+                    "id": "w5_5_1",
+                    "name": "5-1",
+                    "file": "World5/5-1.txt",
                     "map": "",
                     "hint": "Space で面を蹴る",
                     "hintAfterSwitch": true,
@@ -602,9 +485,9 @@
                     "edited": false
                 },
                 {
-                    "id": "w8_8_2",
-                    "name": "8-2",
-                    "file": "World8/8-2.txt",
+                    "id": "w5_5_2",
+                    "name": "5-2",
+                    "file": "World5/5-2.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
@@ -613,9 +496,9 @@
                     "edited": false
                 },
                 {
-                    "id": "w8_8_3",
-                    "name": "8-3",
-                    "file": "World8/8-3.txt",
+                    "id": "w5_5_3",
+                    "name": "5-3",
+                    "file": "World5/5-3.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
@@ -624,9 +507,9 @@
                     "edited": false
                 },
                 {
-                    "id": "w8_8_4",
-                    "name": "8-4",
-                    "file": "World8/8-4.txt",
+                    "id": "w5_5_4",
+                    "name": "5-4",
+                    "file": "World5/5-4.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
@@ -635,9 +518,9 @@
                     "edited": false
                 },
                 {
-                    "id": "w8_8_5",
-                    "name": "8-5",
-                    "file": "World8/8-5.txt",
+                    "id": "w5_5_5",
+                    "name": "5-5",
+                    "file": "World5/5-5.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
@@ -646,9 +529,9 @@
                     "edited": false
                 },
                 {
-                    "id": "w8_8_6",
-                    "name": "8-6",
-                    "file": "World8/8-6.txt",
+                    "id": "w5_5_6",
+                    "name": "5-6",
+                    "file": "World5/5-6.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
@@ -657,9 +540,9 @@
                     "edited": false
                 },
                 {
-                    "id": "w8_8_7",
-                    "name": "8-7",
-                    "file": "World8/8-7.txt",
+                    "id": "w5_5_7",
+                    "name": "5-7",
+                    "file": "World5/5-7.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
@@ -668,9 +551,9 @@
                     "edited": false
                 },
                 {
-                    "id": "w8_8_8",
-                    "name": "8-8",
-                    "file": "World8/8-8.txt",
+                    "id": "w5_5_8",
+                    "name": "5-8",
+                    "file": "World5/5-8.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
@@ -679,9 +562,9 @@
                     "edited": false
                 },
                 {
-                    "id": "w8_8_9",
-                    "name": "8-9",
-                    "file": "World8/8-9.txt",
+                    "id": "w5_5_9",
+                    "name": "5-9",
+                    "file": "World5/5-9.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
@@ -690,9 +573,9 @@
                     "edited": false
                 },
                 {
-                    "id": "w8_8_10",
-                    "name": "8-10",
-                    "file": "World8/8-10.txt",
+                    "id": "w5_5_10",
+                    "name": "5-10",
+                    "file": "World5/5-10.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
@@ -701,8 +584,8 @@
                     "edited": false
                 },
                 {
-                    "id": "w8_8_11",
-                    "name": "8-11",
+                    "id": "w5_5_11",
+                    "name": "5-11",
                     "file": "Remake/stage1.txt",
                     "map": "",
                     "hint": "",
@@ -712,8 +595,8 @@
                     "edited": false
                 },
                 {
-                    "id": "w8_8_12",
-                    "name": "8-12",
+                    "id": "w5_5_12",
+                    "name": "5-12",
                     "file": "Remake/stage2.txt",
                     "map": "",
                     "hint": "",
@@ -723,8 +606,8 @@
                     "edited": false
                 },
                 {
-                    "id": "w8_8_13",
-                    "name": "8-13",
+                    "id": "w5_5_13",
+                    "name": "5-13",
                     "file": "Remake/stage3.txt",
                     "map": "",
                     "hint": "",

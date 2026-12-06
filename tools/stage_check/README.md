@@ -10,22 +10,22 @@ python tools/stage_check/hub_world1.py Assets/Maps/World1
 python tools/stage_check/world2.py Assets/Maps/World2
 python tools/stage_check/hub_world2.py Assets/Maps/World2
 python tools/stage_check/hub_doors.py Assets/Maps/World2/hub.txt
+python tools/stage_check/unused_world4.py Assets/Maps/Unused/World4
+python tools/stage_check/unused_hub_world4.py Assets/Maps/Unused/World4
+python tools/stage_check/world3.py Assets/Maps/World3
+python tools/stage_check/hub_world3.py Assets/Maps/World3
 python tools/stage_check/world4.py Assets/Maps/World4
+python tools/stage_check/world4_7to10.py Assets/Maps/World4
 python tools/stage_check/hub_world4.py Assets/Maps/World4
-python tools/stage_check/world6.py Assets/Maps/World6
-python tools/stage_check/hub_world6.py Assets/Maps/World6
-python tools/stage_check/world7.py Assets/Maps/World7
-python tools/stage_check/world7_7to10.py Assets/Maps/World7
-python tools/stage_check/hub_world7.py Assets/Maps/World7
-python tools/stage_check/world8.py Assets/Maps/World8
-python tools/stage_check/hub_world8.py Assets/Maps/World8
-python tools/stage_check/search.py --dead-ends Assets/Maps/World7/7-3.txt
+python tools/stage_check/world5.py Assets/Maps/World5
+python tools/stage_check/hub_world5.py Assets/Maps/World5
+python tools/stage_check/search.py --dead-ends Assets/Maps/World4/4-3.txt
 ```
 
 - `CLEAR` はゴールに着いたこと、`DEAD` はトゲに当たったことを表す。`TIMEOUT` は時間切れ。
 - 名前に `should fail` や `should die` と付いた行は抜け道の確認。ここが `CLEAR` になったら設計を見直す。
 - スクリプトの名前はワールドの番号で始まる。どれもマップを書き出してから確かめる。
-- `world1.py` と `world4.py` は面ごとに3つを見る。解けること・詰む状態の無いこと・大きさが決まりどおりであること。
+- `world1.py` と `unused_world4.py` は面ごとに3つを見る。解けること・詰む状態の無いこと・大きさが決まりどおりであること。
 - 大きさの決まりは2つ。一画面の面は幅と高さの合計が36マスまで。広い面（`wide=True`）は36マスを超えること。
 - `search.SLOW_MOVES` を True にすると、ゆっくり歩く手（Shift）も試す。`world1.py` は 1-4 から後ろで使う。
 - ゆっくり歩く手は `replay.cs` でも再生できる（`sw` と `sjw`）。`editor/slow_drop.cs` は 1-4 だけを試す古い手順。
@@ -35,17 +35,17 @@ python tools/stage_check/search.py --dead-ends Assets/Maps/World7/7-3.txt
 - 広い面はトゲを0.15マス大きくしても解けることも見る（`margin`）。踏み切りに余裕が無い面を見つける。
 - 面ごとに `jumps` と秒数が出る。歩けば済む所は歩く手順（`search.plain`）で数えた、跳ぶ回数と通す時間。
 - 後ろの面が決めた秒数より長いことは `stagekit.rising` が見る。
-- `world4.py` はボタンを1個ずつ外す。要るボタンは外すと解けず、おとりは外しても解けることを見る。
-- `world4.py` は引数の2つめにファイル名を渡すと、10面ぶんの手順を書き出す。`replay.cs` で再生する。
+- `unused_world4.py` はボタンを1個ずつ外す。要るボタンは外すと解けず、おとりは外しても解けることを見る。
+- `unused_world4.py` は引数の2つめにファイル名を渡すと、10面ぶんの手順を書き出す。`replay.cs` で再生する。
 - `hub_doors.py` はマップ部屋の扉ごとに、届くかどうかと要るスイッチを調べる。
-- どの扉の前からでも初めの場所へ戻れるかは `hub_doors.returns` が調べる。`hub_world1.py` と `hub_world7.py` が呼ぶ。
+- どの扉の前からでも初めの場所へ戻れるかは `hub_doors.returns` が調べる。`hub_world1.py` と `hub_world4.py` が呼ぶ。
 - 共通の部品は `stagekit.py` にある。マップの書き出し、解けるかの確認、道すじの再生。
-- `world4.py` は自動探索の手順でボタンを踏んだ順も出す。4-3 は 0 1 2、4-8 は 0 1 になる。
-- `world2.py`・`world6.py`・`world8.py` は置いたものを1個ずつ外す。全部が要ることを見る。
+- `unused_world4.py` は自動探索の手順でボタンを踏んだ順も出す。外したワールド4の 4-3 は 0 1 2、4-8 は 0 1 になる。
+- `world2.py`・`world3.py`・`world5.py` は置いたものを1個ずつ外す。全部が要ることを見る。
 - この3つは自動探索の手順で触れた順も出す。決めた順と違えば NG になる。
-- `world8.py`・`hub_world7.py`・`hub_world8.py` は終わるまで1〜3分かかる。調べる状態が多い。
+- `world5.py`・`hub_world4.py`・`hub_world5.py` は終わるまで1〜3分かかる。調べる状態が多い。
 - 扉の名前が重ならない間隔かは `hub_doors.spacing` が見る。扉ごとに要るスイッチの種類は `hub_doors.expect_needs` が見る。
-- 最後に結果を1行で出すのは、ワールド1・2・4・6・8の10個。`world7_7to10.py` と `hub_world7.py` も出す。
+- 最後に結果を1行で出すのは、ワールド1・2・3・5の8個と、外したワールド4の2個。`world4_7to10.py` と `hub_world4.py` も出す。
   出るのは `ALL OK` か `SOMETHING FAILED`。
 
 ## Editor で通しで確かめる
@@ -53,21 +53,21 @@ python tools/stage_check/search.py --dead-ends Assets/Maps/World7/7-3.txt
 計算で解けた面を、実機でも同じ手順で動かす。`tools/stage_check/editor` の C# を `umcp code execute -f` で実行する。
 
 ```
-python tools/stage_check/world4.py Assets/Maps/World4 Library/stage_check/replay.txt
-python tools/stage_check/world6.py Assets/Maps/World6 Library/stage_check/replay.txt
-echo w6_6_3 > Library/stage_check/stage_id.txt
+python tools/stage_check/unused_world4.py Assets/Maps/Unused/World4 Library/stage_check/replay.txt
+python tools/stage_check/world3.py Assets/Maps/World3 Library/stage_check/replay.txt
+echo w3_3_3 > Library/stage_check/stage_id.txt
 ```
 
 - TitleScene から再生し、`go_stage.cs` で面へ移る。行き先は `stage_id.txt` に書いた面のID。
-- `follow.cs` は `routes.txt` の道すじを再生する。書き出していたのは作り直す前の `world4.py` で、いまは書き出すスクリプトが無い。
-- `world1.py` と `world4.py` は引数の2つめに、10面ぶんの手順を書き出す。`replay.cs` で再生する。
-- `replay.cs` は自動探索の手順をそのまま再生する。壁や天井を歩く面に使う。手順は `world2.py`・`world6.py`・`world8.py` か `replay.py` が書き出す。
+- `follow.cs` は `routes.txt` の道すじを再生する。書き出していたのは作り直す前の `unused_world4.py` で、いまは書き出すスクリプトが無い。
+- `world1.py` と `unused_world4.py` は引数の2つめに、10面ぶんの手順を書き出す。`replay.cs` で再生する。
+- `replay.cs` は自動探索の手順をそのまま再生する。壁や天井を歩く面に使う。手順は `world2.py`・`world3.py`・`world5.py` か `replay.py` が書き出す。
 - どちらも結果を `read_log.cs` で読む。`GOAL` が出れば通っている。
 - 書き出す手順は `search.plain` のもの。歩けば済む所は歩き、トゲを太らせても通る道を選ぶ。
 - 最後の手を終えてもゴールしていなければ、同じ向きへ1.5秒歩く。計算では跳んでいる途中でゴールに触れる面があるため。
 - `replay.cs` は1手ごとに、計算上の場所とのずれを見る。ずれていたら、ゆっくり歩いて寄せてから次の手に移る。
 - 跳びながら重力スイッチに触れると、着地が計算と0.2マスほどずれる。重力の変わるコマが1〜2コマ違うため。
-- 手順の「待つ秒数」には、箱が落ちきるまでの待ちが入らない。同じスイッチを続けて踏む面（7-3）は、実機で1秒の待ちに当たって切り替わらないことがある。
+- 手順の「待つ秒数」には、箱が落ちきるまでの待ちが入らない。同じスイッチを続けて踏む面（4-3）は、実機で1秒の待ちに当たって切り替わらないことがある。
 - 再生中にマップを書き換えたら、再生を止めて読み込み直す。
 
 ## 書き方
@@ -105,7 +105,7 @@ python tools/stage_check/search.py --drop-each Assets/Maps/World2/2-5.txt
 
 届く状態と手を全部並べて返すのが `search.explore(マップ)`。
 「ボタンを押すとき、箱は必ず通路の外にある」のような決まりを、破っている手が1つも無いことで確かめられる。
-使い方は `world7_7to10.py` の `check_all` を見る。
+使い方は `world4_7to10.py` の `check_all` を見る。
 
 箱のある面では `--drop-each`（箱を外して探し直す方法）が当てにならない。
 箱が無いと重力を戻す人がいなくなり、壁を歩いて上がれてしまう。
