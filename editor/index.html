@@ -157,10 +157,33 @@ const TILES = [
   ['#', '壁', '#3a4374'], [' ', '消す', '#141a33'], ['S', '初め', '#ffd166'], ['G', 'ゴール', '#5eead4'], ['*', '星', '#facc15'], ['X', 'トゲ', '#ff5d73'],
   ['<', '左', '#a78bfa'], ['>', '右', '#a78bfa'], ['^', '上', '#a78bfa'], ['v', '下', '#a78bfa'],
   ['B', '箱', '#f4a261'], ['0', 'ボタン', '#60a5fa'], ['a', '閉じた壁', '#4b6cb7'], ['k', '開いた壁', '#27406f'],
+  ['T', '一方通行（上に立つ）', '#8b95d6'], ['U', '一方通行（下に立つ）', '#8b95d6'], ['[', '一方通行（左に立つ）', '#8b95d6'], [']', '一方通行（右に立つ）', '#8b95d6'],
   ['D', '扉', '#34d399', 'hub'], ['N', '次へ', '#34d399', 'hub'], ['P', '前へ', '#34d399', 'hub'],
 ];
 // 塗るものには出さないが、前の面に残っていれば描く。落下（_）は役目がトゲと同じなので塗るものから外した。ゲームは今も読む
 const OLD_TILES = { '_': '#7f1d3a' };
+// 一方通行の足場。値は立てる面の向き（x, 画面の下向きを正とした y）。向きは世界で決まり、重力では変わらない。
+// 立てる面の側に板を描き、通り抜ける向き（板へ向かう向き）に山形を描く
+const ONEWAY = { 'T': [0, -1], 'U': [0, 1], '[': [-1, 0], ']': [1, 0] };
+const ONEWAY_ICON = { 'T': '⊤', 'U': '⊥', '[': '⊢', ']': '⊣' };
+function drawOneWay(c, px, py, s) {
+  const [fx, fy] = ONEWAY[c], cx = px + s / 2, cy = py + s / 2, t = Math.max(2, s * 0.28);
+  ctx.fillStyle = '#141a33'; ctx.fillRect(px + 0.5, py + 0.5, s - 1, s - 1);
+  ctx.fillStyle = '#3a4374';
+  if (fx) ctx.fillRect(fx > 0 ? px + s - t : px, py, t, s); else ctx.fillRect(px, fy > 0 ? py + s - t : py, s, t);
+  ctx.fillStyle = '#e8ecff';
+  const e = Math.max(1, s * 0.08);
+  if (fx) ctx.fillRect(fx > 0 ? px + s - e : px, py, e, s); else ctx.fillRect(px, fy > 0 ? py + s - e : py, s, e);
+  if (s < 10) return;
+  // 山形を2つ。先が板のほうを向く
+  ctx.strokeStyle = '#8b95d6'; ctx.lineWidth = Math.max(1, s * 0.07); ctx.beginPath();
+  const w = s * 0.2, h = s * 0.12, sx = -fy, sy = fx;   // sx, sy は板に沿った向き
+  for (const k of [-0.05, 0.22]) {
+    const ax = cx - fx * s * k, ay = cy - fy * s * k;      // 山形の先
+    ctx.moveTo(ax - fx * h + sx * w, ay - fy * h + sy * w); ctx.lineTo(ax, ay); ctx.lineTo(ax - fx * h - sx * w, ay - fy * h - sy * w);
+  }
+  ctx.stroke();
+}
 function tileColor(c) {
   if (c >= '0' && c <= '9') return '#60a5fa';
   if (c >= 'a' && c <= 'j') return '#4b6cb7';
@@ -436,6 +459,7 @@ function draw() {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `600 ${Math.floor(s * 0.6)}px system-ui, sans-serif`;
   for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[y].length; x++) {
     const c = rows[y][x], px = view.x + x * s, py = view.y + y * s;
+    if (ONEWAY[c]) { drawOneWay(c, px, py, s); continue; }
     ctx.fillStyle = c === ' ' ? '#141a33' : tileColor(c);
     ctx.fillRect(px + 0.5, py + 0.5, s - 1, s - 1);
     if (c !== ' ' && c !== '#' && s >= 12) { ctx.fillStyle = '#0d1020'; ctx.fillText(c === 'X' ? '✱' : c === '*' ? '★' : c, px + s / 2, py + s / 2 + 1); }
@@ -759,7 +783,7 @@ function buildPalette() {
   $('palette').innerHTML = '';
   tiles.forEach(t => {
     const b = document.createElement('button');
-    b.textContent = '0ak'.includes(t[0]) && t[0] === brush ? brushChar() : t[0] === ' ' ? '消' : t[0] === '#' ? '壁' : t[0] === '0' ? '⓪' : t[1].length <= 2 ? t[1] : t[0];
+    b.textContent = '0ak'.includes(t[0]) && t[0] === brush ? brushChar() : t[0] === ' ' ? '消' : t[0] === '#' ? '壁' : t[0] === '0' ? '⓪' : ONEWAY_ICON[t[0]] || (t[1].length <= 2 ? t[1] : t[0]);
     b.title = t[1]; b.style.borderBottom = '4px solid ' + t[2];
     b.onclick = () => {
       if (brush === t[0] && '0ak'.includes(t[0])) channel = (channel + 1) % 10;      // もう一度押すと番号が進む
