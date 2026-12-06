@@ -612,4 +612,28 @@ public class SurfaceMotorTests
             }
         }
     }
+
+    [Test]
+    public void 重力があるときのQとEは歩きながら跳ぶのと同じ所へ着く()
+    {
+        foreach (int dir in new[] { -1, 1 })
+        {
+            // 歩きながら跳ぶ
+            motor.Reset(new Vector2(12f, 1f));
+            Steps(30, 0f, Down);
+            motor.QueueJump(0f);
+            StepUntilLanded(dir, Down);
+            Vector2 walked = motor.Position;
+
+            // 立ち止まって Q / E
+            motor.Reset(new Vector2(12f, 1f));
+            Steps(30, 0f, Down);
+            motor.QueueJump(dir);
+            StepUntilLanded(0f, Down);
+
+            Assert.AreEqual(walked.x, motor.Position.x, 0.001f, $"向き {dir}");
+            Assert.AreEqual(walked.y, motor.Position.y, 0.001f);
+            Assert.Greater(Mathf.Abs(motor.Position.x - 12f), 5f, "横へ跳んでいない");
+        }
+    }
 }

@@ -110,6 +110,8 @@ class P:
     def sup(s,pos,n):
         r=s.cast(pos,neg(n),PROBE); return r is not None and dot(r[1],n)>0.5
     def launch(s,n,walk,diag,g):
+        # 重力があるときの Q / E は、その向きへ歩きながら跳ぶのと同じ（SurfaceMotor.Jump, 2026-12-06）。search.py の jumpwalk と同じ手
+        if diag and g!=(0.0,0.0): walk=MOVE*(1 if diag>0 else -1)
         if g==(0.0,0.0): up=n; sp=ZJUMP
         else:
             m=math.hypot(*g); up=(-g[0]/m,-g[1]/m); sp=JUMP
