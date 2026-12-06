@@ -5,7 +5,7 @@
 # 箱のある部屋では「箱を外しても届く」と出ることがある。箱が無いと重力を戻す人がいなくなり、壁を歩けてしまうため。
 # そういう部屋の決まりは、部屋ごとのスクリプトで search.explore を使って確かめる。
 # 後の面の扉ほど要るスイッチが多くなっていれば、部屋が「覚えたことを使わないと届かない」作りになっている。
-import os, sys
+import io, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import search
 
@@ -130,6 +130,56 @@ def expect_needs(path, expected):
         ok &= good
         want = ' '.join(sorted(expected[i])) if i < len(expected) else '?'
         print('door %2d needs %-12s %s' % (i + 1, ' '.join(sorted(got)) or 'nothing', 'ok' if good else 'NG (expected %s)' % (want or 'nothing')))
+    return ok
+
+
+
+def opened(path):
+    """関所（=）を消したマップを path の横に書き、その場所を返す。関所はワールドの面を半分クリアすると消える。
+    扉や戻り道は、関所が開いた後の部屋で確かめる"""
+    text = search.load(path)
+    out = os.path.splitext(path)[0] + '_open.txt'
+    io.open(out, 'w', newline=chr(10)).write(text.replace('=', ' '))
+    return out
+
+
+def gate(path):
+    """関所が閉じている間は次のワールドへの扉（N）へ届かず、開くと届くかを調べる。
+    閉じている間も、面の扉にはすべて届くかを見る（扉の鍵は別に効く）"""
+    lines = search.load(path).split(chr(10))
+    height = len(lines)
+    if not any('=' in line for line in lines):
+        print('no gate (=) in this room')
+        return True
+    places = [(height - 1 - r, x, c) for r, line in enumerate(lines) for x, c in enumerate(line) if c in 'DN']
+
+    def variant(goal, open_gate):
+        rows = []
+        for r, line in enumerate(lines):
+            y = height - 1 - r
+            row = ''
+            for x, c in enumerate(line):
+                if c in 'DNP':
+                    c = 'G' if (y, x) == goal else ' '
+                elif c == '=' and open_gate:
+                    c = ' '
+                row += c
+            rows.append(row)
+        return chr(10).join(rows)
+
+    ok = True
+    for (y, x, c) in places:
+        if c != 'N':
+            continue
+        closed_sol, _, _ = search.search(variant((y, x), False))
+        open_sol, _, _ = search.search(variant((y, x), True))
+        good = closed_sol is None and open_sol is not None
+        ok &= good
+        print('N at (%d,%d): gate closed %s, gate open %s %s' % (
+            x, y, 'blocked' if closed_sol is None else 'REACHABLE', 'reachable' if open_sol else 'BLOCKED', 'ok' if good else 'NG'))
+    blocked = [(x, y) for (y, x, c) in places if c == 'D' and search.search(variant((y, x), False))[0] is None]
+    ok &= not blocked
+    print('with the gate closed: ' + ('every stage door is reachable' if not blocked else 'CANNOT REACH doors at %s' % blocked))
     return ok
 
 

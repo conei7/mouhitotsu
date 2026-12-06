@@ -58,6 +58,14 @@ public class GravityCamera : MonoBehaviour
     private float lookDown;
     private Vector2 lastPlayer;
     private bool hasLastPlayer;
+    private bool focusing;
+    private Vector2 focusPoint;
+    private float focusSize;
+
+    /// <summary>
+    /// 一か所を寄って映している間は true（関所が開く演出など）
+    /// </summary>
+    public bool Focusing => focusing;
 
     /// <summary>
     /// 広い面で全体を映している間は true。面の初めと、Tab か M を押している間
@@ -95,6 +103,7 @@ public class GravityCamera : MonoBehaviour
     public void FrameRoom(Vector2 center, Vector2 size)
     {
         roomMode = true;
+        focusing = false;
         roomCenter = center;
         roomSize = size;
         transform.position = new Vector3(center.x, center.y, transform.position.z);
@@ -103,6 +112,24 @@ public class GravityCamera : MonoBehaviour
         hasBase = true;
         if (cam == null) cam = GetComponent<Camera>();
         if (cam != null) cam.orthographicSize = RequiredSize(targetRotation);
+    }
+
+    /// <summary>
+    /// point を size の大きさで映すように寄る。Release を呼ぶまで、部屋や追う動きより先に効く
+    /// </summary>
+    public void Focus(Vector2 point, float size)
+    {
+        focusing = true;
+        focusPoint = point;
+        focusSize = size;
+    }
+
+    /// <summary>
+    /// Focus をやめて、前の映し方（部屋・広い面・追う）へ戻る
+    /// </summary>
+    public void Release()
+    {
+        focusing = false;
     }
 
     /// <summary>
@@ -121,6 +148,7 @@ public class GravityCamera : MonoBehaviour
     public void FollowPlayer(Vector2 center, Vector2 size, float cameraSize)
     {
         roomMode = false;
+        focusing = false;
         wideMode = true;
         roomCenter = center;
         roomSize = size;
@@ -194,9 +222,13 @@ public class GravityCamera : MonoBehaviour
 
         UpdateRotation();
 
-        ShowingOverview = wideMode && WantsOverview();
+        ShowingOverview = !focusing && wideMode && WantsOverview();
 
-        if (roomMode || ShowingOverview)
+        if (focusing)
+        {
+            UpdateFocus();
+        }
+        else if (roomMode || ShowingOverview)
         {
             UpdateRoom();
         }
@@ -225,6 +257,18 @@ public class GravityCamera : MonoBehaviour
 
         transform.position = basePosition + offset;
         lastApplied = transform.position;
+    }
+
+    private void UpdateFocus()
+    {
+        Vector3 targetPos = new Vector3(focusPoint.x, focusPoint.y, basePosition.z);
+        float t = 1f - Mathf.Exp(-followSpeed * Time.deltaTime);
+        basePosition = Vector3.Lerp(basePosition, targetPos, t);
+        if (cam != null)
+        {
+            float z = 1f - Mathf.Exp(-zoomSpeed * Time.deltaTime);
+            cam.orthographicSize = Mathf.Lerp(cam.orthographicSize, focusSize, z);
+        }
     }
 
     private void UpdateRoom()

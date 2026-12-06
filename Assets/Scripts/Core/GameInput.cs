@@ -12,6 +12,9 @@ public static class GameInput
     private static readonly bool[] held = new bool[8];
     private static readonly int[] pressFrame = { -1, -1, -1, -1, -1, -1, -1, -1 };
 
+    /// <summary>演出の間は true にして、ポーズ以外の入力を止める（関所が開くときなど）</summary>
+    public static bool Blocked { get; set; }
+
     /// <summary>画面上のボタンを出すかどうか。ブラウザのページやスマホの判定から入れる</summary>
     public static bool TouchWanted { get; set; }
 
@@ -31,24 +34,25 @@ public static class GameInput
     {
         get
         {
+            if (Blocked) return 0f;
             if (held[(int)Action.Left] || Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) return -1f;
             if (held[(int)Action.Right] || Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) return 1f;
             return 0f;
         }
     }
 
-    public static bool Slow => held[(int)Action.Slow] || Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
-    public static bool SlowDown => Pressed(Action.Slow) || Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift);
+    public static bool Slow => !Blocked && (held[(int)Action.Slow] || Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
+    public static bool SlowDown => !Blocked && (Pressed(Action.Slow) || Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift));
 
-    public static bool JumpDown => Pressed(Action.Jump)
-        || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow);
+    public static bool JumpDown => !Blocked && (Pressed(Action.Jump)
+        || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow));
 
-    public static bool DoorDown => Pressed(Action.Door)
-        || Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.Return);
+    public static bool DoorDown => !Blocked && (Pressed(Action.Door)
+        || Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.Return));
 
-    public static bool Overview => held[(int)Action.Overview] || Input.GetKey(KeyCode.Tab) || Input.GetKey(KeyCode.M);
-    public static bool OverviewDown => Pressed(Action.Overview) || Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.M);
+    public static bool Overview => !Blocked && (held[(int)Action.Overview] || Input.GetKey(KeyCode.Tab) || Input.GetKey(KeyCode.M));
+    public static bool OverviewDown => !Blocked && (Pressed(Action.Overview) || Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.M));
 
-    public static bool RetryDown => Pressed(Action.Retry) || Input.GetKeyDown(KeyCode.R);
+    public static bool RetryDown => !Blocked && (Pressed(Action.Retry) || Input.GetKeyDown(KeyCode.R));
     public static bool PauseDown => Pressed(Action.Pause) || Input.GetKeyDown(KeyCode.Escape);
 }

@@ -68,6 +68,20 @@ public static class StageManager
 
     public const string AllDoorsOpenKey = "Mouhitotsu.AllDoorsOpen";
 
+    /// <summary>
+    /// そのワールドの面を半分（端数は切り上げ）クリアしたか。次のワールドへの扉と関所（=）が開く。
+    /// ignore に渡した面は、クリアしていないものとして数える（いまのクリアで開いたかを見るのに使う）
+    /// </summary>
+    public static bool IsWorldHalfCleared(System.Collections.Generic.List<StageData> stages, StageData ignore = null)
+    {
+        if (AllDoorsOpen) return true;
+        if (stages == null || stages.Count == 0) return false;
+        int cleared = 0;
+        foreach (StageData stage in stages)
+            if (stage != ignore && IsCleared(stage)) cleared++;
+        return cleared * 2 >= stages.Count;
+    }
+
     public static bool IsDoorOpen(System.Collections.Generic.List<StageData> stages, int index, StageData ignore = null)
     {
         if (index < 2 || AllDoorsOpen) return true;

@@ -51,7 +51,7 @@ class World:
         for r,line in enumerate(rows):
             for x,c in enumerate(line):
                 y=s.H-1-r
-                if c=='#': s.solid.add((x,y))
+                if c in '#=': s.solid.add((x,y))   # = は関所。閉じているときは壁
                 elif c in DIRV: s.sw[(x,y)]=c
                 elif c in ONEWAY: s.oneway[(x,y)]=ONEWAY[c]
                 elif c=='X': s.spikes.add((x,y))

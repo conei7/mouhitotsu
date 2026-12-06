@@ -31,6 +31,20 @@ public class RuntimeMapLoader : MonoBehaviour
     // 今読み込んでいるマップの壁のマス
     private HashSet<Vector2Int> currentSolidCells = new HashSet<Vector2Int>();
 
+    [Header("World gate")]
+    [Tooltip("関所が開く演出で、マップ部屋に入ってからカメラが寄り始めるまでの秒数（扉の印と開く演出の後）")]
+    public float gateStartDelay = 1.5f;
+    [Tooltip("カメラが関所へ寄りきるまで待つ秒数")]
+    public float gateFocusTime = 0.8f;
+    [Tooltip("関所が消えてから、カメラが部屋へ戻るまでの秒数")]
+    public float gateHoldTime = 1.0f;
+    [Tooltip("関所へ寄ったときのカメラの大きさの下限")]
+    public float gateFocusSize = 4.5f;
+
+    // 今のマップ部屋の関所（=）。無ければ null
+    private WorldGate currentGate;
+    private Coroutine gateRoutine;
+
     [Header("Runtime State")]
     [SerializeField] private bool isLoaded = false;
     [SerializeField] private string currentStageId;
@@ -196,6 +210,11 @@ public class RuntimeMapLoader : MonoBehaviour
                         Instantiate(starPrefab, new Vector3(x * gridSize, y * gridSize, 0), Quaternion.identity, objectsContainer).name = $"Star_{x}_{y}";
                     continue;
                 }
+                if (symbol == '=')
+                {
+                    PlaceGateCell(x, y, gridSize);
+                    continue;
+                }
                 if (OneWay.TryGetFace(symbol, out Vector2 oneWayFace))
                 {
                     if (oneWayPrefab != null)
@@ -299,6 +318,7 @@ public class RuntimeMapLoader : MonoBehaviour
         }
 
         currentSolidCells = solidCells;
+        if (currentGate != null) currentGate.Initialize();
         SurfaceHighlighter.Create(objectsContainer, solidCells, gridSize, Vector2.zero);
 
         // 背景のマス目。距離をマスで数えられるようにする
@@ -327,6 +347,29 @@ public class RuntimeMapLoader : MonoBehaviour
             // 面から同じ扉へ戻ってきたなら、入る前の仕掛けの状態に戻す
             HubMemory.Restore(objectsContainer, stageData.world > 0 ? stageData.world : StageManager.CurrentWorld, StageManager.HubReturnStage);
         }
+    }
+
+    /// <summary>
+    /// 関所（=）のマスを置く。1つのマップ部屋の = は1つの関所にまとめ、当たり判定もつなげる
+    /// </summary>
+    private void PlaceGateCell(int x, int y, float gridSize)
+    {
+        if (mapSettings.wallPrefab == null) return;
+        if (currentGate == null)
+        {
+            GameObject gateObject = new GameObject("WorldGate");
+            gateObject.transform.SetParent(objectsContainer);
+            gateObject.layer = LayerMask.NameToLayer("Ground");
+            var rb = gateObject.AddComponent<Rigidbody2D>();
+            rb.bodyType = RigidbodyType2D.Static;
+            var comp = gateObject.AddComponent<CompositeCollider2D>();
+            comp.geometryType = CompositeCollider2D.GeometryType.Polygons;
+            currentGate = gateObject.AddComponent<WorldGate>();
+        }
+        GameObject cell = Instantiate(mapSettings.wallPrefab, new Vector3(x * gridSize, y * gridSize, 0), Quaternion.identity, currentGate.transform);
+        cell.name = $"Gate_{x}_{y}";
+        var box = cell.GetComponent<BoxCollider2D>();
+        if (box != null) box.usedByComposite = true;
     }
 
     /// <summary>
@@ -367,6 +410,11 @@ public class RuntimeMapLoader : MonoBehaviour
         StageManager.JustClearedFirstTime = false;
         const float unlockDelay = 0.95f;
 
+        // 面を半分クリアすると、次のワールドへの扉と関所（=）が開く。いまのクリアで半分に届いたなら演出を見せる
+        bool halfCleared = StageManager.IsWorldHalfCleared(stages);
+        bool gateOpensNow = halfCleared && firstTime && !StageManager.IsWorldHalfCleared(stages, justCleared);
+        StageDoor nextDoor = null;
+
         var doors = new List<StageDoor>();
         foreach (StageDoor door in objectsContainer.GetComponentsInChildren<StageDoor>())
         {
@@ -387,8 +435,12 @@ public class RuntimeMapLoader : MonoBehaviour
             door.SetupWorldLink(target, UiText.World(database.GetWorldNumber(target)));
             door.AttachTo(FindDoorBase(door.transform.position, out Vector2 linkOpen), linkOpen);
 
-            // 次のワールドへの扉は、面の扉の続きとして数える。前のワールドへの扉はいつでも開いている
-            if (door.LinkDelta > 0) ApplyDoorState(door, stages, stages.Count, justCleared, firstTime, unlockDelay);
+            // 次のワールドへの扉は、面を半分クリアすると開く。前のワールドへの扉はいつでも開いている
+            if (door.LinkDelta > 0)
+            {
+                nextDoor = door;
+                door.SetLocked(!halfCleared || gateOpensNow);
+            }
         }
         doors.Sort((a, b) =>
         {
@@ -419,6 +471,59 @@ public class RuntimeMapLoader : MonoBehaviour
                 if (player != null) player.transform.position = doors[i].transform.position;
             }
         }
+
+        if (gateOpensNow && (currentGate != null || nextDoor != null))
+        {
+            gateRoutine = StartCoroutine(OpenGateRoutine(currentGate, nextDoor));
+        }
+        else if (halfCleared && currentGate != null)
+        {
+            currentGate.RemoveNow();
+            currentGate = null;
+        }
+    }
+
+    /// <summary>
+    /// 半分クリアした瞬間の演出。カメラを関所へ寄せて消して見せ、次のワールドへの扉も開ける。
+    /// 見せている間はプレイヤーを動かさない
+    /// </summary>
+    private System.Collections.IEnumerator OpenGateRoutine(WorldGate gate, StageDoor nextDoor)
+    {
+        GameInput.Blocked = true;
+        yield return new WaitForSeconds(gateStartDelay);
+        GravityCamera cam = mainCamera != null ? mainCamera.GetComponent<GravityCamera>() : null;
+
+        // 関所は消えると null になるので、場所は先に取っておく
+        bool hasGate = gate != null;
+        Vector2 gateCenter = hasGate ? gate.Center : Vector2.zero;
+        if (hasGate)
+        {
+            Vector2 extent = gate.Extent;
+            float size = Mathf.Max(gateFocusSize, Mathf.Max(extent.x, extent.y) * 0.5f + 2f);
+            if (cam != null) cam.Focus(gateCenter, size);
+            yield return new WaitForSeconds(gateFocusTime);
+            gate.Open();
+            if (currentGate == gate) currentGate = null;
+            yield return new WaitForSeconds(0.5f);
+        }
+
+        if (nextDoor != null && nextDoor.gameObject.activeInHierarchy)
+        {
+            // 扉が関所から離れているときは、扉へも寄って開くところを見せる
+            bool far = !hasGate || Vector2.Distance(gateCenter, nextDoor.transform.position) > 5f;
+            if (far && cam != null)
+            {
+                cam.Focus(nextDoor.transform.position, gateFocusSize);
+                yield return new WaitForSeconds(gateFocusTime);
+            }
+            nextDoor.PlayUnlock(0f);
+        }
+
+        yield return new WaitForSeconds(gateHoldTime);
+        if (cam != null) cam.Release();
+        yield return new WaitForSeconds(0.4f);
+        GameInput.Blocked = false;
+        gateRoutine = null;
     }
 
     /// <summary>
@@ -513,6 +618,8 @@ public class RuntimeMapLoader : MonoBehaviour
     /// </summary>
     public void UnloadCurrentStage()
     {
+        StopGateRoutine();
+        currentGate = null;
         if (objectsContainer != null)
         {
             Destroy(objectsContainer.gameObject);
@@ -521,6 +628,20 @@ public class RuntimeMapLoader : MonoBehaviour
 
         isLoaded = false;
         currentStageId = null;
+    }
+
+    private void StopGateRoutine()
+    {
+        if (gateRoutine != null) StopCoroutine(gateRoutine);
+        gateRoutine = null;
+        GameInput.Blocked = false;
+        GravityCamera cam = mainCamera != null ? mainCamera.GetComponent<GravityCamera>() : null;
+        if (cam != null) cam.Release();
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) GameInput.Blocked = false;
     }
 
     /// <summary>

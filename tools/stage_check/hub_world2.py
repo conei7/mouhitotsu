@@ -1,16 +1,16 @@
 # ワールド2（重力）のマップ部屋を書き出し、扉に届くこと・要るもの・戻れること・文字が重ならないことを確かめる
 # 使い方: python tools/stage_check/hub_world2.py Assets/Maps/World2
 #
-# 部屋の作り
-# - まん中の高い柱が、部屋を左右に分ける。跳んでは越えられない。重力を傾けて柱の面を歩いて越える。
-# - 左の床: 前のワールドへの扉（P）と 2-1・2-2。何も要らない。右スイッチは柱のつけ根にある。
-# - 右の床と右の壁: 2-3〜2-6 と次のワールドへの扉（N）。右を足して柱を越える。
-# - 柱の上: 2-7・2-8。
-# - 左の壁: 2-9・2-10。右の部屋の左スイッチで左へ傾け、柱を右の面から越えて、左の壁まで落ちる。
-#   初めの場所から行くと右が入ったままなので、左を2つ足す。左スイッチが2つあるのはそのため。
+# 部屋の作り（2026-12-06 に作り直した）
+# - 床: 初めの場所・前のワールドへの扉（P）・2-1・2-2。何も要らない。
+# - 右スイッチと左スイッチは、床の上に浮かべてある。どの壁からでも床へ歩いて戻れば、どちらにも跳んで届く。
+#   前の部屋は柱で左右に分けていたので、左を2つ入れたまま左へ戻ると、右へ戻れなくなっていた。
+# - 左右の壁と浮いた2つの足場: 2-3〜2-8。どちらかのスイッチで傾けて、壁を歩いて登る。
+#   2-3・2-4 は床から跳んでも届く。
+# - 左の壁の上: 2-9・2-10。左スイッチが要る。
+# - 次のワールドへの扉（N）は、右上の関所（=）に囲まれている。面を半分クリアすると関所が消え、右スイッチで右の壁を登って入る。
 #
-# 部屋で R を押すかやられると、重力は初めに戻る。右の部屋からは、左スイッチ1つで柱を越えて戻れる。
-# 面から戻ると、その面の扉の前に、入る前の仕掛けの状態のまま立つ（HubMemory.cs）。確かめるのは hub_doors.remembered。
+# 部屋で R を押すかやられると、重力は初めに戻る。面から戻ると、その面の扉の前に、入る前の仕掛けの状態のまま立つ（HubMemory.cs）。
 import io, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stage, search, hub_doors
@@ -19,18 +19,18 @@ stage.SPIKE_HALF = 0.3
 
 HUB = '''
 ######################
+#                =   #
+#D               =  N#
+#                ====#
+#D                   #
 #                    #
-#D                   #
-#                   N#
-#D                   #
-#        D  D        #
-#        ####       D#
-#        ####        #
-#        ####       D#
-#        ####        #
-#        ####       D#
-#        ####        #
-#PS D D >####D < <  >#
+#D                  D#
+#     D        D     #
+#    ###      ###    #
+#D                  D#
+#                    #
+#      >      <      #
+#P S  D       D      #
 ######################'''.strip()
 
 rows = HUB.split('\n')
@@ -43,20 +43,25 @@ io.open(path, 'w', newline='\n').write(HUB)
 print(HUB); print()
 
 ok = True
-ok &= hub_doors.main(path)
+ok &= hub_doors.gate(path)
 print()
-ok &= hub_doors.returns(path)
+# ほかは関所が開いた後の部屋で確かめる
+opened = hub_doors.opened(path)
+ok &= hub_doors.main(opened)
 print()
-ok &= hub_doors.spacing(path)
+ok &= hub_doors.returns(opened)
 print()
-ok &= hub_doors.tour(path)
+ok &= hub_doors.spacing(opened)
 print()
-ok &= hub_doors.remembered(path)
+ok &= hub_doors.tour(opened)
+print()
+ok &= hub_doors.remembered(opened)
 print()
 
-# 扉ごとに、要るスイッチが決めたとおりかを見る。左スイッチは2つあるので、片方を外しても届く扉がある
-expected = [set(), set(), {'>'}, {'>'}, {'>'}, {'>'}, {'>'}, {'>'}, {'>', '<'}, {'>', '<'}]
-ok &= hub_doors.expect_needs(path, expected)
+# 扉ごとに、要るスイッチが決めたとおりかを見る。2-3〜2-8 はどちらのスイッチでも届くので、片方を外しても届く
+expected = [set()] * 8 + [{'<'}, {'<'}]
+ok &= hub_doors.expect_needs(opened, expected)
+os.remove(opened)
 
 print()
 print('ALL OK' if ok else 'SOMETHING FAILED')

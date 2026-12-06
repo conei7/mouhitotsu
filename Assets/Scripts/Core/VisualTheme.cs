@@ -10,6 +10,8 @@ public class VisualTheme : ScriptableObject
     [Header("世界")]
     public Color background = new Color32(0x12, 0x16, 0x2B, 0xFF);
     public Color wall = new Color32(0x2B, 0x33, 0x58, 0xFF);
+    [Tooltip("マップ部屋の関所（=）。ワールドの面を半分クリアすると消える壁")]
+    public Color gate = new Color32(0x7A, 0x5C, 0xC8, 0xFF);
     [Tooltip("今の重力で立てる面のふち")]
     public Color standableEdge = new Color32(0xF2, 0xF5, 0xFF, 0xFF);
 
