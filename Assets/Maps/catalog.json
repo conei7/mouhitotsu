@@ -481,7 +481,7 @@
                     "hint": "Space で面を蹴る",
                     "hintAfterSwitch": true,
                     "hintUntilOverview": false,
-                    "theme": "浮くと、天井にも立てる",
+                    "theme": "浮くと、天井にも板の裏にも立てる",
                     "edited": false
                 },
                 {

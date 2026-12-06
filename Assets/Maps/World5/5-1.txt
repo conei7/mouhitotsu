@@ -1,8 +1,8 @@
 ########################
+#X        XXXXXXXXXXXXX#
 #X                     #
 #X                     #
-#X                     #
-#X                     #
+#X     UUUUUUUUU       #
 #X                 G   #
 #X                     #
 #X                     #
