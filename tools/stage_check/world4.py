@@ -40,7 +40,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import search, stagekit
 import stage as sim        # 下の関数 stage と名前が重ならないように
 search.SLOW_MOVES = True
-from stagekit import each_needed, staged, finish
+from stagekit import replaced, each_needed, staged, finish
 
 out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
@@ -68,22 +68,6 @@ def stage(name, text, expected, obstacles='', dead_ok=False, each=True, wide=Fal
     text = staged(out, MAPS, name, text, expected, obstacles, dead_ok, each, wide)
     margin(name, text)
     return text
-
-
-def replaced(name, text, variants):
-    """マスを置き換えた面が解けないことを見る。variants は 名前 → [(x, y, 文字)]（外枠を0、y は下から）"""
-    rows = text.strip('\n').split('\n')
-    notes = []
-    ok = True
-    for label, cells in variants.items():
-        r = [list(row) for row in rows]
-        for x, y, c in cells:
-            r[len(r) - 1 - y][x] = c
-        solved = search.search('\n'.join(''.join(row) for row in r))[0] is not None
-        ok &= not solved
-        notes.append(label + (' solvable NG' if solved else ' unsolvable'))
-    print('    %-58s %s  %s' % (name + ': needed', ', '.join(notes), 'ok' if ok else 'NG'))
-    stagekit.results.append(ok)
 
 
 def at(text, y, x0, x1):

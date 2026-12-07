@@ -283,6 +283,22 @@ def expect_unsolvable(name, text):
     results.append(ok)
 
 
+def replaced(name, text, variants):
+    """マスを置き換えた面が解けないことを見る。variants は 名前 → [(x, y, 文字)]（外枠を0、y は下から）"""
+    rows = text.strip('\n').split('\n')
+    notes = []
+    ok = True
+    for label, cells in variants.items():
+        r = [list(row) for row in rows]
+        for x, y, c in cells:
+            r[len(r) - 1 - y][x] = c
+        solved = search.search('\n'.join(''.join(row) for row in r))[0] is not None
+        ok &= not solved
+        notes.append(label + (' solvable NG' if solved else ' unsolvable'))
+    print('    %-58s %s  %s' % (name + ': needed', ', '.join(notes), 'ok' if ok else 'NG'))
+    results.append(ok)
+
+
 def each_needed(name, text, parts):
     """足場を1つずつ外す。外しても解けるなら、その足場は要らない。
     parts は「名前 → [(行, 列の初め, 列の終わり), ...]」。行と列は外枠を除いた番号（Canvas と同じ）"""
