@@ -185,7 +185,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "打ち消すだけでは左の塔に立てない。右を外して左へ傾ける",
+                    "theme": "傾けた跳びはいつも10マス。着く所から逆に、踏み切る場所を決める",
                     "edited": false
                 },
                 {
@@ -280,7 +280,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "柱の下はトゲ。上のきれいな所へ跳び移る",
+                    "theme": "開けた扉を閉め直すと、上る壁になる",
                     "edited": false
                 },
                 {
@@ -463,7 +463,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "1つの箱を、足場にしてから鍵にする",
+                    "theme": "箱を1階ぶん落とす前に、入れ替わる道を読む",
                     "edited": false
                 }
             ]
