@@ -536,7 +536,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "上を2つ踏むと、天井へ落ちる",
+                    "theme": "下からは抜ける板に、上から下りて止まる",
                     "edited": false
                 },
                 {
@@ -569,7 +569,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "閉めた壁は宙で止まれる足場になる",
+                    "theme": "次の台座のずれを見て、跳び方を選ぶ",
                     "edited": false
                 },
                 {
