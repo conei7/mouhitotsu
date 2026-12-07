@@ -36,7 +36,7 @@ import search
 search.SLOW_MOVES = True          # ゆっくり歩く手（Shift）も試す。ゆっくり降りて抜けられる所を見逃さない
 import stage as motor
 from stage import World, P
-from stagekit import write, check, order, needed, finish, each_needed, results, Canvas
+from stagekit import write, check, order, needed, finish, each_needed, results, Canvas, replaced
 
 out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
@@ -286,31 +286,31 @@ M = stage('5-4', g.text(), '^', wide=True)
 each_needed('5-4', M, {'step': [g.cells(22, 26, 8)]})
 
 
-# ---------------------------------------------------------------- 5-5 右へ落ちる
-# 気づく: 右と上を足すと右へ落ちる。壁が床になり、壁の窓が穴になる。
-# 選ぶ: 窓の手前のトゲを跳び越すか、そのまま窓へ落ちるか。跳びすぎると窓の向こうのトゲ。
-# やる: 右スイッチで右下へ滑って壁を上り、上スイッチで右へ落ちる。壁の上でトゲを跳び越し、窓から3回落ちる。
-# 素直な手の失敗: トゲを走って跳び越すと、窓を通り過ぎて向こうのトゲに当たる。上スイッチは、ふつうに跳んでも届かない。
-# 同じ危険の繰り返し: 壁の面のトゲが 1 → 2 → 3 マス。窓は4〜5マスずつ上がる。
-# 星の案: 2枚めの壁の、窓の向こうのトゲを越えた所（行6、列14）。窓を跳び越して取り、跳んで戻る。
-def windows():
-    g = Grid(34, 24)
-    W, TOP = g.W, g.H - 2
-    walls = [(8, (7, 8)), (16, (11, 12)), (24, (16, 17))]
-    marks = {16: [9, 13, 14], 24: [13, 14, 18, 19], W - 1: [18, 19, 20]}   # 跳び越すトゲと、行きすぎると当たるトゲ
-    g.put(9, 1, 'X' * (W - 10)); g.put(9, TOP, 'X' * (W - 10))
-    for x, win in walls:
-        g.wall(x, win)
-    faces = [w[0] for w in walls[1:]] + [W - 1]
-    for i, x in enumerate(faces):
-        land = walls[i][1][0]
-        g.face(x - 1, list(range(2, land - 1)) + marks[x])
-    g.put(2, 1, '>'); g.put(5, 1, 'S'); g.put(7, 6, '^')
-    g.put(W - 2, 21, 'G')
-    return g
-
-
-stage('5-5', windows().text(), '> ^', wide=True)
+# ---------------------------------------------------------------- 5-5 帰りに蹴る壁
+# 2026-12-07 に Astra（Codex）の案に入れ替えた。前は「右へ落ちる」面で、無重力を使わず判断が最初の1回に偏っていた。
+# 形: 左に上下二本の横穴。右は奥も上下もトゲの広間。
+# 気づく: 無重力で下の横穴を飛び出すと、奥のトゲまで止まれない。
+# 選ぶ: 飛び出す前に天井のボタンで広間に壁を出す。
+# やる: 左壁から下の穴を抜け、出した壁を上って上の穴へ跳び返す。
+# 素直な手: 壁を出さずに下の穴を抜けると奥のトゲに当たる。
+# 星: (23, 2)。出した壁の下端へ下りてから上の穴へ戻る。
+t = stage('5-5', '''
+##############################
+#      #########XXXXXXXXXXXXX#
+#      #XXXXXXXXX       k   X#
+#                       k   X#
+#    G                  k   X#
+#                       k   X#
+#      #XXXXXXXXX       k   X#
+################X       k   X#
+#  0    XXXXXXXXX       k   X#
+#       XXXXXXXXX       k   X#
+#                       k   X#
+#                       k   X#
+#       XXXXXXXXX       k   X#
+#^  S   ########XXXXXXXXXXXXX#
+##############################''', '^ 0', wide=True)
+replaced('5-5', t, {'no return wall': [(24, y, ' ') for y in range(2, 13)]})
 
 
 # ---------------------------------------------------------------- 5-6 上から止まる板

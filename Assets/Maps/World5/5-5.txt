@@ -1,24 +1,15 @@
-##################################
-#       #XXXXXXX#XXXXXXX#XXXXXXXX#
-#       #       #       #       G#
-#       #       #       #       X#
-#       #       #      X#       X#
-#       #       #      X#       X#
-#       #       #                #
-#       #      *#                #
-#       #       #       #        #
-#       #      X#      X#       X#
-#       #      X#      X#       X#
-#       #               #       X#
-#       #               #       X#
-#       #       #       #       X#
-#       #      X#      X#       X#
-#               #      X#       X#
-#               #      X#       X#
-#      ^#       #      X#       X#
-#       #      X#      X#       X#
-#       #      X#      X#       X#
-#       #      X#      X#       X#
-#       #      X#      X#       X#
-# >  S  #XXXXXXX#XXXXXXX#XXXXXXXX#
-##################################
+##############################
+#      #########XXXXXXXXXXXXX#
+#      #XXXXXXXXX       k   X#
+#                       k   X#
+#    G                  k   X#
+#                       k   X#
+#      #XXXXXXXXX       k   X#
+################X       k   X#
+#  0    XXXXXXXXX       k   X#
+#       XXXXXXXXX       k   X#
+#                       k   X#
+#                       k   X#
+#       XXXXXXXXX      *k   X#
+#^  S   ########XXXXXXXXXXXXX#
+##############################

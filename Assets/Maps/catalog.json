@@ -335,7 +335,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "スイッチを2つ重ねないと、長い穴を越せない",
+                    "theme": "高いボタンを押すまで、遠くへ跳ぶための二本目を残す",
                     "edited": false
                 },
                 {
@@ -525,7 +525,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "右へ落ちると壁が床になり、窓が穴になる",
+                    "theme": "飛び出す前に、帰りに蹴る壁を出しておく",
                     "edited": false
                 },
                 {
