@@ -24,8 +24,8 @@ public class OneWayBlockView : MonoBehaviour
     {
         block = GetComponent<OneWayBlock>();
         VisualTheme theme = VisualTheme.Instance;
-        if (plank != null) plank.color = theme.wall;
-        Color arrowColor = Color.Lerp(theme.wall, theme.standableEdge, arrowTint);
+        if (plank != null) plank.color = theme.CurrentWall;
+        Color arrowColor = Color.Lerp(theme.CurrentWall, theme.standableEdge, arrowTint);
         arrowColor.a = arrowAlpha;
         if (arrows != null)
         {

@@ -155,7 +155,8 @@ public class RuntimeMapLoader : MonoBehaviour
         GameObject container = new GameObject("GeneratedMap");
         objectsContainer = container.transform;
 
-        // マップ生成
+        // マップ生成。色はワールドごとに変える
+        VisualTheme.UseWorld(stageData.world > 0 ? stageData.world : stageData.isHub ? StageManager.CurrentWorld : 0);
         GenerateMap(stageData);
 
         // カメラ設定
@@ -264,6 +265,11 @@ public class RuntimeMapLoader : MonoBehaviour
 
                     GameObject obj = Instantiate(prefab, position, Quaternion.identity, parent);
                     obj.name = $"{MapSettings.GetSymbolDescription(symbol)}_{x}_{y}";
+                    if (symbol == '#')
+                    {
+                        var wallRenderer = obj.GetComponent<SpriteRenderer>();
+                        if (wallRenderer != null) wallRenderer.color = VisualTheme.Instance.CurrentWall;
+                    }
 
                     if (symbol == 'N' || symbol == 'P')
                     {
@@ -328,7 +334,11 @@ public class RuntimeMapLoader : MonoBehaviour
             GameObject backdrop = Instantiate(backdropPrefab, objectsContainer);
             backdrop.transform.position = new Vector3((width - 1) * gridSize * 0.5f, (height - 1) * gridSize * 0.5f, 0f);
             var backdropRenderer = backdrop.GetComponent<SpriteRenderer>();
-            if (backdropRenderer != null) backdropRenderer.size = new Vector2(width * gridSize, height * gridSize);
+            if (backdropRenderer != null)
+            {
+                backdropRenderer.size = new Vector2(width * gridSize, height * gridSize);
+                backdropRenderer.color = VisualTheme.Instance.CurrentFloor;
+            }
         }
 
         // 切替壁グループを一括初期化
@@ -559,7 +569,7 @@ public class RuntimeMapLoader : MonoBehaviour
         float mapWidth = stageData.Width * gridSize;
         float mapHeight = stageData.Height * gridSize;
 
-        mainCamera.backgroundColor = VisualTheme.Instance.background;
+        mainCamera.backgroundColor = VisualTheme.Instance.CurrentBackground;
 
         // cameraSize が 0 のステージは部屋全体を映す。傾けても入りきる大きさのときだけ
         var gravityCamera = mainCamera.GetComponent<GravityCamera>();
