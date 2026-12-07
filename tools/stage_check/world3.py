@@ -459,6 +459,70 @@ replaced('3-10', t, {'no button on pillar 1': [(18, 5, ' ')],
                      'no button on pillar 3': [(38, 7, ' ')],
                      'wall 1 closed': [(14, y, 'a') for y in range(2, 12)]})
 
+# ---------------------------------------------------------------- 3-11 飛び石
+# 2026-12-07 に足した。Astra が作った候補 a3-02（docs/design/面の候補.md）。
+# 形 飛び石
+# 気づく 床を増やすボタンで同時に天井が生まれる。
+# 選ぶ 短い弧で中継する場所を選ぶ。
+# やる 右を入れ、側壁のボタンで谷に足場とひさしを出して跳び継ぐ。
+# 素直な手 谷を一度に跳ぶと対岸まで届かない。
+# 星 (3, 2)。本線を外れて取りに行く。
+from stagekit import Canvas, each_needed
+c = Canvas(36, 9)
+c.put(2, 0, '                    XXX')
+c.put(3, 0, '               kkkkkk')
+c.put(4, 0, '0')
+c.put(7, 0, '>   S             kkkkkk          G')
+c.put(8, 0, '##########XXXXXXXXXXXXXXXXXXXXXX####')
+stage('3-11', c.text(), '0 >', wide=True)
+each_needed('3-11', MAPS['3-11'], {'platform 1': [(7, 18, 23)]})
+
+
+# ---------------------------------------------------------------- 3-12 切り替える天井
+# 2026-12-07 に足した。Astra が作った候補 a3-11（docs/design/面の候補.md）。
+# 形 切り替える天井
+# 気づく 天井の高さが二通りあり、高く跳ぶ区間がボタン一つで入れ替わる。
+# 選ぶ 手前の長い溝を越すまでは奥の低い天井を残す。
+# やる 壁のボタンで最初の天井を開き、島の壁側で同じ番号を押して次の天井を開く。
+# 素直な手 両方の溝を同じ状態で進むと片方で頭を打つ。
+# 星 (7, 8)。本線を外れて取りに行く。
+from stagekit import Canvas, each_needed
+c = Canvas(43, 8)
+c.put(0, 0, '       aaaaaaaaaa      XX  kkkkkkkkk')
+c.put(1, 0, ' XX    aaaaaaaaaa          kkkkkkkkk')
+c.put(2, 0, '       aaaaaaaaaa          kkkkkkkkk')
+c.put(3, 0, '0      aaaaaaaaaa     0    kkkkkkkkk')
+c.put(6, 0, '>   S                                    G')
+c.put(7, 0, '#############XXXXXXX###########XXXXXXX#####')
+stage('3-12', c.text(), '>', wide=True)
+
+
+# ---------------------------------------------------------------- 3-13 向かい合う戸
+# 2026-12-07 に足した。Astra が作った候補 a3-03（docs/design/面の候補.md）。
+# 形 向かい合う戸
+# 気づく 同じ番号の戸でも最初の状態で行き先が逆になる。
+# 選ぶ 戻る道がふさがる前にボタンの向こう側で跳ぶ。
+# やる 右で谷を越して奥の壁へ行き、ボタンで下の出口を開けて戻る。
+# 素直な手 往路の扉から引き返そうとすると閉じた戸に当たる。
+# 星 (4, 9)。本線を外れて取りに行く。
+from stagekit import Canvas, each_needed
+c = Canvas(27, 13)
+c.put(0, 0, '                k         0')
+c.put(1, 0, '                k')
+c.put(2, 0, '                k')
+c.put(3, 0, '                k')
+c.put(4, 0, '>S              k')
+c.put(5, 0, '###########XXXXXXX####aa###')
+c.put(6, 0, '       a')
+c.put(7, 0, '       a')
+c.put(8, 0, '       a')
+c.put(9, 0, '       a       XXX')
+c.put(10, 0, '       a')
+c.put(11, 0, '  X G  a')
+c.put(12, 0, '#############XX####XX######')
+stage('3-13', c.text(), '> 0', wide=True)
+
+
 rising(['3-10'], [10])
 
 if len(sys.argv) > 2:
