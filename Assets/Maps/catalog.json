@@ -222,8 +222,19 @@
                     "edited": false
                 },
                 {
-                    "id": "w2_2_13",
+                    "id": "w2_2_14",
                     "name": "2-10",
+                    "file": "World2/2-14.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "短くトゲを5回跳ぶか、> で屋根へ回るか",
+                    "edited": false
+                },
+                {
+                    "id": "w2_2_13",
+                    "name": "2-11",
                     "file": "World2/2-13.txt",
                     "map": "",
                     "hint": "",
@@ -234,7 +245,7 @@
                 },
                 {
                     "id": "w2_2_9",
-                    "name": "2-11",
+                    "name": "2-12",
                     "file": "World2/2-9.txt",
                     "map": "",
                     "hint": "",
@@ -244,8 +255,19 @@
                     "edited": false
                 },
                 {
+                    "id": "w2_2_15",
+                    "name": "2-13",
+                    "file": "World2/2-15.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "同じ > を2度くぐって、傾きを戻す",
+                    "edited": false
+                },
+                {
                     "id": "w2_2_10",
-                    "name": "2-12",
+                    "name": "2-14",
                     "file": "World2/2-10.txt",
                     "map": "",
                     "hint": "",
@@ -255,8 +277,19 @@
                     "edited": false
                 },
                 {
+                    "id": "w2_2_16",
+                    "name": "2-15",
+                    "file": "World2/2-16.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "下と横を重ねると、低く遠くへ跳べる",
+                    "edited": false
+                },
+                {
                     "id": "w2_2_3",
-                    "name": "2-13",
+                    "name": "2-16",
                     "file": "World2/2-3.txt",
                     "map": "",
                     "hint": "",
@@ -339,8 +372,19 @@
                     "edited": false
                 },
                 {
-                    "id": "w3_3_5",
+                    "id": "w3_3_14",
                     "name": "3-7",
+                    "file": "World3/3-14.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "塔の上の戸と下の戸のどちらを開けて抜けるか",
+                    "edited": false
+                },
+                {
+                    "id": "w3_3_5",
+                    "name": "3-8",
                     "file": "World3/3-5.txt",
                     "map": "",
                     "hint": "",
@@ -351,7 +395,7 @@
                 },
                 {
                     "id": "w3_3_6",
-                    "name": "3-8",
+                    "name": "3-9",
                     "file": "World3/3-6.txt",
                     "map": "",
                     "hint": "",
@@ -361,8 +405,19 @@
                     "edited": false
                 },
                 {
+                    "id": "w3_3_15",
+                    "name": "3-10",
+                    "file": "World3/3-15.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "開いた壁を抜けて閉じ、一周して閉じた壁に乗る",
+                    "edited": false
+                },
+                {
                     "id": "w3_3_13",
-                    "name": "3-9",
+                    "name": "3-11",
                     "file": "World3/3-13.txt",
                     "map": "",
                     "hint": "",
@@ -373,7 +428,7 @@
                 },
                 {
                     "id": "w3_3_7",
-                    "name": "3-10",
+                    "name": "3-12",
                     "file": "World3/3-7.txt",
                     "map": "",
                     "hint": "",
@@ -384,7 +439,7 @@
                 },
                 {
                     "id": "w3_3_8",
-                    "name": "3-11",
+                    "name": "3-13",
                     "file": "World3/3-8.txt",
                     "map": "",
                     "hint": "",
@@ -394,8 +449,19 @@
                     "edited": false
                 },
                 {
+                    "id": "w3_3_16",
+                    "name": "3-14",
+                    "file": "World3/3-16.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "0を押すとゴール前の戸が閉まる。一周して押し直す",
+                    "edited": false
+                },
+                {
                     "id": "w3_3_9",
-                    "name": "3-12",
+                    "name": "3-15",
                     "file": "World3/3-9.txt",
                     "map": "",
                     "hint": "",
@@ -406,7 +472,7 @@
                 },
                 {
                     "id": "w3_3_10",
-                    "name": "3-13",
+                    "name": "3-16",
                     "file": "World3/3-10.txt",
                     "map": "",
                     "hint": "",
@@ -500,8 +566,19 @@
                     "edited": false
                 },
                 {
-                    "id": "w4_4_6",
+                    "id": "w4_4_16",
                     "name": "4-8",
+                    "file": "World4/4-16.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "箱を踏み台に落とすか、ボタンへ流すか",
+                    "edited": false
+                },
+                {
+                    "id": "w4_4_6",
+                    "name": "4-9",
                     "file": "World4/4-6.txt",
                     "map": "",
                     "hint": "",
@@ -512,7 +589,7 @@
                 },
                 {
                     "id": "w4_4_12",
-                    "name": "4-9",
+                    "name": "4-10",
                     "file": "World4/4-12.txt",
                     "map": "",
                     "hint": "",
@@ -523,7 +600,7 @@
                 },
                 {
                     "id": "w4_4_7",
-                    "name": "4-10",
+                    "name": "4-11",
                     "file": "World4/4-7.txt",
                     "map": "",
                     "hint": "",
@@ -533,8 +610,19 @@
                     "edited": false
                 },
                 {
+                    "id": "w4_4_17",
+                    "name": "4-12",
+                    "file": "World4/4-17.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "穴の向こうに壁を閉じてから、箱を流す",
+                    "edited": false
+                },
+                {
                     "id": "w4_4_14",
-                    "name": "4-11",
+                    "name": "4-13",
                     "file": "World4/4-14.txt",
                     "map": "",
                     "hint": "",
@@ -545,7 +633,7 @@
                 },
                 {
                     "id": "w4_4_8",
-                    "name": "4-12",
+                    "name": "4-14",
                     "file": "World4/4-8.txt",
                     "map": "",
                     "hint": "",
@@ -556,7 +644,7 @@
                 },
                 {
                     "id": "w4_4_9",
-                    "name": "4-13",
+                    "name": "4-15",
                     "file": "World4/4-9.txt",
                     "map": "",
                     "hint": "",
@@ -566,8 +654,19 @@
                     "edited": false
                 },
                 {
+                    "id": "w4_4_18",
+                    "name": "4-16",
+                    "file": "World4/4-18.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "2つの箱が両方0を踏むと戸が閉まる。柱で分ける",
+                    "edited": false
+                },
+                {
                     "id": "w4_4_15",
-                    "name": "4-14",
+                    "name": "4-17",
                     "file": "World4/4-15.txt",
                     "map": "",
                     "hint": "",
@@ -578,7 +677,7 @@
                 },
                 {
                     "id": "w4_4_10",
-                    "name": "4-15",
+                    "name": "4-18",
                     "file": "World4/4-10.txt",
                     "map": "",
                     "hint": "",
@@ -694,8 +793,19 @@
                     "edited": false
                 },
                 {
-                    "id": "w5_5_7",
+                    "id": "w5_5_18",
                     "name": "5-10",
+                    "file": "World5/5-18.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "床のきわから飛び込むか、天井を回るか",
+                    "edited": false
+                },
+                {
+                    "id": "w5_5_7",
+                    "name": "5-11",
                     "file": "World5/5-7.txt",
                     "map": "",
                     "hint": "",
@@ -706,7 +816,7 @@
                 },
                 {
                     "id": "w5_5_8",
-                    "name": "5-11",
+                    "name": "5-12",
                     "file": "World5/5-8.txt",
                     "map": "",
                     "hint": "",
@@ -717,7 +827,7 @@
                 },
                 {
                     "id": "w5_5_17",
-                    "name": "5-12",
+                    "name": "5-13",
                     "file": "World5/5-17.txt",
                     "map": "",
                     "hint": "",
@@ -727,8 +837,19 @@
                     "edited": false
                 },
                 {
+                    "id": "w5_5_19",
+                    "name": "5-14",
+                    "file": "World5/5-19.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "一周して下を切ると、浮いて上へ飛べる",
+                    "edited": false
+                },
+                {
                     "id": "w5_5_9",
-                    "name": "5-13",
+                    "name": "5-15",
                     "file": "World5/5-9.txt",
                     "map": "",
                     "hint": "",
@@ -738,8 +859,19 @@
                     "edited": false
                 },
                 {
+                    "id": "w5_5_20",
+                    "name": "5-16",
+                    "file": "World5/5-20.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "左の壁を床にして降り、右を足して浮き直す",
+                    "edited": false
+                },
+                {
                     "id": "w5_5_10",
-                    "name": "5-14",
+                    "name": "5-17",
                     "file": "World5/5-10.txt",
                     "map": "",
                     "hint": "",
@@ -750,7 +882,7 @@
                 },
                 {
                     "id": "w5_5_11",
-                    "name": "5-15",
+                    "name": "5-18",
                     "file": "Remake/stage1.txt",
                     "map": "",
                     "hint": "",
@@ -761,7 +893,7 @@
                 },
                 {
                     "id": "w5_5_12",
-                    "name": "5-16",
+                    "name": "5-19",
                     "file": "Remake/stage2.txt",
                     "map": "",
                     "hint": "",
@@ -772,7 +904,7 @@
                 },
                 {
                     "id": "w5_5_13",
-                    "name": "5-17",
+                    "name": "5-20",
                     "file": "Remake/stage3.txt",
                     "map": "",
                     "hint": "",
