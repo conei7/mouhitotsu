@@ -3,9 +3,9 @@
 #                                    #
 #                    XXX             #
 #               kkkkkk               #
-#0                                   #
+#0                       *           #
 #                                    #
 #                                    #
-#> * S             kkkkkk          G #
+#>   S             kkkkkk          G #
 ###########XXXXXXXXXXXXXXXXXXXXXX#####
 ######################################
