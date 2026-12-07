@@ -2,7 +2,7 @@
 # 結果は results にたまる。スクリプトの最後で finish() を呼ぶと、ALL OK か SOMETHING FAILED を出す
 import io, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import stage, search
+import stage, search, stars
 from stage import World, P
 
 stage.SPIKE_HALF = 0.3
@@ -31,6 +31,8 @@ def write(out, name, text):
         print('(%s はエディタで直した面。書き換えずに、いまの中身を確かめる)' % rel)
         print(kept)
         return kept
+    if 'Unused' not in os.path.normpath(out):     # 外した面には置かない（名前が今の面と重なる）
+        text = stars.put(name, text)
     io.open(os.path.join(out, name + '.txt'), 'w', newline='\n').write(text)
     print(text)
     return text
@@ -73,6 +75,45 @@ def check(name, text, dead_ok=False, wide=False, margin=False):
         name, len(rows[0]), len(rows), size, ', wide' if wide else '',
         ('SOLVED ' + search.summarize(human))[:150] if sol else 'NOT FOUND (%s)' % status, count, seconds, dead, note, 'ok' if ok else 'NG'))
     results.append(ok)
+    if '*' in text:
+        good, notes = star_notes(text)
+        print('    %-58s %s  %s' % (name + ': stars', ', '.join(notes), 'ok' if good else 'NG'))
+        results.append(good)
+
+
+STAR_R = 0.38     # 星の当たりの半径（Assets/Resources/StarPickup.prefab と同じ）
+
+
+def star_hit(pos, c, r=STAR_R):
+    """プレイヤー（四角）が星（円）に触れているか。四角どうしで見ると、角だけかすめた所まで取れたことになる"""
+    dx = max(abs(pos[0] - c[0]) - stage.HALF, 0.0)
+    dy = max(abs(pos[1] - c[1]) - stage.HALF, 0.0)
+    return dx * dx + dy * dy < r * r
+
+
+def star_notes(text):
+    """取らなくてもよい星（*）を全部取ってからゴールできるかを見る。ゲームと同じく、やられずに1回で通すこと。
+    探す間だけ、星に触れたことを状態に持たせ、全部に触れるまでゴールを数えない"""
+    rows = text.split('\n')
+    stars = frozenset((x, len(rows) - 1 - r) for r, line in enumerate(rows) for x, c in enumerate(line) if c == '*')
+    base_step, base_key = stage.P.step, search.key
+
+    def step(s):
+        base_step(s)
+        got = getattr(s, 'got', frozenset())
+        now = frozenset(c for c in stars if c not in got and star_hit(s.pos, c))
+        if now:
+            s.got = got | now
+        if s.won and getattr(s, 'got', frozenset()) != stars:
+            s.won = False
+    stage.P.step = step
+    search.key = lambda p: base_key(p) + (getattr(p, 'got', frozenset()),)
+    try:
+        sol = search.search(text)[0]
+    finally:
+        stage.P.step, search.key = base_step, base_key
+    ok = sol is not None
+    return ok, ['%d star%s %s' % (len(stars), '' if len(stars) == 1 else 's', 'ok' if ok else 'NG (cannot take all and reach the goal)')]
 
 
 def rising(names, least):

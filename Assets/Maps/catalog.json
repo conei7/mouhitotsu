@@ -346,7 +346,7 @@
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "上の部屋の戸と下の橋は、同じボタンで動く",
+                    "theme": "柱ごとに、次の壁が開くかを読んでボタンを押す",
                     "edited": false
                 }
             ]

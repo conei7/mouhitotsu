@@ -6,7 +6,7 @@
 #             #                  #               #
 #            0a                 1b               #
 #             a                  b               #
-#             a                  b               #
+#             a    *             b               #
 #             a                  b               #
 # >  S        a                  b             G #
 ###############XX####XXXXXXXX#####XXXXXXXXX#######

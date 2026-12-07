@@ -8,32 +8,7 @@ import stage, search
 stage.SPIKE_HALF = 0.3
 search.SLOW_MOVES = True
 
-STAR_R = 0.38     # 星の当たりの半径（Assets/Resources/StarPickup.prefab と同じ）
-
-
-def star_notes(text):
-    """取らなくてもよい星（*）を全部取ってからゴールできるかを見る。ゲームと同じく、やられずに1回で通すこと。
-    探す間だけ、星に触れたことを状態に持たせ、全部に触れるまでゴールを数えない"""
-    rows = text.split('\n')
-    stars = frozenset((x, len(rows) - 1 - r) for r, line in enumerate(rows) for x, c in enumerate(line) if c == '*')
-    base_step, base_key = stage.P.step, search.key
-
-    def step(s):
-        base_step(s)
-        got = getattr(s, 'got', frozenset())
-        now = frozenset(c for c in stars if c not in got and abs(s.pos[0] - c[0]) < stage.HALF + STAR_R and abs(s.pos[1] - c[1]) < stage.HALF + STAR_R)
-        if now:
-            s.got = got | now
-        if s.won and getattr(s, 'got', frozenset()) != stars:
-            s.won = False
-    stage.P.step = step
-    search.key = lambda p: base_key(p) + (getattr(p, 'got', frozenset()),)
-    try:
-        sol = search.search(text)[0]
-    finally:
-        stage.P.step, search.key = base_step, base_key
-    ok = sol is not None
-    return ok, ['%d star%s %s' % (len(stars), '' if len(stars) == 1 else 's', 'ok' if ok else 'NG (cannot take all and reach the goal)')]
+from stagekit import star_notes
 
 
 root = 'Assets/Maps/'

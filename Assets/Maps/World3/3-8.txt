@@ -12,7 +12,7 @@ X        #X
 X       0kX
 X        kX
 X        kX
-X        kX
+X    *   kX
 X        kX
 X        kX
 X        #X
