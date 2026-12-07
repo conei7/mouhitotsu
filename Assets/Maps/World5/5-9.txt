@@ -4,9 +4,9 @@
 #X                    X#
 #X                    X#
 #X                    X#
-#X    *               X#
 #X                    X#
 #X                    X#
 #X                    X#
-#X^ S XXXXXXXX   XGXXXX#
+#X                    X#
+#X^ S X *XXXXX   XGXXXX#
 ########################

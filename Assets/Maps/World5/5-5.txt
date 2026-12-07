@@ -8,8 +8,8 @@
 ################X       k   X#
 #  0    XXXXXXXXX       k   X#
 #       XXXXXXXXX       k   X#
-#                       k   X#
-#                       k   X#
-#       XXXXXXXXX      *k   X#
+#                       k    #
+#                       k   *#
+#       XXXXXXXXX       k   X#
 #^  S   ########XXXXXXXXXXXXX#
 ##############################

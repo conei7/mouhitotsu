@@ -105,7 +105,9 @@ def star_notes(text):
         if now:
             s.got = got | now
         if s.won and getattr(s, 'got', frozenset()) != stars:
+            # ゲームではゴールに触れたら面が終わる。星を取る前にゴールを通り抜ける手は数えない
             s.won = False
+            s.dead = True
     stage.P.step = step
     search.key = lambda p: base_key(p) + (getattr(p, 'got', frozenset()),)
     try:

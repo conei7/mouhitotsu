@@ -1,11 +1,11 @@
 ########################
-#X  *     XXXXXXXXXXXXX#
+#X     XXXXXXXXXXXXXXXX#
 #X                     #
 #X                     #
 #X     UUUUUUUUU       #
 #X                 G   #
+#X               *     #
 #X                     #
 #X                     #
-#X                     #
-#  ^ S    XXXXXXXXXXXXX#
+#  ^ S    XXXXXX   XXXX#
 ########################
