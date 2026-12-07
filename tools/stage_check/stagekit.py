@@ -396,6 +396,55 @@ def ways_needed(name, text, slow=False, jump=False, walkoff=False):
     results.append(ok)
 
 
+def branches(name, text, routes, gap=1.0):
+    """ゴールへの道が2本以上ある面を見る。routes は「道の名前 → その道をふさぐ置き換え [(x, y, 文字)]」（replaced と同じ書き方）。
+    - どの道も、ほかの道を全部ふさいだ面で解けること。そのとき、その道の上のスイッチ・ボタン・箱は1つ外すと解けないこと
+    - 全部の道をふさぐと解けないこと
+    - 道どうしで、止まらずに通す秒数が gap 秒以上か、跳ぶ回数が2回以上違うこと（似た道が2本あるだけにしない）
+    スイッチを1個ずつ外す調べ（needed）は、片方の道だけのスイッチで NG になる。分かれ道の面では stage の each を False にして、これで代える"""
+    rows = text.strip(chr(10)).split(chr(10))
+
+    def closed(labels):
+        r = [list(row) for row in rows]
+        for label in labels:
+            for x, y, c in routes[label]:
+                r[len(r) - 1 - y][x] = c
+        return chr(10).join(''.join(row) for row in r)
+
+    ok = True
+    notes = []
+    stats = {}
+    for label in routes:
+        t = closed([k for k in routes if k != label])
+        sol = search.search(t)[0]
+        if sol is None:
+            ok = False
+            notes.append('%s alone NOT SOLVABLE' % label)
+            continue
+        human = search.plain(t) or sol
+        q = search.settle(P(World(t)))
+        for act in human:
+            q = search.apply(q, act)
+        jumps = sum(1 for act in human if act[0] != 'walk')
+        stats[label] = (q.t, jumps)
+        loose = [c for (x, y, c, s2) in search.drop_each(t) if s2 is not None]
+        ok &= not loose
+        notes.append('%s alone %.1fs jumps=%d%s' % (label, q.t, jumps, ('  not needed: ' + ' '.join(loose)) if loose else ''))
+    every = search.search(closed(list(routes)))[0] is None
+    ok &= every
+    notes.append('all closed ' + ('unsolvable' if every else 'SOLVABLE NG'))
+    labels = list(stats)
+    for i in range(len(labels)):
+        for j in range(i + 1, len(labels)):
+            (ta, ja), (tb, jb) = stats[labels[i]], stats[labels[j]]
+            differ = abs(ta - tb) >= gap or abs(ja - jb) >= 2
+            ok &= differ
+            if not differ:
+                notes.append('%s and %s too alike' % (labels[i], labels[j]))
+    print('    %-58s %s  %s' % (name + ': branches', ', '.join(notes), 'ok' if ok else 'NG'))
+    results.append(ok)
+
+
 def finish():
     print()
     print('ALL OK' if all(results) else 'SOMETHING FAILED')
