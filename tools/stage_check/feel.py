@@ -7,6 +7,8 @@
 #   jumps  解く手順で跳ぶ回数。作者は全部2回以上。Claude のワールド3（前の6）は10面中8面が1回以下（歩くだけで解ける）。
 #   auto   S からゴールの向きへ歩くだけで踏む、要るスイッチやボタン。作者の面には無い。Claude の面は19面にあった。
 #   near   解く手順のうち、トゲから1.5マス以内にいる時間の割合。参考に出すだけ。作者の 1-4・1-8・1-10 も 0.05 未満。
+#   retry  解く手順で、別の手を選ぶとやられる所のうち最後のものまでの秒数。やられると S からやり直すので、1回の失敗でこれだけ戻される。
+#          参考に出すだけ。作者 1.2〜9.8秒（1-7 だけ21.7秒）。後ろに付く秒数は手順全体の長さ。2026-12-07 に足した。
 # 数字は自動探索の手順から出したもので、人が遊んだ結果ではない。
 # 失敗の無い導入の面（作者の 1-1・1-2 も kill 0）や考える面は kill が低くてもよい。そのときも jumps と auto は守る。
 # 詳しくは reports/作者のワールド1と比べて足りないもの.md（手元だけにある）。
@@ -76,9 +78,23 @@ def feel(path):
         poss.append(self.pos)
     P.step = record
     q = orig(P(w))
+    risky = []
     for act in human:
+        # retry: この手の前で、別の手を選ぶとやられるか。やられるなら、ここまでの時間をやり直すことになる
+        t0 = q.t
+        P.step = step
+        search.settle = settle
+        for other in search.actions(q):
+            died[0] = False
+            if other != act and search.apply(q, other) is None and died[0]:
+                risky.append(t0)
+                break
+        search.settle = orig
+        P.step = record
         q = search.apply(q, act)
     P.step = step
+    retry = max(risky) if risky else 0.0
+    total = q.t
     near = sum(1 for x, y in poss if spikes and min(max(abs(x - a), abs(y - b)) for a, b in spikes) <= 1.5) / max(1, len(poss))
     jumps = sum(1 for a in human if a[0] != 'walk')
     # auto: ゴールの向きへ歩くだけで触れたものを外し、解けなくなるなら「要るものが道の上にある」
@@ -100,7 +116,7 @@ def feel(path):
             break
         if p.dead or p.won:
             break
-    return path, dict(kill=kills / max(1, trans), near=near, jumps=jumps, auto=auto), ''
+    return path, dict(kill=kills / max(1, trans), near=near, jumps=jumps, auto=auto, retry=retry, total=total), ''
 
 
 def main(paths):
@@ -120,7 +136,7 @@ def main(paths):
             if m['auto']:
                 notes.append('要る %s を歩くだけで踏む' % m['auto'])
             bad += bool(notes)
-            print('%-8s kill=%.2f near=%.2f jumps=%d  %s' % (name, m['kill'], m['near'], m['jumps'], ' / '.join(notes) if notes else 'ok'))
+            print('%-8s kill=%.2f near=%.2f jumps=%d retry=%4.1fs/%4.1fs  %s' % (name, m['kill'], m['near'], m['jumps'], m['retry'], m['total'], ' / '.join(notes) if notes else 'ok'))
     return bad
 
 
