@@ -21,6 +21,8 @@ public class CharacterBase : MonoBehaviour
 
     private Rigidbody2D rb;
     private BoxCollider2D boxCollider;
+    private PlayerSkins.Skin skin;
+    private TrajectoryPreview[] previews;
     private GameTuning tuning;
     private SurfaceMotor motor;
     private float half;
@@ -84,6 +86,47 @@ public class CharacterBase : MonoBehaviour
     private void OnEnable()
     {
         ResetMotion();
+    }
+
+    private void Start()
+    {
+        ApplySkin();
+    }
+
+    /// <summary>
+    /// 選んであるスキンの形と色にする。軌跡と着地点の影も同じ色にする
+    /// </summary>
+    private void ApplySkin()
+    {
+        PlayerSkins skins = PlayerSkins.Instance;
+        skin = skins != null ? skins.Get(skins.Selected) : null;
+        previews = GetComponentsInChildren<TrajectoryPreview>(true);
+        if (skin == null) return;
+        if (spriteRenderer != null && skin.sprite != null) spriteRenderer.sprite = skin.sprite;
+        foreach (TrajectoryPreview preview in previews) preview.SetMarkerSprite(skin.sprite);
+        Tint(BodyColor);
+    }
+
+    /// <summary>いまの体の色。スキンが無いときはテーマのプレイヤーの色</summary>
+    public Color BodyColor => skin != null ? PlayerSkins.Instance.ColorOf(skin, Time.unscaledTime) : VisualTheme.Instance.player;
+
+    private void Tint(Color color)
+    {
+        if (spriteRenderer != null)
+        {
+            Color c = color;
+            c.a = spriteRenderer.color.a;
+            spriteRenderer.color = c;
+        }
+        if (trail != null)
+        {
+            trail.startColor = new Color(color.r, color.g, color.b, trail.startColor.a);
+            trail.endColor = new Color(color.r, color.g, color.b, trail.endColor.a);
+        }
+        if (previews != null)
+        {
+            foreach (TrajectoryPreview preview in previews) preview.SetMarkerColor(color);
+        }
     }
 
     private void ResetMotion()
@@ -184,6 +227,8 @@ public class CharacterBase : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (skin != null && skin.rainbow) Tint(BodyColor);
+
         if (trail != null)
         {
             trail.emitting = IsAlive && !celebrating && motor != null && !motor.Grounded;
@@ -274,7 +319,7 @@ public class CharacterBase : MonoBehaviour
                 celebrateLanded = true;
                 AudioManager.Instance?.PlayLand(0.5f);
                 Effects.Ring(celebrateTarget, VisualTheme.Instance.goal, 16, 9f, 0.55f, 0.2f);
-                Effects.Ring(celebrateTarget, VisualTheme.Instance.player, 10, 4.5f, 0.4f, 0.14f);
+                Effects.Ring(celebrateTarget, BodyColor, 10, 4.5f, 0.4f, 0.14f);
                 GravityCamera.Shake(0.12f, 0.18f);
             }
             float since = t - CelebrateSlideTime - hopTime;
@@ -395,7 +440,7 @@ public class CharacterBase : MonoBehaviour
         IsAlive = false;
         deathTime = Time.time;
         AudioManager.Instance?.PlayDeath();
-        Effects.Burst(transform.position, VisualTheme.Instance.player, 14, 8f, 0.45f, 0.22f);
+        Effects.Burst(transform.position, BodyColor, 14, 8f, 0.45f, 0.22f);
         GravityCamera.Shake(0.22f, 0.28f);
 
         // テストプレイ中は EditorManager が死亡を検知してリトライする

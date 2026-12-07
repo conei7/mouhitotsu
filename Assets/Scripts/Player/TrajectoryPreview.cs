@@ -30,6 +30,8 @@ public class TrajectoryPreview : MonoBehaviour
     private ContactFilter2D hazardFilter;
     private Color safeStart, safeEnd;
     private bool showingDanger;
+    private SpriteRenderer markerRenderer;
+    private float markerAlpha;
 
     private void Awake()
     {
@@ -41,6 +43,20 @@ public class TrajectoryPreview : MonoBehaviour
         hazardFilter = new ContactFilter2D();
         hazardFilter.NoFilter();
         hazardFilter.useTriggers = true;
+        if (landingMarker != null) markerRenderer = landingMarker.GetComponent<SpriteRenderer>();
+        if (markerRenderer != null) markerAlpha = markerRenderer.color.a;
+    }
+
+    /// <summary>着地点の影をスキンの形にする</summary>
+    public void SetMarkerSprite(Sprite sprite)
+    {
+        if (markerRenderer != null && sprite != null) markerRenderer.sprite = sprite;
+    }
+
+    /// <summary>着地点の影をスキンの色にする。薄さは元のまま</summary>
+    public void SetMarkerColor(Color color)
+    {
+        if (markerRenderer != null) markerRenderer.color = new Color(color.r, color.g, color.b, markerAlpha);
     }
 
     private void LateUpdate()
