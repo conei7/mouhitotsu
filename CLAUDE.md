@@ -28,7 +28,7 @@
   面ごとの考えと番号の変わり方は `docs/decisions/2026-11-30-面の並べ直しと広い面.md` にある。
   ワールド1は `world1.py` と `hub_world1.py`。ワールド2は `world2.py` と `hub_world2.py`。
   ワールド3は `world3.py` と `hub_world3.py`。ワールド5は `world5.py` と `hub_world5.py`。共通の部品は `stagekit.py`。
-  ワールド4は `world4.py`、`world4_7to10.py`、`hub_world4.py`。`world4.py` は 4-1〜4-6・4-11・4-13 を書く。
+  ワールド4は `world4.py`、`world4_7to10.py`、`hub_world4.py`。`world4.py` は 4-1〜4-6・4-11〜4-15 を書く。
   ファイルの番号は足した順で、画面の番号は遊ぶ順。2026-12-07 に AI の面を途中へ入れたため、ワールド2〜5で違う。対応は `catalog.json` の `name` と `file`。
   AI が作った面の候補は `tools/stage_check/candidates` にある。判定は `docs/design/面の候補.md`。
   外したワールド4の面は `unused_world4.py` と `unused_hub_world4.py` が書く。
@@ -142,7 +142,7 @@
 - ビルドが終わったかどうかは `Build` の中のファイルの時刻で見る。コードを変えていないと10秒ほどで終わり、`.data` だけが新しくなる。
 - ブラウザで面を直接開くには、下の呼び出しをコンソールから使う。`window.unityInstance` はページが用意する。
 - キーを読む所は `GameInput` を通す。画面上のボタン（`TouchButton`）も同じ入口に入る。`Input.GetKey` を直接足さない。
-- 使える呼び出しは下のとおり。面の番号はカタログの並び順。ワールド1が 1〜10、2が 11〜23、3が 24〜36、4が 37〜48、5が 49〜65。
+- 使える呼び出しは下のとおり。面の番号はカタログの並び順。ワールド1が 1〜10、2が 11〜23、3が 24〜36、4が 37〜51、5が 52〜68。
 - ブラウザで付いたクリアの記録は IndexedDB に入る。同じ場所の別のページへ移ってから消す。
 
 ```js

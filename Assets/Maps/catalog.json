@@ -511,8 +511,19 @@
                     "edited": false
                 },
                 {
-                    "id": "w4_4_7",
+                    "id": "w4_4_12",
                     "name": "4-9",
+                    "file": "World4/4-12.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "箱を左の端まで引き戻し、助走で谷を越えさせる",
+                    "edited": false
+                },
+                {
+                    "id": "w4_4_7",
+                    "name": "4-10",
                     "file": "World4/4-7.txt",
                     "map": "",
                     "hint": "",
@@ -522,8 +533,19 @@
                     "edited": false
                 },
                 {
+                    "id": "w4_4_14",
+                    "name": "4-11",
+                    "file": "World4/4-14.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "傾けたまま落とし戸を開け、箱に仕切りを越えさせる",
+                    "edited": false
+                },
+                {
                     "id": "w4_4_8",
-                    "name": "4-10",
+                    "name": "4-12",
                     "file": "World4/4-8.txt",
                     "map": "",
                     "hint": "",
@@ -534,7 +556,7 @@
                 },
                 {
                     "id": "w4_4_9",
-                    "name": "4-11",
+                    "name": "4-13",
                     "file": "World4/4-9.txt",
                     "map": "",
                     "hint": "",
@@ -544,8 +566,19 @@
                     "edited": false
                 },
                 {
+                    "id": "w4_4_15",
+                    "name": "4-14",
+                    "file": "World4/4-15.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "1つめの箱で穴を埋め、2つめの箱を渡らせる",
+                    "edited": false
+                },
+                {
                     "id": "w4_4_10",
-                    "name": "4-12",
+                    "name": "4-15",
                     "file": "World4/4-10.txt",
                     "map": "",
                     "hint": "",

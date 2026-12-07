@@ -641,8 +641,22 @@ MonoBehaviour:
       cameraOffsetX: 0
       cameraOffsetY: 0
       createdAt: 0
-    - id: w4_4_7
+    - id: w4_4_12
       name: 4-9
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: 1870a90670ed23b40886b4fe9f473081, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
+    - id: w4_4_7
+      name: 4-10
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: 2383b4f8ff17a3c40b1aea6c58893109, type: 3}
       hint: 
@@ -655,8 +669,22 @@ MonoBehaviour:
       cameraOffsetX: 0
       cameraOffsetY: 0
       createdAt: 0
+    - id: w4_4_14
+      name: 4-11
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: 243ed76b0dfc1a14fa5b73a13bc64ebc, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
     - id: w4_4_8
-      name: 4-10
+      name: 4-12
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: f20e417c5bc63374b8da032e366022cb, type: 3}
       hint: 
@@ -670,7 +698,7 @@ MonoBehaviour:
       cameraOffsetY: 0
       createdAt: 0
     - id: w4_4_9
-      name: 4-11
+      name: 4-13
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: e2d2a87945214484f8e7315b3cb22a0a, type: 3}
       hint: 
@@ -683,8 +711,22 @@ MonoBehaviour:
       cameraOffsetX: 0
       cameraOffsetY: 0
       createdAt: 0
+    - id: w4_4_15
+      name: 4-14
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: 62aa092a466810a46aa31c6c6ac68d2f, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
     - id: w4_4_10
-      name: 4-12
+      name: 4-15
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: 8a4fd3d1966aef94891dd3fa54c83f0e, type: 3}
       hint: 
