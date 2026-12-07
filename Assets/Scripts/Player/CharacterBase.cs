@@ -145,6 +145,7 @@ public class CharacterBase : MonoBehaviour
     private void Update()
     {
         if (!IsAlive || Time.timeScale == 0f) return;
+        PlayerStats.Tick(Time.deltaTime);
 
         horizontalInput = 0f;
         if (automated) horizontalInput = automatedMove;
@@ -205,6 +206,7 @@ public class CharacterBase : MonoBehaviour
 
         if (events.Jumped)
         {
+            PlayerStats.Add(PlayerStats.Kind.Jumps);
             AudioManager.Instance?.PlayJump();
             squash = -0.8f;
             // 蹴った面から、跳ぶ向きの逆へ粒を出す
@@ -439,6 +441,8 @@ public class CharacterBase : MonoBehaviour
         if (!IsAlive) return;
         IsAlive = false;
         deathTime = Time.time;
+        PlayerStats.Add(PlayerStats.Kind.Deaths);
+        PlayerStats.Save();
         AudioManager.Instance?.PlayDeath();
         Effects.Burst(transform.position, BodyColor, 14, 8f, 0.45f, 0.22f);
         GravityCamera.Shake(0.22f, 0.28f);

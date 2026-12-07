@@ -117,6 +117,7 @@ public class GravitySwitch : MonoBehaviour
             }
 
             ToggleSwitch();
+            PlayerStats.Add(PlayerStats.Kind.Switches);
             
             // スイッチ音
             AudioManager.Instance?.PlaySwitch(isActive);

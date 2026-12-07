@@ -8,6 +8,8 @@ public class SettingsToggle : MonoBehaviour
 {
     [Header("Settings Panel")]
     [SerializeField] private GameObject settingsPanel;
+    [Tooltip("開くときに閉じる、ほかのパネル")]
+    [SerializeField] private GameObject[] closeOthers;
 
     private void Start()
     {
@@ -26,7 +28,12 @@ public class SettingsToggle : MonoBehaviour
     {
         if (settingsPanel != null)
         {
-            settingsPanel.SetActive(!settingsPanel.activeSelf);
+            bool show = !settingsPanel.activeSelf;
+            if (show && closeOthers != null)
+            {
+                foreach (GameObject other in closeOthers) if (other != null) other.SetActive(false);
+            }
+            settingsPanel.SetActive(show);
         }
     }
 
