@@ -266,8 +266,19 @@
                     "edited": false
                 },
                 {
-                    "id": "w2_2_10",
+                    "id": "w2_2_18",
                     "name": "2-14",
+                    "file": "World2/2-18.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "下を2つ重ねて低い天井を潜り、上で1つずつ戻す",
+                    "edited": false
+                },
+                {
+                    "id": "w2_2_10",
+                    "name": "2-15",
                     "file": "World2/2-10.txt",
                     "map": "",
                     "hint": "",
@@ -278,7 +289,7 @@
                 },
                 {
                     "id": "w2_2_16",
-                    "name": "2-15",
+                    "name": "2-16",
                     "file": "World2/2-16.txt",
                     "map": "",
                     "hint": "",
@@ -288,8 +299,30 @@
                     "edited": false
                 },
                 {
+                    "id": "w2_2_17",
+                    "name": "2-17",
+                    "file": "World2/2-17.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "右・上・上・左と足すと、重力が半回りして天井を歩く",
+                    "edited": false
+                },
+                {
+                    "id": "w2_2_19",
+                    "name": "2-18",
+                    "file": "World2/2-19.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "右の壁を登る塔。右をもう1つ重ねて、狭い縦穴を低く跳ぶ",
+                    "edited": false
+                },
+                {
                     "id": "w2_2_3",
-                    "name": "2-16",
+                    "name": "2-19",
                     "file": "World2/2-3.txt",
                     "map": "",
                     "hint": "",
@@ -405,8 +438,19 @@
                     "edited": false
                 },
                 {
-                    "id": "w3_3_15",
+                    "id": "w3_3_18",
                     "name": "3-10",
+                    "file": "World3/3-18.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "傾けて斜めに落ち、閉じた壁で止まって0を押す",
+                    "edited": false
+                },
+                {
+                    "id": "w3_3_15",
+                    "name": "3-11",
                     "file": "World3/3-15.txt",
                     "map": "",
                     "hint": "",
@@ -417,7 +461,7 @@
                 },
                 {
                     "id": "w3_3_13",
-                    "name": "3-11",
+                    "name": "3-12",
                     "file": "World3/3-13.txt",
                     "map": "",
                     "hint": "",
@@ -427,8 +471,19 @@
                     "edited": false
                 },
                 {
+                    "id": "w3_3_19",
+                    "name": "3-13",
+                    "file": "World3/3-19.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "重くすると段に登れない。先に段の上の0を押す",
+                    "edited": false
+                },
+                {
                     "id": "w3_3_7",
-                    "name": "3-12",
+                    "name": "3-14",
                     "file": "World3/3-7.txt",
                     "map": "",
                     "hint": "",
@@ -439,7 +494,7 @@
                 },
                 {
                     "id": "w3_3_8",
-                    "name": "3-13",
+                    "name": "3-15",
                     "file": "World3/3-8.txt",
                     "map": "",
                     "hint": "",
@@ -450,7 +505,7 @@
                 },
                 {
                     "id": "w3_3_16",
-                    "name": "3-14",
+                    "name": "3-16",
                     "file": "World3/3-16.txt",
                     "map": "",
                     "hint": "",
@@ -460,8 +515,19 @@
                     "edited": false
                 },
                 {
+                    "id": "w3_3_17",
+                    "name": "3-17",
+                    "file": "World3/3-17.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "下と右を重ねて壁を登り、下だけ切って谷を越す",
+                    "edited": false
+                },
+                {
                     "id": "w3_3_9",
-                    "name": "3-15",
+                    "name": "3-18",
                     "file": "World3/3-9.txt",
                     "map": "",
                     "hint": "",
@@ -472,7 +538,7 @@
                 },
                 {
                     "id": "w3_3_10",
-                    "name": "3-16",
+                    "name": "3-19",
                     "file": "World3/3-10.txt",
                     "map": "",
                     "hint": "",
@@ -588,8 +654,19 @@
                     "edited": false
                 },
                 {
-                    "id": "w4_4_12",
+                    "id": "w4_4_20",
                     "name": "4-10",
+                    "file": "World4/4-20.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "開いた壁の中に箱を止めると、壁は閉じない",
+                    "edited": false
+                },
+                {
+                    "id": "w4_4_12",
+                    "name": "4-11",
                     "file": "World4/4-12.txt",
                     "map": "",
                     "hint": "",
@@ -600,7 +677,7 @@
                 },
                 {
                     "id": "w4_4_7",
-                    "name": "4-11",
+                    "name": "4-12",
                     "file": "World4/4-7.txt",
                     "map": "",
                     "hint": "",
@@ -611,7 +688,7 @@
                 },
                 {
                     "id": "w4_4_17",
-                    "name": "4-12",
+                    "name": "4-13",
                     "file": "World4/4-17.txt",
                     "map": "",
                     "hint": "",
@@ -622,7 +699,7 @@
                 },
                 {
                     "id": "w4_4_14",
-                    "name": "4-13",
+                    "name": "4-14",
                     "file": "World4/4-14.txt",
                     "map": "",
                     "hint": "",
@@ -633,7 +710,7 @@
                 },
                 {
                     "id": "w4_4_8",
-                    "name": "4-14",
+                    "name": "4-15",
                     "file": "World4/4-8.txt",
                     "map": "",
                     "hint": "",
@@ -644,7 +721,7 @@
                 },
                 {
                     "id": "w4_4_9",
-                    "name": "4-15",
+                    "name": "4-16",
                     "file": "World4/4-9.txt",
                     "map": "",
                     "hint": "",
@@ -654,8 +731,19 @@
                     "edited": false
                 },
                 {
+                    "id": "w4_4_19",
+                    "name": "4-17",
+                    "file": "World4/4-19.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "同じ発射台から、重さを変えて箱を別の所へ飛ばす",
+                    "edited": false
+                },
+                {
                     "id": "w4_4_18",
-                    "name": "4-16",
+                    "name": "4-18",
                     "file": "World4/4-18.txt",
                     "map": "",
                     "hint": "",
@@ -666,7 +754,7 @@
                 },
                 {
                     "id": "w4_4_15",
-                    "name": "4-17",
+                    "name": "4-19",
                     "file": "World4/4-15.txt",
                     "map": "",
                     "hint": "",
@@ -677,7 +765,7 @@
                 },
                 {
                     "id": "w4_4_10",
-                    "name": "4-18",
+                    "name": "4-20",
                     "file": "World4/4-10.txt",
                     "map": "",
                     "hint": "",

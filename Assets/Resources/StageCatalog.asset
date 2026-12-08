@@ -341,8 +341,22 @@ MonoBehaviour:
       cameraOffsetX: 0
       cameraOffsetY: 0
       createdAt: 0
-    - id: w2_2_10
+    - id: w2_2_18
       name: 2-14
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: e7da6729a6be8dd438d008998605d8f2, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
+    - id: w2_2_10
+      name: 2-15
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: aa09e9205741bf44bb41b59aa7348d5d, type: 3}
       hint: 
@@ -356,7 +370,7 @@ MonoBehaviour:
       cameraOffsetY: 0
       createdAt: 0
     - id: w2_2_16
-      name: 2-15
+      name: 2-16
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: 8d34447ff823c4b43baad749459ec6b9, type: 3}
       hint: 
@@ -369,8 +383,36 @@ MonoBehaviour:
       cameraOffsetX: 0
       cameraOffsetY: 0
       createdAt: 0
+    - id: w2_2_17
+      name: 2-17
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: 8d3b2a171d8291a4da8625a5b66d988c, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
+    - id: w2_2_19
+      name: 2-18
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: 2c6796520b979bf4c859a05cf6bb239b, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
     - id: w2_2_3
-      name: 2-16
+      name: 2-19
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: 6c0e93d4cbaa1f94a9981fbd534fe300, type: 3}
       hint: 
@@ -512,8 +554,22 @@ MonoBehaviour:
       cameraOffsetX: 0
       cameraOffsetY: 0
       createdAt: 0
-    - id: w3_3_15
+    - id: w3_3_18
       name: 3-10
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: 40693ee8051fb8745af3869f1ece139d, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
+    - id: w3_3_15
+      name: 3-11
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: 34dfaa77a052aaf4ab57ce22ed19069d, type: 3}
       hint: 
@@ -527,7 +583,7 @@ MonoBehaviour:
       cameraOffsetY: 0
       createdAt: 0
     - id: w3_3_13
-      name: 3-11
+      name: 3-12
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: af3d2b6eeb49ef74c8c3e13d387aea1b, type: 3}
       hint: 
@@ -540,8 +596,22 @@ MonoBehaviour:
       cameraOffsetX: 0
       cameraOffsetY: 0
       createdAt: 0
+    - id: w3_3_19
+      name: 3-13
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: a613b68aa66e04443ab924fe0476e227, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
     - id: w3_3_7
-      name: 3-12
+      name: 3-14
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: 7112c063cbd95f845a4a990193f9ec94, type: 3}
       hint: 
@@ -555,7 +625,7 @@ MonoBehaviour:
       cameraOffsetY: 0
       createdAt: 0
     - id: w3_3_8
-      name: 3-13
+      name: 3-15
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: 9f10081390f1f724e9aa103b036ca57f, type: 3}
       hint: 
@@ -569,7 +639,7 @@ MonoBehaviour:
       cameraOffsetY: 0
       createdAt: 0
     - id: w3_3_16
-      name: 3-14
+      name: 3-16
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: 919983d05c74c784088f7cef97298df3, type: 3}
       hint: 
@@ -582,8 +652,22 @@ MonoBehaviour:
       cameraOffsetX: 0
       cameraOffsetY: 0
       createdAt: 0
+    - id: w3_3_17
+      name: 3-17
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: e32ddd28a1fe7bb4b9b2adcafdb37f9c, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
     - id: w3_3_9
-      name: 3-15
+      name: 3-18
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: e25310ec6e5538b4fb6a83121656684c, type: 3}
       hint: 
@@ -597,7 +681,7 @@ MonoBehaviour:
       cameraOffsetY: 0
       createdAt: 0
     - id: w3_3_10
-      name: 3-16
+      name: 3-19
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: 06a7e9ddce7c14e418883f8ab20017c3, type: 3}
       hint: 
@@ -739,8 +823,22 @@ MonoBehaviour:
       cameraOffsetX: 0
       cameraOffsetY: 0
       createdAt: 0
-    - id: w4_4_12
+    - id: w4_4_20
       name: 4-10
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: bcd51cb3b53b2fd48baa04c417b321c9, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
+    - id: w4_4_12
+      name: 4-11
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: 1870a90670ed23b40886b4fe9f473081, type: 3}
       hint: 
@@ -754,7 +852,7 @@ MonoBehaviour:
       cameraOffsetY: 0
       createdAt: 0
     - id: w4_4_7
-      name: 4-11
+      name: 4-12
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: 2383b4f8ff17a3c40b1aea6c58893109, type: 3}
       hint: 
@@ -768,7 +866,7 @@ MonoBehaviour:
       cameraOffsetY: 0
       createdAt: 0
     - id: w4_4_17
-      name: 4-12
+      name: 4-13
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: c83fe6d76e2bad940afafaf2fc02a054, type: 3}
       hint: 
@@ -782,7 +880,7 @@ MonoBehaviour:
       cameraOffsetY: 0
       createdAt: 0
     - id: w4_4_14
-      name: 4-13
+      name: 4-14
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: 243ed76b0dfc1a14fa5b73a13bc64ebc, type: 3}
       hint: 
@@ -796,7 +894,7 @@ MonoBehaviour:
       cameraOffsetY: 0
       createdAt: 0
     - id: w4_4_8
-      name: 4-14
+      name: 4-15
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: f20e417c5bc63374b8da032e366022cb, type: 3}
       hint: 
@@ -810,7 +908,7 @@ MonoBehaviour:
       cameraOffsetY: 0
       createdAt: 0
     - id: w4_4_9
-      name: 4-15
+      name: 4-16
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: e2d2a87945214484f8e7315b3cb22a0a, type: 3}
       hint: 
@@ -823,8 +921,22 @@ MonoBehaviour:
       cameraOffsetX: 0
       cameraOffsetY: 0
       createdAt: 0
+    - id: w4_4_19
+      name: 4-17
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: 41201b40326c0f2498e426184eca2570, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
     - id: w4_4_18
-      name: 4-16
+      name: 4-18
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: d38e12e52c43e6e4ca81e0eecadcd5e6, type: 3}
       hint: 
@@ -838,7 +950,7 @@ MonoBehaviour:
       cameraOffsetY: 0
       createdAt: 0
     - id: w4_4_15
-      name: 4-17
+      name: 4-19
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: 62aa092a466810a46aa31c6c6ac68d2f, type: 3}
       hint: 
@@ -852,7 +964,7 @@ MonoBehaviour:
       cameraOffsetY: 0
       createdAt: 0
     - id: w4_4_10
-      name: 4-18
+      name: 4-20
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: 8a4fd3d1966aef94891dd3fa54c83f0e, type: 3}
       hint: 

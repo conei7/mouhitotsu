@@ -28,7 +28,7 @@
   面ごとの考えと番号の変わり方は `docs/decisions/2026-11-30-面の並べ直しと広い面.md` にある。
   ワールド1は `world1.py` と `hub_world1.py`。ワールド2は `world2.py` と `hub_world2.py`。
   ワールド3は `world3.py` と `hub_world3.py`。ワールド5は `world5.py` と `hub_world5.py`。共通の部品は `stagekit.py`。
-  ワールド4は `world4.py`、`world4_7to10.py`、`hub_world4.py`。`world4.py` は 4-1〜4-6・4-11〜4-18 を書く。
+  ワールド4は `world4.py`、`world4_7to10.py`、`hub_world4.py`。`world4.py` は 4-1〜4-6・4-11〜4-20 を書く。
   ファイルの番号は足した順で、画面の番号は遊ぶ順。2026-12-07 に AI の面を途中へ入れたため、ワールド2〜5で違う。対応は `catalog.json` の `name` と `file`。
   AI が作った面の候補は `tools/stage_check/candidates` にある。判定は `docs/design/面の候補.md`。
   外したワールド4の面は `unused_world4.py` と `unused_hub_world4.py` が書く。
@@ -101,7 +101,7 @@
 - マップ部屋の扉は、手前の2面のどちらかをクリアしないと開かない。確認で付けた記録を消し忘れると、開いて見える。
 - 関所が開く演出を見るには、ワールドの面をちょうど半分より1つ少なくクリアした記録にする。
   `JustClearedStage` に残りの1面の `stageNumber` を入れ、`JustClearedFirstTime = true` にする。その面の記録も付けて部屋へ移る。
-  `stageNumber` は全ワールド通しの番号（ワールド2は 11〜26）で、面の番号ではない。演出は約4秒で、スクリーンショット1枚に5秒かかる。
+  `stageNumber` は全ワールド通しの番号（ワールド2は 11〜29）で、面の番号ではない。演出は約4秒で、スクリーンショット1枚に5秒かかる。
   `Time.timeScale` を 0.08 にし、`RuntimeMapLoader.Instance.LoadStage` で部屋を読み直すと撮れる。場面を読み直すと `timeScale` は1に戻る。
 - 再生中にマップを書き換えても、Editor は古いマップのまま動く。再生を止めて `unity-compile` で読み込み直す。
 - マップ部屋を初めの場所から確かめるには、先に `StageManager.HubReturnStage = 0` を入れる。その後で `GoToHub` を呼ぶ。
@@ -142,11 +142,11 @@
 - ビルドが終わったかどうかは `Build` の中のファイルの時刻で見る。コードを変えていないと10秒ほどで終わり、`.data` だけが新しくなる。
 - ブラウザで面を直接開くには、下の呼び出しをコンソールから使う。`window.unityInstance` はページが用意する。
 - キーを読む所は `GameInput` を通す。画面上のボタン（`TouchButton`）も同じ入口に入る。`Input.GetKey` を直接足さない。
-- 使える呼び出しは下のとおり。面の番号はカタログの並び順。ワールド1が 1〜10、2が 11〜26、3が 27〜42、4が 43〜60、5が 61〜80。
+- 使える呼び出しは下のとおり。面の番号はカタログの並び順。ワールド1が 1〜10、2が 11〜29、3が 30〜48、4が 49〜68、5が 69〜88。
 - ブラウザで付いたクリアの記録は IndexedDB に入る。同じ場所の別のページへ移ってから消す。
 
 ```js
-unityInstance.SendMessage('GameManager', 'StartStage', 49);  // 4-7 を開く
+unityInstance.SendMessage('GameManager', 'StartStage', 55);  // 4-7 を開く
 unityInstance.SendMessage('PauseMenu', 'OnHubClick');        // 面からマップ部屋へ
 indexedDB.deleteDatabase('/idbfs');                          // クリアの記録を消す
 ```

@@ -35,7 +35,7 @@ MonoBehaviour:
     rainbow: 0
   - sprite: {fileID: 21300000, guid: 4d104dde418ed4b40b526123233d2ebc, type: 3}
     color: {r: 1, g: 1, b: 1, a: 1}
-    stars: 75
+    stars: 83
     rainbow: 1
   rainbowCycle: 4
   rainbowSaturation: 0.5
