@@ -190,6 +190,36 @@ public class StageDatabase : MonoBehaviour
     }
 
     /// <summary>
+    /// マップ部屋の扉（D）の数。部屋が無ければ -1。
+    /// 扉は面へ前から順に割り当てる。扉より後ろの面は、作者が残すかを決める前の候補で、ブラウザのエディタから遊ぶ
+    /// </summary>
+    public int GetDoorCount(int world)
+    {
+        if (world < 1 || world > worlds.Count || worlds[world - 1].hubMap == null) return -1;
+        return worlds[world - 1].hubMap.text.Count(c => c == 'D');
+    }
+
+    /// <summary>
+    /// 扉のある面を、遊ぶ順に返す。次のワールドへの関所と、クリアや星の数はこの面だけで数える
+    /// </summary>
+    public List<StageData> GetDoorStages(int world)
+    {
+        List<StageData> stages = GetWorldStages(world);
+        int doors = GetDoorCount(world);
+        return doors >= 0 && doors < stages.Count ? stages.GetRange(0, doors) : stages;
+    }
+
+    /// <summary>
+    /// その面にマップ部屋の扉があるか。ワールドに入っていない面（以前のステージ）は true
+    /// </summary>
+    public bool HasDoor(StageData stage)
+    {
+        if (stage == null || stage.isHub || stage.world < 1) return true;
+        int doors = GetDoorCount(stage.world);
+        return doors < 0 || GetWorldStages(stage.world).FindIndex(s => s.id == stage.id) < doors;
+    }
+
+    /// <summary>
     /// ワールドの名前。無ければ空
     /// </summary>
     public string GetWorldName(int world)

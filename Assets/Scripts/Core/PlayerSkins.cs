@@ -40,14 +40,14 @@ public class PlayerSkins : ScriptableObject
 
     public int Count => skins != null ? skins.Length : 0;
 
-    /// <summary>星を全部取ってクリアした面の数</summary>
+    /// <summary>星を全部取ってクリアした面の数。扉の無い候補の面は数えない</summary>
     public static int CollectedStars()
     {
         if (StageDatabase.Instance == null) return 0;
         int n = 0;
         foreach (StageData stage in StageDatabase.Instance.GetBuiltInStages())
         {
-            if (StageManager.IsStarCollected(stage)) n++;
+            if (StageManager.IsStarCollected(stage) && StageDatabase.Instance.HasDoor(stage)) n++;
         }
         return n;
     }

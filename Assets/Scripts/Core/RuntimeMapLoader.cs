@@ -421,8 +421,10 @@ public class RuntimeMapLoader : MonoBehaviour
         const float unlockDelay = 0.95f;
 
         // 面を半分クリアすると、次のワールドへの扉と関所（=）が開く。いまのクリアで半分に届いたなら演出を見せる
-        bool halfCleared = StageManager.IsWorldHalfCleared(stages);
-        bool gateOpensNow = halfCleared && firstTime && !StageManager.IsWorldHalfCleared(stages, justCleared);
+        // 数えるのは扉のある面だけ。扉の無い候補の面で、関所が遠くならないようにする
+        List<StageData> doorStages = database != null ? database.GetDoorStages(world) : stages;
+        bool halfCleared = StageManager.IsWorldHalfCleared(doorStages);
+        bool gateOpensNow = halfCleared && firstTime && !StageManager.IsWorldHalfCleared(doorStages, justCleared);
         StageDoor nextDoor = null;
 
         var doors = new List<StageDoor>();

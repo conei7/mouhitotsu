@@ -330,6 +330,39 @@
                     "hintUntilOverview": false,
                     "theme": "左右どちらを足すか。足す前に、どの壁が床になるかを読む",
                     "edited": true
+                },
+                {
+                    "id": "w2_2_20",
+                    "name": "2-20",
+                    "file": "World2/2-20.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "傾きを打ち消して反転するS字下り",
+                    "edited": false
+                },
+                {
+                    "id": "w2_2_21",
+                    "name": "2-21",
+                    "file": "World2/2-21.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "右を2つ重ねて11マスの谷を越す",
+                    "edited": false
+                },
+                {
+                    "id": "w2_2_22",
+                    "name": "2-22",
+                    "file": "World2/2-22.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "傾けた跳びが左へふくらむ所を空ける",
+                    "edited": false
                 }
             ]
         },
@@ -545,6 +578,83 @@
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "柱ごとに、次の壁が開くかを読んでボタンを押す",
+                    "edited": false
+                },
+                {
+                    "id": "w3_3_20",
+                    "name": "3-20",
+                    "file": "World3/3-20.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "扉を開けて足場も出す双子の塔",
+                    "edited": false
+                },
+                {
+                    "id": "w3_3_21",
+                    "name": "3-21",
+                    "file": "World3/3-21.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "扉を上るか、開けてくぐるか",
+                    "edited": false
+                },
+                {
+                    "id": "w3_3_22",
+                    "name": "3-22",
+                    "file": "World3/3-22.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "扉を開けてから右を2つ重ねる3階建て",
+                    "edited": false
+                },
+                {
+                    "id": "w3_3_23",
+                    "name": "3-23",
+                    "file": "World3/3-23.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "重くなる前に0を押し、下を2つ重ねる",
+                    "edited": false
+                },
+                {
+                    "id": "w3_3_24",
+                    "name": "3-24",
+                    "file": "World3/3-24.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "頭上の戸を開けてから長い溝を越す",
+                    "edited": false
+                },
+                {
+                    "id": "w3_3_25",
+                    "name": "3-25",
+                    "file": "World3/3-25.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "2枚の天井の戸を別々の鍵で開ける",
+                    "edited": false
+                },
+                {
+                    "id": "w3_3_26",
+                    "name": "3-26",
+                    "file": "World3/3-26.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "宙の鍵を横切って次の谷に橋を出す",
                     "edited": false
                 }
             ]
@@ -773,6 +883,72 @@
                     "hintUntilOverview": false,
                     "theme": "箱を1階ぶん落とす前に、入れ替わる道を読む",
                     "edited": false
+                },
+                {
+                    "id": "w4_4_21",
+                    "name": "4-21",
+                    "file": "World4/4-21.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "2段の箱の下だけを段差で止める",
+                    "edited": false
+                },
+                {
+                    "id": "w4_4_22",
+                    "name": "4-22",
+                    "file": "World4/4-22.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "帰りを止める一方通行の箱道",
+                    "edited": false
+                },
+                {
+                    "id": "w4_4_23",
+                    "name": "4-23",
+                    "file": "World4/4-23.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "重くなる前に0を押し、箱に下を踏ませる",
+                    "edited": false
+                },
+                {
+                    "id": "w4_4_24",
+                    "name": "4-24",
+                    "file": "World4/4-24.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "箱が傾きを消す前に右の壁を回る",
+                    "edited": false
+                },
+                {
+                    "id": "w4_4_25",
+                    "name": "4-25",
+                    "file": "World4/4-25.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "箱から棚へ上り、逆側の鍵を押す",
+                    "edited": false
+                },
+                {
+                    "id": "w4_4_26",
+                    "name": "4-26",
+                    "file": "World4/4-26.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "谷の底の箱に乗って高い棚へ戻る",
+                    "edited": false
                 }
             ]
         },
@@ -999,6 +1175,105 @@
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "右を足して塔を上がり、てっぺんで上を足して横へ落ちる",
+                    "edited": false
+                },
+                {
+                    "id": "w5_5_21",
+                    "name": "5-21",
+                    "file": "World5/5-21.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "右の壁を床に変える縦穴",
+                    "edited": false
+                },
+                {
+                    "id": "w5_5_22",
+                    "name": "5-22",
+                    "file": "World5/5-22.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "天井を床にして跳び戻る二階",
+                    "edited": false
+                },
+                {
+                    "id": "w5_5_23",
+                    "name": "5-23",
+                    "file": "World5/5-23.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "抜けた裏面に立つ一方通行の輪",
+                    "edited": false
+                },
+                {
+                    "id": "w5_5_24",
+                    "name": "5-24",
+                    "file": "World5/5-24.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "下から抜ける板と上から抜ける板を使い分ける",
+                    "edited": false
+                },
+                {
+                    "id": "w5_5_25",
+                    "name": "5-25",
+                    "file": "World5/5-25.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "上を重ねて天井を歩き、下で浮き直す",
+                    "edited": false
+                },
+                {
+                    "id": "w5_5_26",
+                    "name": "5-26",
+                    "file": "World5/5-26.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "浮いて0を押し、重力を戻して弧で跳ぶ",
+                    "edited": false
+                },
+                {
+                    "id": "w5_5_27",
+                    "name": "5-27",
+                    "file": "World5/5-27.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "箱を天井のボタンへ浮かせる",
+                    "edited": false
+                },
+                {
+                    "id": "w5_5_28",
+                    "name": "5-28",
+                    "file": "World5/5-28.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "仕切りの裏へ反対の壁から回り込む",
+                    "edited": false
+                },
+                {
+                    "id": "w5_5_29",
+                    "name": "5-29",
+                    "file": "World5/5-29.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "天井の鍵に着く位置で次の斜め跳びを決める",
                     "edited": false
                 }
             ]

@@ -1,0 +1,10 @@
+##########################################
+#       *aaaaaaaaa    XX  bbbbbbbb       #
+#XX      aaaaaaaaa        bbbbbbbb       #
+#        aaaaaaaaa        bbbbbbbb       #
+#0       aaaaaaaaa   1    bbbbbbbb       #
+#                                        #
+#                                        #
+#>   S                                 G #
+##############XXXXXXX#########XXXXXXX#####
+##########################################

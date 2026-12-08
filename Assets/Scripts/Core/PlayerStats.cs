@@ -49,7 +49,7 @@ public static class PlayerStats
         PlayerPrefs.Save();
     }
 
-    /// <summary>クリアした面の数と面の数。マップ部屋と、ワールドに入っていない以前のステージは数えない</summary>
+    /// <summary>クリアした面の数と面の数。マップ部屋と、ワールドに入っていない以前のステージと、扉の無い候補の面は数えない</summary>
     public static void CountClears(out int cleared, out int total)
     {
         cleared = 0;
@@ -57,20 +57,20 @@ public static class PlayerStats
         if (StageDatabase.Instance == null) return;
         foreach (StageData stage in StageDatabase.Instance.GetBuiltInStages())
         {
-            if (stage.isHub || stage.world <= 0) continue;
+            if (stage.isHub || stage.world <= 0 || !StageDatabase.Instance.HasDoor(stage)) continue;
             total++;
             if (StageManager.IsCleared(stage)) cleared++;
         }
     }
 
-    /// <summary>星のある面の数</summary>
+    /// <summary>星のある面の数。扉の無い候補の面は数えない</summary>
     public static int StarStages()
     {
         int n = 0;
         if (StageDatabase.Instance == null) return 0;
         foreach (StageData stage in StageDatabase.Instance.GetBuiltInStages())
         {
-            if (StageManager.HasStar(stage)) n++;
+            if (StageManager.HasStar(stage) && StageDatabase.Instance.HasDoor(stage)) n++;
         }
         return n;
     }
