@@ -150,6 +150,7 @@ const REPO = 'conei7/mouhitotsu', BRANCH = 'proto/surface-gravity', MAPS = 'Asse
 const API = 'https://api.github.com/repos/' + REPO;
 const DRAFT = 'gpp-editor-draft-v1', TOKEN = 'gpp-editor-token', KEY = 'gpp-editor-key';
 const PENDING = 'gpp-editor-pending-save';   // 外から保存できなかった。登録が済んだら送る
+const STALE = 'gpp-editor-stale-draft';      // 並びが変わる前の下書き。送らずに取っておく（2026-12-08）
 let health = null;                           // /api/health の返事
 
 // 塗るもの。4つめに 'hub' があるものはマップ部屋でだけ出す（扉は普通の面では使わない）
@@ -304,6 +305,15 @@ async function mergeLatest() {
   if (k >= 0) si = k;
   if (now !== shownBefore) { rows = []; open(wi, si); } else fillSelectors();
   saveDraft();
+}
+
+// 下書きを作ったときの一覧と、いまのサーバーの一覧で、ワールドの並び（名前とマップ部屋）が同じか
+async function draftFits() {
+  const r = await fetch('../api/maps', { cache: 'no-store' });
+  if (!r.ok) throw new Error('サーバーが ' + r.status + ' を返した');
+  const now = JSON.parse((await r.json()).files['catalog.json']), then = JSON.parse(original['catalog.json']);
+  const shape = c => c.worlds.map(w => w.name + '|' + (w.hub || '')).join(',');
+  return shape(now) === shape(then);
 }
 
 async function loadRemote() {
@@ -876,15 +886,24 @@ $('mPair').onclick = async () => {
       status('この端末を外でも使えるようにしています');
       try { await pairHere(); return; } catch (e) { status('できませんでした: ' + e.message, true); }
     }
+    let stale = false;
     if (!loadDraft()) { await loadRemote(); wi = 0; si = 0; }
     else if (server && h.rev !== baseRev) {
       // サーバーのほうが新しい。手元に直しかけが無ければ、黙って読み直す
       if (!changedFiles().length) { rows = []; await loadRemote(); if (!world() || si >= world().stages.length) { wi = 0; si = 0; } }
+      else if (!(await draftFits())) {
+        // 下書きを作った後に、ワールドの並びが変わった。合わせると古い並びで上書きするので、送らずに取っておく
+        // 2026-12-08 に、古い下書きの残った端末が一覧を古い形に戻し、2-3 を消した
+        try { localStorage.setItem(STALE, localStorage.getItem(DRAFT)); } catch (e) { /* 入りきらなければ捨てる */ }
+        localStorage.removeItem(DRAFT); localStorage.removeItem(PENDING);
+        rows = []; await loadRemote(); wi = 0; si = 0; stale = true;
+      }
       else { await mergeLatest(); setTimeout(() => status('サーバーの新しい内容に、この端末の直しかけを合わせました'), 0); }
     }
     resize();
     open(wi, si);
     requestAnimationFrame(() => { resize(); fitView(); });
+    if (stale) setTimeout(() => status('この端末の古い直しかけは、面の並びが今と違うので送らずに取っておきました', true), 0);
     if (m && server) {
       if (localStorage.getItem(PENDING)) { localStorage.removeItem(PENDING); await save(); }
       else status('この端末は外からも保存できるようになりました');
