@@ -46,7 +46,7 @@ GitHub Pages（`gh-pages` ブランチ）に置くページの元。`bash tools/
 |---|---|---|
 | 家のサーバー（ふだん使うほう） | サーバーにあるマップ | なし |
 | 公開の URL（外から使うほう） | 同じく家のサーバー | 家の Wi-Fi で一度ボタンを押す |
-| GitHub Pages | GitHub の `proto/surface-gravity` | GitHub のトークン |
+| GitHub Pages | GitHub の `main` | GitHub のトークン |
 
 ### 家のサーバー
 
