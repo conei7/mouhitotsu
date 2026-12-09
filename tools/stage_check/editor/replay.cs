@@ -116,6 +116,7 @@ cb = delegate
     if (phase == 2)
     {
         if (!grounded) { c.SetAutomation(0f); phase = 3; }
+        else if (now - mark > 0.06f && now - mark <= 0.3f) c.SetAutomation(0f);  // 跳べていないまま歩き続けると、トゲの手前で跳ぶ手はトゲに入る
         else if (now - mark > 0.3f)
         {
             // 跳べなかった。面に入った直後などは入力が通らないことがあるので、やり直す
