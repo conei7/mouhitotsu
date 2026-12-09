@@ -12,6 +12,10 @@ search.SLOW_MOVES = True
 stage.SW_BOX_HALF = float(os.environ.get('SWH', stage.SW_BOX_HALF))
 stage.BTN_HALF = float(os.environ.get('BTNH', stage.BTN_HALF))
 R = float(os.environ.get('STAR_R', '0.25'))
+# ゴールは、計算の当たり（0.9）より GOALD だけ深く重なったときに着いたと見る。0.9 ちょうどでかすめる手は、実機で届かない（2-14）
+GOALD = float(os.environ.get('GOALD', '0.8'))
+# CORNERDEAD=1 は、無重力で壁と床の隅に立つ手を使わない。隅から跳ぶと、実機は壁から、計算は床から跳ぶ（5-6）
+CORNERDEAD = bool(os.environ.get('CORNERDEAD'))
 def route(text, stars):
     base_step, base_key = stage.P.step, search.key
     def step(s):
@@ -19,6 +23,10 @@ def route(text, stars):
         got = getattr(s, 'got', frozenset())
         now = frozenset(c for c in stars if c not in got and stagekit.star_hit(s.pos, c, R))
         if now: s.got = got | now
+        if CORNERDEAD and s.gr and s.gravity() == (0.0, 0.0) and not s.won:
+            if (s.sup(s.pos, (1, 0)) or s.sup(s.pos, (-1, 0))) and (s.sup(s.pos, (0, 1)) or s.sup(s.pos, (0, -1))):
+                s.dead = True
+        if s.won and not (abs(s.pos[0] - s.w.goal[0]) < GOALD and abs(s.pos[1] - s.w.goal[1]) < GOALD): s.won = False
         if s.won and getattr(s, 'got', frozenset()) != stars: s.won = False; s.dead = True
     stage.P.step = step
     search.key = lambda p: base_key(p) + (getattr(p, 'got', frozenset()),)
@@ -47,7 +55,8 @@ for path in sys.argv[2:]:
     for kind, v in sol:
         q = search.apply(p, (kind, v))
         code = {'walk': 'w', 'jump': 'j', 'jumpwalk': 'jw', 'diag': 'd', 'swalk': 'sw', 'sjump': 'sjw'}[kind]
-        st.append('%s,%d,%.3f,%.3f,%.3f,%.3f,%.2f' % (code, v, p.pos[0], p.pos[1], q.pos[0], q.pos[1], getattr(q, 'waited', 0.0)))
+        # 8つめはその手を始めた計算上の秒。replay.cs はこれより先に進まない
+        st.append('%s,%d,%.3f,%.3f,%.3f,%.3f,%.2f,%.3f' % (code, v, p.pos[0], p.pos[1], q.pos[0], q.pos[1], getattr(q, 'waited', 0.0), p.t))
         p = q
     lines.append(name + ';' + ';'.join(st))
     print(name, 'spikes', half, len(sol), 'steps')

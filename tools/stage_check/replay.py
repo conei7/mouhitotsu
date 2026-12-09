@@ -6,6 +6,7 @@
 #   j  真上へ跳ぶ    jw  歩きながら跳ぶ    d  斜めに跳ぶ（無重力）
 #   sw ゆっくり歩く（Shift）    sjw ゆっくり歩きながら跳ぶ。search.SLOW_MOVES が True のときだけ出る
 # 待つ秒数は、スイッチやボタンを続けて踏めない時間が過ぎるのを待ったぶん。
+# 8つめは、計算でその手を始めた秒（無くてもよい）。replay.cs はこれより先に進まない。
 import io, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import search, stage
@@ -32,7 +33,7 @@ def steps(text):
     for kind, v in sol:
         q = search.apply(p, (kind, v))
         code = {'walk': 'w', 'jump': 'j', 'jumpwalk': 'jw', 'diag': 'd', 'swalk': 'sw', 'sjump': 'sjw'}[kind]
-        out.append('%s,%d,%.3f,%.3f,%.3f,%.3f,%.2f' % (code, v, p.pos[0], p.pos[1], q.pos[0], q.pos[1], getattr(q, 'waited', 0.0)))
+        out.append('%s,%d,%.3f,%.3f,%.3f,%.3f,%.2f,%.3f' % (code, v, p.pos[0], p.pos[1], q.pos[0], q.pos[1], getattr(q, 'waited', 0.0), p.t))
         p = q
     return out
 
