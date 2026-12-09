@@ -2,7 +2,7 @@
 #         <        X#
 #      * ####      X#
 #     X######   X   #
-#X    X# G  #       #
+#X    X# G###       #
 #X    X#   X#      X#
 #     X#    #      X#
 #     X#X   #       #
@@ -11,5 +11,5 @@
 #     XXXXX #       #
 #           #       #
 #           #       #
-#>XXXXXXXXXX#S XX  ^#
+#> XXXXXXXXX#S XX  ^#
 #####################

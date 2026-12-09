@@ -1,15 +1,15 @@
-##############################
-#      #########XXXXXXXXXXXXX#
-#      #XXXXXXXXX       k   X#
-#                       k   X#
-#    G                  k   X#
-#                       k   X#
-#      #XXXXXXXXX       k   X#
-################X       k   X#
-#  0    XXXXXXXXX       k   X#
-#       XXXXXXXXX       k   X#
-#                       k    #
-#                       k   *#
-#       XXXXXXXXX       k   X#
-#^  S   ########XXXXXXXXXXXXX#
-##############################
+###########################
+#      #########X * XXXXXX#
+#      #XXXXXXXXX       kX#
+#                       kX#
+#    G                  kX#
+#                       kX#
+#      #XXXXXXXXX       kX#
+################X       kX#
+#  0    XXXXXXXXX       kX#
+#       XXXXXXXXX       kX#
+#                       kX#
+#                       kX#
+#       XXXXXXXXX       kX#
+#^  S   ########XXXXXXXXXX#
+###########################

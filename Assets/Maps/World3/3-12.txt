@@ -1,6 +1,6 @@
 #############################################
-#      *aaaaaaaaaa      XX  kkkkkkkkk       #
-# XX    aaaaaaaaaa          kkkkkkkkk       #
+########aaaaaaaaaa##### XX *kkkkkkkkk########
+########aaaaaaaaaa#####     kkkkkkkkk########
 #       aaaaaaaaaa          kkkkkkkkk       #
 #0      aaaaaaaaaa     0    kkkkkkkkk       #
 #                                           #

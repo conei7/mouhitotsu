@@ -330,17 +330,6 @@
                     "hintUntilOverview": false,
                     "theme": "右2つで23マス飛び、3つめの谷の前で1つ外す",
                     "edited": false
-                },
-                {
-                    "id": "w2_2_22",
-                    "name": "2-20",
-                    "file": "World2/2-22.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "傾けた跳びが左へふくらむ所を空ける",
-                    "edited": false
                 }
             ]
         },
@@ -556,17 +545,6 @@
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "扉を開けて足場も出す双子の塔",
-                    "edited": false
-                },
-                {
-                    "id": "w3_3_26",
-                    "name": "3-20",
-                    "file": "World3/3-26.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "宙の鍵を横切って次の谷に橋を出す",
                     "edited": false
                 }
             ]
@@ -817,17 +795,6 @@
                     "hintUntilOverview": false,
                     "theme": "帰りを止める一方通行の箱道",
                     "edited": false
-                },
-                {
-                    "id": "w4_4_24",
-                    "name": "4-23",
-                    "file": "World4/4-24.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "箱が傾きを消す前に右の壁を回る",
-                    "edited": false
                 }
             ]
         },
@@ -1057,30 +1024,8 @@
                     "edited": false
                 },
                 {
-                    "id": "w5_5_21",
-                    "name": "5-21",
-                    "file": "World5/5-21.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "右の壁を床に変える縦穴",
-                    "edited": false
-                },
-                {
-                    "id": "w5_5_22",
-                    "name": "5-22",
-                    "file": "World5/5-22.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "天井を床にして跳び戻る二階",
-                    "edited": false
-                },
-                {
                     "id": "w5_5_23",
-                    "name": "5-23",
+                    "name": "5-21",
                     "file": "World5/5-23.txt",
                     "map": "",
                     "hint": "",
@@ -1090,36 +1035,14 @@
                     "edited": false
                 },
                 {
-                    "id": "w5_5_24",
-                    "name": "5-24",
-                    "file": "World5/5-24.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "下から抜ける板と上から抜ける板を使い分ける",
-                    "edited": false
-                },
-                {
                     "id": "w5_5_25",
-                    "name": "5-25",
+                    "name": "5-22",
                     "file": "World5/5-25.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "上を重ねて天井を歩き、下で浮き直す",
-                    "edited": false
-                },
-                {
-                    "id": "w5_5_27",
-                    "name": "5-26",
-                    "file": "World5/5-27.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "箱を天井のボタンへ浮かせる",
                     "edited": false
                 }
             ]

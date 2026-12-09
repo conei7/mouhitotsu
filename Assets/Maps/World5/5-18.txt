@@ -1,18 +1,18 @@
 #############################################
-#G          XXXX            XXX     XX      #
+#G          XXXX            XXX  *  XX      #
 #                                          X#
-##########                    *            X#
+##########                                 X#
 #X                                         X#
 #X                                         X#
 #X                                         X#
 #X                                         X#
 #X                                         X#
 #X                                         X#
-#X ^                                       X#
+#X ^                           ^           X#
 #X                                         X#
 #X                                         X#
-#                                        ^ X#
+#                                          X#
 ####                                       X#
 ####                                       X#
-#### S XXXXXXXXXXXXXXXX                     #
+#### S XXXXXXXXXXXXXXXX    XXXXXXXXXXXXXXXXX#
 #############################################

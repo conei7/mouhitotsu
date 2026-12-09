@@ -8,7 +8,7 @@
 #X      XXXXXXXXXX#
 #X      #####X#####
 #X      XXXXXXXXXX#
-#                 #
-#               * #
-#^  S   XXXXXBXXXX#
+#                X#
+#            B  * #
+#^  S   XXXXX#XXXX#
 ###################
