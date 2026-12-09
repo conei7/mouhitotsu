@@ -266,11 +266,13 @@ def _returned(q):
     return r
 
 
-def remembered(path, limit=300):
+def remembered(path, limit=300, route=None):
     """面の扉に立って入ると、そのときの場所とスイッチ・ボタン・箱の状態を覚え、その面から戻るとその状態に戻る（HubMemory.cs）。
     空中で入ったときと、箱のある部屋では覚えない。初めの場所から行ける「扉と状態の組」を、戻った先からさらに行ける組まで全部集める。
     どの組からでも、初めの場所（S）とほかの全部の扉と前後のワールドへの扉へ行けるかを調べる。
-    部屋で R を押すかやられると、仕掛けは初めに戻る。そちらは tour と returns が受け持つ"""
+    部屋で R を押すかやられると、仕掛けは初めに戻る。そちらは tour と returns が受け持つ。
+    route は扉ごとの「順に進んだときのスイッチ」（入っている記号を並べたもの）。渡すと、その状態で戻ったときだけ
+    後ろの扉と次のワールドへ行けることを求める。ほかの状態で行き詰まる組は数えて出すだけにする（R で抜けられる）"""
     lines = search.load(path).splitlines()
     names, spots = _places(lines)
     door_count = sum(1 for n in names if n.startswith('door '))
@@ -284,6 +286,7 @@ def remembered(path, limit=300):
     done = set()
     ok = True
     failed = 0
+    soft = []
     while todo and len(done) < limit:
         i, start = todo.pop(0)
         k = (i, _state(start))
@@ -307,10 +310,123 @@ def remembered(path, limit=300):
             todo.append((nk[0], _returned(q)))
         missing = [names[j] for j in range(len(spots)) if j not in seen]
         if missing:
+            symbols = tuple(sorted(world.sw[c] for c in k[1][0]))
+            on = ' '.join(symbols) or '-'
+            if route is not None and i < door_count:
+                if symbols != tuple(sorted(route[i])):
+                    soft.append('%s[%s]' % (names[i], on))
+                    continue
+                missing = [names[j] for j in range(len(spots)) if j not in seen and (i < j < door_count or names[j] == 'N')]
+                if not missing:
+                    continue
             ok = False
             failed += 1
-            on = ' '.join(sorted(world.sw[c] for c in k[1][0])) or '-'
-            print('back at %-7s with switches on [%s] buttons %s: CANNOT REACH %s' % (
-                names[i], on, sorted(k[1][2]) or '-', ', '.join(missing)))
+            print('back at %-7s (%.1f,%.1f) with switches on [%s] buttons %s: CANNOT REACH %s' % (
+                names[i], start.pos[0], start.pos[1], on, sorted(k[1][2]) or '-', ', '.join(missing)))
     print('door and switch states checked: %d%s, stuck: %d' % (len(done), ' (stopped at the limit)' if todo else '', failed))
+    if soft:
+        print('  off the route, only R gets out: ' + ' '.join(sorted(set(soft))))
+    return ok and not todo
+
+
+def _mech(q):
+    """スイッチ・ボタン・箱の状態。これが変わる手は「仕掛けを使った」と数える"""
+    return (frozenset(c for c, v in q.on.items() if v), tuple(q.sec),
+            frozenset(ch for ch, v in q.tog.items() if v),
+            tuple((round(b[0] * 4), round(b[1] * 4)) for b in q.boxes))
+
+
+def _without_mechanics(start, jumps):
+    """start から、仕掛けの状態を変えずに行ける状態を全部返す。jumps が偽なら歩く手だけ"""
+    m0 = _mech(start)
+    seen = {search.key(start)}
+    queue = [start]
+    head = 0
+    while head < len(queue) and len(seen) < search.NODE_LIMIT:
+        p = queue[head]; head += 1
+        for act in search.actions(p):
+            if not jumps and act[0] != 'walk':
+                continue
+            q = search.apply(p, act)
+            if q is None or q.won or _mech(q) != m0:
+                continue
+            k = search.key(q)
+            if k not in seen:
+                seen.add(k)
+                queue.append(q)
+    return queue
+
+
+def steps(path, free=2, limit=300):
+    """扉は低い所から順に面へ割り当てる。次の扉へ行くのに、そのワールドの仕掛けを使わせたい（2026-12-09）。
+    初めの場所と面から戻った先から行ける「扉と仕掛けの状態の組」を全部集めて、次の2つを確かめる。
+    - 歩くだけ（跳ばない・仕掛けに触れない）では、後の扉へ行けない。前の扉へ歩いて戻るのはよい
+    - 仕掛けが初めの状態（R を押した後）なら、跳ぶだけでは後の扉へ行けない。初めの free 個の扉は除く
+    傾けたまま跳ぶだけで次の扉へ行ける組は、数だけ出す（傾けたこと自体が仕掛けを使っている）"""
+    lines = search.load(path).splitlines()
+    names, spots = _places(lines)
+    door_count = sum(1 for n in names if n.startswith('door '))
+    world = search.World(_from(lines, spots[-1]))
+    first = search.settle(search.P(world))
+    m_init = _mech(first)
+    todo = [(len(spots) - 1, first)]
+    # R を押した後: 扉の前に初めの状態で立つ
+    for j in range(door_count):
+        p = search.settle(search.P(search.World(_from(lines, spots[j]))))
+        if p is not None:
+            todo.append((j, p))
+    done = set()
+    stands = []
+    while todo and len(done) < limit:
+        i, start = todo.pop(0)
+        k = (i, _state(start))
+        if k in done:
+            continue
+        done.add(k)
+        stands.append((i, start))
+        nearest = {}
+        for (p, a, q) in _explore_from(start):
+            if not q.gr or q.won:
+                continue
+            for j in range(door_count):
+                y, x = spots[j]
+                dx = abs(q.pos[0] - x); dy = abs(q.pos[1] - y)
+                if dx < 0.9 and dy < 0.9:
+                    nk = (j, _state(q))
+                    if nk not in done and (nk not in nearest or dx + dy < nearest[nk][0]):
+                        nearest[nk] = (dx + dy, q)
+        for nk, (_, q) in nearest.items():
+            todo.append((nk[0], _returned(q)))
+
+    def touched(states, after):
+        targets = [j for j in range(door_count) if j > after] + [j for j, n in enumerate(names) if n == 'N']
+        out = set()
+        for q in states:
+            for j in targets:
+                y, x = spots[j]
+                if abs(q.pos[0] - x) < 0.9 and abs(q.pos[1] - y) < 0.9:
+                    out.add(j)
+        return out
+
+    ok = True
+    tilted = []
+    for i, start in stands:
+        after = i if i < door_count else -1
+        on = ' '.join(sorted(world.sw[c] for c in _state(start)[0])) or '-'
+        walked = touched(_without_mechanics(start, False), after)
+        if walked:
+            ok = False
+            print('from %-7s with [%s]: WALKS TO %s' % (names[i], on, ', '.join(names[j] for j in sorted(walked))))
+        jumped = touched(_without_mechanics(start, True), after) - walked
+        jumped = {j for j in jumped if j >= free}
+        if jumped and _mech(start) == m_init:
+            ok = False
+            print('from %-7s with nothing on: JUMPS TO %s without using anything' % (names[i], ', '.join(names[j] for j in sorted(jumped))))
+        elif jumped:
+            tilted.append('%s[%s]->%s' % (names[i], on, ','.join(names[j].replace('door ', '') for j in sorted(jumped))))
+    print('steps: %d door and switch states%s. %s' % (
+        len(stands), ' (stopped at the limit)' if todo else '',
+        'every later door needs walking off and a jump or a mechanic' if ok else 'NG'))
+    if tilted:
+        print('  reached by jumping while already tilted: ' + ' '.join(tilted))
     return ok and not todo

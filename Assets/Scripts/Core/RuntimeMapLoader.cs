@@ -186,6 +186,8 @@ public class RuntimeMapLoader : MonoBehaviour
 
         var composite = wallContainer.AddComponent<CompositeCollider2D>();
         composite.geometryType = CompositeCollider2D.GeometryType.Polygons;
+        // 壁を1枚足すたびに形を作り直すと、壁の数の2乗の時間がかかる（壁5000枚で約20秒）。全部置いてから1回だけ作る
+        composite.generationType = CompositeCollider2D.GenerationType.Manual;
 
         // 切替壁用のCompositeCollider2Dコンテナ（チャンネル別）
         Dictionary<int, GameObject> toggleWallContainers = new Dictionary<int, GameObject>();
@@ -323,6 +325,7 @@ public class RuntimeMapLoader : MonoBehaviour
             }
         }
 
+        composite.GenerateGeometry();
         currentSolidCells = solidCells;
         if (currentGate != null) currentGate.Initialize();
         SurfaceHighlighter.Create(objectsContainer, solidCells, gridSize, Vector2.zero);
