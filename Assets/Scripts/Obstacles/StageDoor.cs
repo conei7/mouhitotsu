@@ -26,6 +26,8 @@ public class StageDoor : MonoBehaviour
     private const float SideLabelGap = 0.6f;    // 壁の扉で、扉のまん中から文字の近いほうの端まで
     private const float MarkDelay = 0.4f;       // 部屋が明けてから印を付けるまで
     private const float LockedAlpha = 0.35f;
+    private const float LabelHalfHeight = 0.25f;     // 文字の高さの半分（ふだんの大きさ）
+    private const float MaxOverviewLabelScale = 3f;   // 全体図で文字を大きくする上限。大きすぎると隣の扉の文字と重なる
 
     private StageData stage;
     private int linkWorld;      // 別のワールドへの扉なら、行き先のワールド（1から）。面の扉なら 0
@@ -39,6 +41,9 @@ public class StageDoor : MonoBehaviour
     private Color labelColor = Color.white;
     private Vector2 labelDirection = Vector2.up;
     private float labelDistance = LabelDistance;
+    private Vector3 labelScale = Vector3.one;
+    private int labelOrder;
+    private const int OverviewLabelOrder = 40;   // 全体図では文字を仕掛けやプレイヤーより手前に出す。大きくした文字がスイッチに隠れる
 
     /// <summary>プレイヤーが前に立っている扉。無ければ null</summary>
     public static StageDoor Active { get; private set; }
@@ -145,7 +150,7 @@ public class StageDoor : MonoBehaviour
     private void Awake()
     {
         if (prompt != null) prompt.SetActive(false);
-        if (label != null) labelColor = label.color;
+        if (label != null) { labelColor = label.color; labelScale = label.transform.localScale; labelOrder = label.sortingOrder; }
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -207,10 +212,12 @@ public class StageDoor : MonoBehaviour
         Camera cam = Camera.main;
         float angle = cam != null ? cam.transform.eulerAngles.z : 0f;
         Quaternion facing = Quaternion.Euler(0f, 0f, angle);
+        // 広い部屋の全体図では、引いたぶんだけ文字を大きくする。そのままだと番号が点にしか見えない
+        float zoom = Mathf.Min(GravityCamera.ZoomOut, MaxOverviewLabelScale);
         // 壁の扉は文字を横へ出す。長い名前でも扉に重ならないよう、文字の幅の半分だけ遠ざける
-        float distance = labelDistance;
+        float distance = labelDistance + (zoom - 1f) * LabelHalfHeight;   // 大きくした分だけ扉から離す。離しすぎると隣の仕掛けに重なる
         bool sideways = Mathf.Abs(labelDirection.x) > 0.9f;
-        if (sideways && label != null) distance = SideLabelGap + label.preferredWidth * 0.5f;
+        if (sideways && label != null) distance = SideLabelGap + label.preferredWidth * 0.5f * zoom;
         Vector3 labelPosition = transform.position + (Vector3)(labelDirection * distance);
 
         if (upright != null) upright.rotation = facing;
@@ -218,6 +225,8 @@ public class StageDoor : MonoBehaviour
         {
             label.transform.position = labelPosition;
             label.transform.rotation = facing;
+            label.transform.localScale = labelScale * zoom;
+            label.sortingOrder = zoom > 1.01f ? OverviewLabelOrder : labelOrder;
         }
         if (prompt != null)
         {

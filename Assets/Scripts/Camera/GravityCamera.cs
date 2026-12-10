@@ -72,6 +72,18 @@ public class GravityCamera : MonoBehaviour
     /// </summary>
     public bool ShowingOverview { get; private set; }
 
+    /// <summary>
+    /// 広い面で、ふだん追うときの何倍まで引いて映しているか。全体図で1より大きくなる。一画面の面では1
+    /// </summary>
+    public static float ZoomOut
+    {
+        get
+        {
+            if (current == null || current.cam == null || !current.wideMode || current.followSize <= 0f) return 1f;
+            return Mathf.Max(1f, current.cam.orthographicSize / current.followSize);
+        }
+    }
+
     private static GravityCamera current;
     private Vector3 basePosition;
     private Vector3 lastApplied;
