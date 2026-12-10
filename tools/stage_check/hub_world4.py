@@ -1,64 +1,208 @@
-# ワールド4（重力とボタンと箱）のマップ部屋を書き出し、扉に届くこと・要るもの・戻れること・関所が N をふさぐことを確かめる
+# ワールド4（重力とボタンと箱）のマップ部屋を書き出して確かめる。
+# 部屋は1つの鉱山で、坑口の広場から坑道・斜坑・選炭場・吊り足場・戻り坑の順に登る。
+# 坑口の広場の 4-1 と 4-2 には跳んで乗る。4-2 の台は下がえぐれている。
+# ホッパーのボタンを押すと落とし戸が開き、トロッコの箱が床へ落ちる。
+# 箱を踏み台にして 4-3 の岩に乗る。
+# 同じボタンで岩の上に柱が立ち、それを踏んで天井の低い坑道へ入る。
+# 坑道では 4-4 から 4-6 まで、ボタンで落とし戸・風門・橋を切り替えて左へ進む。
+# 斜坑は右スイッチで右へ傾けて登る。段の下はえぐれていて、床から跳ばないと次の段の壁に乗れない。
+# 4-8 は支柱の下のくぼみにあり、ボタンで支柱を立てると 4-9 の段に乗れる。
+# 選炭場に入ったら傾けたまま右の壁を登り、天井のボタンを押す。
+# すると閉じた縦坑の中を箱が落ち、レバーと左スイッチに触れる。
+# レバーは上の門を開けて下の門を閉じる。左スイッチは重力を元に戻す。
+# 重力が戻ったら、左上の段を跳んで門を抜け 4-12 の岩へ上がる。
+# 吊り足場の a と k の足場は、ボタンを押すたびに入れ替わる。
+# 跳んでいる途中でボタンに触れ、次の足場を出してその上に降りる。
+# 4-13 は横へ1回、4-14 はジグザグに上へ1回、4-15 は左へ続けて2回押す。
+# 戻り坑は左スイッチで左へ傾け、えぐれた段を左上へ登る。
+# 4-16 と 4-19 は次の段の下のえぐれにあり、4-17 は支柱の下にある。
+# 戻り坑の左スイッチは c の壁で囲んである。箱が落ちるまでは囲いにさえぎられて届かない。
+# 一番上の棚に次のワールドへの扉があり、関所でふさいである。
+# 道から 2.5 マスより遠い空きは岩で埋めた。箱の縦坑は箱の通り道として残した。
+# 下の門が閉じると下の階へは戻れない。R を押すと仕掛けが元に戻り、門も開く。
 # 使い方: python tools/stage_check/hub_world4.py <書き出す先のフォルダ>
-#
-# 部屋の作り（2026-12-09 に作り直した。35×29 で一画面を超えるので、カメラはプレイヤーを追う）
-# 作者に「扉から扉へ横に歩くだけで行けるのは意味が無い」と言われた。扉はすべて、両側を壁か1マスの出っ張りで囲んだ
-# くぼみ（器）に置いた。歩くだけでは、どの扉からもほかの扉へ行けない（walk_only で確かめる）。
-# 扉は低い順に面の順で並ぶ。同じ高さは左から。
-# - 4-1・4-2: 初めの床の左右にある低い段のくぼみ。床から1回跳んで入る。スイッチは要らない。
-# - 4-3〜4-17: 重力スイッチで傾けないと届かない。スイッチは床の左右の隅（壁のつけ根）にあり、隅へ歩いたときだけ踏む。
-#   < で左へ傾けると左の段と、まん中の柱の右の面を登れる。> で右へ傾けると右の段と、柱の左の面を登れる。
-#   柱の両側に浮いた器が4段ずつある。柱の面を登り、傾いた重力のまま横へ跳んで器に入る。
-#   外側の器（4-13〜4-15）は、内側の器からもう一度跳んで入る。
-# - 4-18〜4-20 と N（上の階）: 天井の中のトンネルに箱がある。右へ傾けると箱が右のボタン（0）を押し、
-#   柱の右の切り替え壁（aa）が開く。箱は端に着くたびにボタンを押すので、左へ戻してから右へ送ると aa は閉じる。
-#   右へ傾けたまま aa の右の面を登ると、上の階の右の端（4-20）には着くが、左へは渡れない。
-#   左のくぼみ（4-18・4-19）へは、aa を開けてから左へ傾け直し（箱は左へ戻るがボタンは押さない）、柱の右の面を登る。
-#   左へ傾けたまま歩くと、出っ張りを越えて左のくぼみへ順に下りる。まっすぐの重力なら跳んで渡る。
-#   左の端の穴から下りる。穴の底は一方通行の足場（U）で、上からは抜けられ、下からは登れない。
-#   N は穴の向こうの左の端にあり、関所（=）でふさいである。N の前の出っ張りは、N から歩いて穴へ落ちないためのもの。
-# 箱はプレイヤーの入れないトンネルの中にあり、傾けるたびに端から端へ動くだけなので、どこにも詰まらない。
-# 宙に浮いた重力スイッチは置かない。置くと、そこへ戻れない傾きのまま床へ下りて詰む（no_softlock で見つかった）。
-# 箱のある部屋なので、面から戻ると仕掛けは初めに戻る（HubMemory は箱のある部屋を覚えない）。
-# no_softlock は、初めの場所とすべての扉から行ける状態を全部集め、どの状態からでも全部の扉・P・N・S へ行けるかを見る。
-import io, os, sys, time
+import io, os, sys, math, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stage, search, hub_doors
 
 stage.SPIKE_HALF = 0.3
 
-HUB = '''
-###################################
-#   =                 #############
-#   =                 #############
-#   =                 #############
-# N #   # D # D # D   #############
-#####   ############aa#############
-#####   ##B       0#aa#############
-#####UUU############aa#############
-#              #####              #
-#  # D # # D # #####  # D #       #
-#  ##### ##### #####  #####       #
-#              #####              #
-#  # D #       #####       # D #  #
-#  ##### # D # #####  # D ######  #
-#        ##### #####  #####       #
-#              #####              #
-#              #####              #
-# D #    # D # #####  # D #   # D #
-#####    ##### #####  #####   #####
-#####          #####          #####
-#####          #####          #####
-##### D ## D # #####  # D # D #####
-############## #####  #############
-#########      #####      #########
-#########      #####      #########
-######### D #  #####  # D #########
-#############         #############
-#############< P S   >#############
-###################################'''.strip()
+W, H = 68, 93
+g = [['#'] * W for _ in range(H)]
+
+
+def air(x0, y0, x1, y1):
+    for x in range(max(x0, 1), min(x1, W - 2) + 1):
+        for y in range(max(y0, 1), min(y1, H - 2) + 1):
+            g[H - 1 - y][x] = ' '
+
+
+def wall(x0, y0, x1, y1, c='#'):
+    for x in range(max(x0, 0), min(x1, W - 1) + 1):
+        for y in range(max(y0, 0), min(y1, H - 1) + 1):
+            g[H - 1 - y][x] = c
+
+
+def put(x, y, c):
+    g[H - 1 - y][x] = c
+
+
+# 坑口の広場
+air(11, 1, 26, 6)
+put(12, 1, 'S'); put(15, 1, 'P')
+wall(19, 1, 20, 1); put(19, 2, 'D')            # 4-1
+wall(23, 3, 26, 3); wall(25, 1, 26, 2); put(24, 4, 'D')   # 4-2
+# ホッパー
+air(27, 1, 41, 7)
+wall(35, 1, 41, 4); air(35, 1, 36, 2); put(38, 5, 'D')   # 4-3
+put(30, 4, '0')
+# 坑道
+air(31, 9, 41, 10); air(37, 8, 41, 8)
+wall(40, 5, 41, 7, 'k')
+wall(31, 8, 34, 8, 'a'); put(34, 9, 'B')
+put(38, 10, '0')
+air(23, 10, 30, 11); put(28, 10, 'D')          # 4-4
+wall(24, 10, 25, 11, 'a')
+put(27, 11, '0')
+air(9, 11, 22, 12); put(21, 11, 'D')           # 4-5
+air(15, 7, 19, 10); wall(15, 10, 19, 10, 'k')  # 橋（下は広場へ抜ける）
+put(13, 12, '0')
+wall(11, 11, 12, 12, 'k')                      # 二つめの風門（ボタンで閉じる）
+air(9, 13, 10, 15)                             # 棚へ上がる口
+air(1, 14, 8, 15); put(5, 14, 'D')             # 4-6（坑道の上の棚）
+# 斜坑
+air(1, 16, 8, 21)
+put(2, 17, '>')
+prev = [13]
+
+
+def step(x0, x1, top, ch=7, door=None, rh=2, rd=2, col=None):
+    """段の床の上面が top。段の下の左の端はえぐれている（高さ rh、奥行き rd）。
+    col を渡すと、えぐれを高くして口に切り替え壁の柱を立てる。柱があるときだけ、床から跳んで段の面に乗れる"""
+    t = prev[0]
+    air(x0, top + 1, x1, top + ch)
+    if col:
+        rh = 6
+    air(x0, t + 1, x0 + rd - 1, t + rh)
+    if col:
+        wall(x0, t + 3, x0 + rd - 1, t + 6, col)
+    if door is not None:
+        put(door, top + 1, 'D')
+    prev[0] = top
+
+
+# 斜坑（右へ傾けて登る）
+step(9, 12, 17, door=11)                        # 4-7
+step(13, 18, 21, ch=8)
+put(15, 24, '0')
+step(19, 22, 28, door=21, col='k', ch=6)        # 4-9
+put(20, 22, 'D')                                # 4-8（支柱の下のくぼみ）
+# 選炭場
+step(23, 26, 32, ch=2)                          # 入口の通路
+wall(25, 33, 25, 34, 'm')                       # 降りる門（箱がボタンを押すと閉まる）
+air(27, 33, 32, 38)                             # 下の床
+put(29, 33, 'D')                                # 4-10
+air(33, 33, 34, 34)                             # 上の床の下のえぐれ
+air(33, 37, 56, 52)                             # ホール
+put(44, 37, 'D')                                # 4-11
+air(27, 39, 32, 44); wall(28, 39, 31, 39)       # 段1
+air(23, 43, 27, 47)                             # 段2 の上
+air(28, 45, 32, 51); wall(28, 45, 31, 45)       # 段3
+wall(32, 46, 32, 49, 'c')                       # 上る門
+wall(33, 46, 37, 48)                            # 4-12 の岩
+# 箱の落ちる縦坑（閉じていて、プレイヤーは入れない）
+X, Y = 17, 47
+air(X, Y - 10, X + 4, Y - 2); air(X + 4, Y - 11, X + 4, Y - 11); put(X, Y, 'B'); put(X, Y - 1, 'b'); put(X, Y - 2, '2'); put(X + 1, Y - 5, '<')
+put(56, 44, '1')                                # 傾けて壁を登らないと届かない
+put(35, 49, 'D')                                # 4-12
+# クレーンの回廊
+wall(41, 48, 43, 48, 'a'); wall(48, 48, 50, 48, 'k'); put(46, 52, '0')
+wall(53, 45, 56, 48); put(55, 49, 'D')          # 4-13
+put(35, 52, '0')
+# 吊り足場（ボタンで a と k の足場が入れ替わる）
+air(53, 49, 63, 61); air(37, 49, 52, 66); air(31, 61, 36, 66); put(55, 49, 'D'); put(46, 52, '0')
+put(54, 52, '0')                                # 4-13 の岩の上のボタン
+wall(59, 51, 61, 51, 'k'); wall(53, 54, 55, 54, 'a'); put(57, 54, '0')
+wall(59, 54, 63, 57); put(61, 58, 'D')          # 4-14
+wall(53, 60, 55, 60, 'a'); put(50, 64, '0'); wall(46, 60, 48, 60, 'k'); put(43, 64, '0'); wall(39, 60, 41, 60, 'a')
+wall(31, 57, 36, 60); put(34, 61, 'D')          # 4-15
+# 戻り坑（左へ傾けて左上へ登る）
+put(33, 64, '<')                                # 箱が落ちるまでは c の囲いで届かない
+for cx, cy in ((32, 64), (34, 64), (33, 63), (33, 65)):
+    put(cx, cy, 'c')
+mprev = [60]
+
+
+def mstep(x0, x1, top, ch=7, door=None, rh=2, rd=2, col=None):
+    """step の左右を入れ替えたもの。段の下の右の端がえぐれている"""
+    t = mprev[0]
+    air(x0, top + 1, x1, top + ch)
+    if col:
+        rh = 6
+    air(x1 - rd + 1, t + 1, x1, t + rh)
+    if col:
+        wall(x1 - rd + 1, t + 3, x1, t + 6, col)
+    if door is not None:
+        put(door, top + 1, 'D')
+    mprev[0] = top
+
+
+mstep(26, 30, 64)
+mstep(19, 25, 68, ch=8)
+put(24, 65, 'D')                                # 4-16（次の段の下のえぐれ）
+put(21, 71, '0')
+mstep(14, 18, 75, col='k', ch=6)
+put(17, 69, 'D')                                # 4-17（支柱の下）
+put(15, 76, 'D')                                # 4-18
+mstep(9, 13, 79)
+mstep(5, 8, 83, door=6)                         # 4-20
+put(8, 80, 'D')                                 # 4-19（次の段の下のえぐれ）
+mstep(1, 4, 87, ch=2)
+wall(4, 88, 4, 89, '='); put(2, 88, 'N')
+
+
+def fill(text, margin=2.5):
+    """初めの場所から行ける所を全部たどり、プレイヤーの中心と箱が通る所から margin マスより遠い空きを岩で埋める。
+    埋めた岩には触れられないので、行ける所は変わらない。箱の縦坑はプレイヤーが入れないので、箱の通り道も残す"""
+    lines = text.split('\n')
+    seen = set()
+    orig = stage.P.step
+
+    def step(self):
+        r = orig(self)
+        seen.add((round(self.pos[0] * 2) / 2, round(self.pos[1] * 2) / 2))
+        for b in self.boxes:
+            seen.add((round(b[0] * 2) / 2, round(b[1] * 2) / 2))
+        return r
+    stage.P.step = step
+    try:
+        opened = text.replace('=', ' ').split('\n')
+        names, spots = hub_doors._places(opened)
+        first = search.settle(search.P(search.World(hub_doors._from(opened, spots[-1]))))
+        hub_doors._explore_from(first)
+    finally:
+        stage.P.step = orig
+    near = set()
+    r = int(math.ceil(margin)) + 1
+    for (px, py) in seen:
+        for dx in range(-r, r + 1):
+            for dy in range(-r, r + 1):
+                cx = int(round(px)) + dx; cy = int(round(py)) + dy
+                if abs(cx - px) <= margin and abs(cy - py) <= margin:
+                    near.add((cx, cy))
+    height = len(lines)
+    return '\n'.join(''.join('#' if c == ' ' and (x, height - 1 - row) not in near else c for x, c in enumerate(line))
+                     for row, line in enumerate(lines))
+
 
 T0 = time.time()
+
+
+def lap(name):
+    print('[%s done at %.0f s]' % (name, time.time() - T0)); print()
+
+
+HUB = fill('\n'.join(''.join(r) for r in g))
 rows = HUB.split('\n')
 assert len(set(len(r) for r in rows)) == 1, [len(r) for r in rows]
 out = sys.argv[1]
@@ -66,165 +210,22 @@ os.makedirs(out, exist_ok=True)
 path = os.path.join(out, 'hub.txt')
 io.open(path, 'w', newline='\n').write(HUB)
 print(HUB); print()
-print('size %d x %d' % (len(rows[0]), len(rows)))
-
-
-def lap(name):
-    print('[%s done at %.0f s]' % (name, time.time() - T0)); print()
-
-
-def _cells(lines, chars):
-    height = len(lines)
-    return [(x, height - 1 - r, c) for r, line in enumerate(lines) for x, c in enumerate(line) if c in chars]
-
-
-def walk_only(path):
-    lines = search.load(path).split('\n')
-    origins = _cells(lines, 'DPN')
-    targets = [(x, y) for (x, y, c) in _cells(lines, 'D')]
-    ok = True
-    for (ox, oy, oc) in origins:
-        w = search.World(hub_doors._from(lines, (oy, ox)))
-        start = search.settle(search.P(w))
-        if start is None:
-            continue
-        box0 = list(start.boxes)
-        seen = {search.key(start)}
-        todo = [start]
-        hit = set()
-        while todo:
-            p = todo.pop()
-            for v in (-1, 1):
-                q = search.clone(p)
-                q.h = v
-                good = True
-                for f in range(search.AIR_LIMIT):
-                    q.step()
-                    if q.dead or any(q.on.values()) or any(q.tog.values()) or q.sec != [0.0, 0.0] or \
-                            any(abs(a[0] - b[0]) + abs(a[1] - b[1]) > 0.01 for a, b in zip(q.boxes, box0)):
-                        good = False
-                        break
-                    for (dx, dy) in targets:
-                        if (dx, dy) != (ox, oy) and abs(q.pos[0] - dx) < 0.9 and abs(q.pos[1] - dy) < 0.9:
-                            hit.add((dx, dy))
-                    if q.gr and f >= search.WALK_STEPS - 1:
-                        break
-                if not good or not q.gr:
-                    continue
-                q.h = 0
-                k = search.key(q)
-                if k not in seen:
-                    seen.add(k)
-                    todo.append(q)
-        if hit:
-            ok = False
-            print('from %s at (%d,%d): WALKS TO %s' % (oc, ox, oy, ' '.join('(%d,%d)' % d for d in sorted(hit))))
-    print('walking only: ' + ('no door reaches another door' if ok else 'NG'))
-    return ok
-
-
-def no_softlock(path):
-    lines = search.load(path).splitlines()
-    names, spots = hub_doors._places(lines)
-    roots = [search.settle(search.P(search.World(hub_doors._from(lines, s)))) for s in spots]
-    roots = [r for r in roots if r is not None]
-    index = {}
-    states = []
-    edges = []
-    def add(q):
-        k = search.key(q)
-        if k not in index:
-            index[k] = len(states)
-            states.append(q)
-            edges.append(set())
-        return index[k]
-    for r in roots:
-        add(r)
-    head = 0
-    while head < len(states) and len(states) < search.NODE_LIMIT:
-        p = states[head]
-        for act in search.actions(p):
-            q = search.apply(p, act)
-            if q is None or q.won:
-                continue
-            edges[head].add(add(q))
-        head += 1
-    full = head >= len(states)
-    back = [[] for _ in states]
-    for i, e in enumerate(edges):
-        for j in e:
-            back[j].append(i)
-    ok = full
-    for name, (y, x) in zip(names, spots):
-        good = [i for i, q in enumerate(states) if abs(q.pos[0] - x) < 0.9 and abs(q.pos[1] - y) < 0.9]
-        mark = set(good)
-        todo = list(good)
-        while todo:
-            j = todo.pop()
-            for i in back[j]:
-                if i not in mark:
-                    mark.add(i)
-                    todo.append(i)
-        stuck = len(states) - len(mark)
-        if stuck:
-            ok = False
-            q = states[next(i for i in range(len(states)) if i not in mark)]
-            print('%-7s cannot be reached from %d states, e.g. at (%.1f,%.1f) switches %s box %s' % (
-                name, stuck, q.pos[0], q.pos[1], sorted(c for c, v in q.on.items() if v), q.boxes))
-    print('states: %d%s; %s' % (len(states), '' if full else ' (STOPPED AT THE LIMIT)',
-                                'every door, P, N and S can be reached from every state' if ok else 'SOFTLOCK'))
-    return ok
-
+print('size %d x %d' % (len(rows[0]), len(rows))); print()
+if len(sys.argv) > 2 and sys.argv[2] == '--map':
+    sys.exit(0)
 
 ok = True
 ok &= hub_doors.gate(path); lap('gate')
 opened = hub_doors.opened(path)
-ok &= walk_only(opened)
-a_open = os.path.join(out, 'hub_a_open.txt')
-io.open(a_open, 'w', newline=chr(10)).write(search.load(opened).replace('a', ' '))
-ok &= walk_only(a_open)
-os.remove(a_open); lap('walk only')
-ok &= no_softlock(opened); lap('softlock')
-ok &= hub_doors.returns(opened); lap('returns')
 ok &= hub_doors.spacing(opened); print()
+ok &= hub_doors.returns(opened); lap('returns')
 ok &= hub_doors.tour(opened); lap('tour')
 ok &= hub_doors.remembered(opened); lap('remembered')
-# 4-1〜4-17 は < と > のどちらか一方で足りるので、1種類ずつ外しても届く（スイッチを全部外すと届かないことは下で見る）。
-# 上の階は箱にボタンを押させるために > が要る。4-18・4-19 は、左へ渡るために < も要る
-expected = [set()] * 17 + [{'0', '<', '>'}, {'0', '<', '>'}, {'0', '>'}]
+ok &= hub_doors.steps(opened); lap('steps')
+ok &= hub_doors.main(opened); lap('main')
+expected = [set()] * 2 + [{'0'}] * 4 + [{'0', '>'}] * 5 + [{'0', '1', '2', '<', '>'}] * 9
 assert HUB.count('D') == len(expected) == 20, (HUB.count('D'), len(expected))
 ok &= hub_doors.expect_needs(opened, expected); lap('needs')
-ok &= hub_doors.main(opened); lap('main')
-
-# 4-3 から後ろは、重力スイッチを全部外すと届かない。4-1・4-2 は跳ぶだけで届く
-lines = search.load(opened).split(chr(10))
-height = len(lines)
-door_spots = sorted((height - 1 - r, x) for r, line in enumerate(lines) for x, c in enumerate(line) if c == 'D')
-for i, (dy, dx) in enumerate(door_spots):
-    rows_ = []
-    for r, line in enumerate(lines):
-        y = height - 1 - r
-        rows_.append(''.join(('G' if (y, x) == (dy, dx) else ' ') if c in 'DNP' else (' ' if c in '<>' else c)
-                             for x, c in enumerate(line)))
-    sol, _, _ = search.search(chr(10).join(rows_))
-    good = (sol is not None) == (i < 2)
-    ok &= good
-    print('door %2d without any gravity switch: %s %s' % (i + 1, 'reachable' if sol else 'not reachable', 'ok' if good else 'NG'))
-print()
-
-# 箱が無いと、ボタンを押せず上の階へ行けない
-lines = search.load(opened).split(chr(10))
-height = len(lines)
-top = sorted((height - 1 - r, x) for r, line in enumerate(lines) for x, c in enumerate(line) if c == 'D')[17]
-no_box = [list(r.replace('B', ' ')) for r in lines]
-for r in no_box:
-    for i, c in enumerate(r):
-        if c in 'DNP':
-            r[i] = ' '
-no_box[height - 1 - top[0]][top[1]] = 'G'
-sol, _, _ = search.search(chr(10).join(''.join(r) for r in no_box))
-print('door 18 without the box: %s' % ('not reachable ok' if sol is None else 'REACHABLE NG'))
-ok &= sol is None
 os.remove(opened)
 print()
 print('ALL OK' if ok else 'SOMETHING FAILED')
