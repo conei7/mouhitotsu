@@ -103,6 +103,7 @@
 - TitleScene から再生する。`StageDatabase` と `GameManager` が TitleScene にあるため。
 - キーボードなしで操作するには `CharacterBase.SetAutomation(move)` を使う。ジャンプは `AutomationJump(diagonal)`。
 - 面を通しで確かめる自動操作は `tools/stage_check/editor` にある。使い方は `tools/stage_check/README.md`。
+- マップ部屋の全部の扉に入れるかは `bash tools/stage_check/hub_replay.sh <ワールド> <扉の番号...>` で確かめる。
 - 面に入った直後は、跳ぶ入力の通らないことがある。自動操作の側で、跳べなかったらやり直している。
 - 面をクリアするとマップ部屋へ移る。場面が切り替わっている間は `GoToStage` が効かないので、続けて試すときは2秒ほど待つ。
 - マップ部屋の扉は、手前の2面のどちらかをクリアしないと開かない。確認で付けた記録を消し忘れると、開いて見える。

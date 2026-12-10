@@ -1,6 +1,7 @@
 // 自動探索の手順（tools/stage_check/replay.py が書き出したもの）を、いまの面でそのまま再生する。
 // 手順は Library/stage_check/replay.txt から読む。結果は SessionState "mhauto" に書く。読むのは read_log.cs
 // 再生中の面で実行する: umcp -i mouhitotsu code execute -f tools/stage_check/editor/replay.cs
+// マップ部屋では手順を終えたら止まる。通った扉と最後に立っている扉を書く。hub_replay.sh から使う
 // 手に8つめの値（計算でその手を始めた秒）があれば、計算より先に進まない。1手の長さも計算より短くしない。
 // 実機が速すぎると、重力スイッチを1秒の待ちの内に踏み直して切り替わらない（2026-12-10、4-6 など）
 var c = UnityEngine.Object.FindObjectOfType<CharacterBase>();
@@ -38,6 +39,8 @@ float t0 = UnityEngine.Time.time;
 bool done = false;
 float stepStart = -1f;
 float endUntil = -1f;
+bool hub = UnityEngine.Object.FindObjectOfType<StageDoor>() != null;
+System.Collections.Generic.HashSet<int> seen = new System.Collections.Generic.HashSet<int>();
 UnityEditor.SessionState.SetString("mhauto", stage + " replay " + count + " steps\n");
 System.Action<string> log = delegate (string text)
 {
@@ -55,6 +58,7 @@ cb = delegate
     if (!c.IsAlive) { done = true; log("DEAD at step " + i + " " + (i < count ? kind[i] : "")); return; }
     if (now - t0 > 90f) { done = true; c.SetAutomation(0f); log("TIMEOUT at step " + i); return; }
     bool grounded = c.IsGrounded;
+    if (hub && StageDoor.Active != null) seen.Add(StageDoor.Active.StageNumber);
     if (phase == 4)
     {
         if (now < holdUntil || !grounded) return;
@@ -63,6 +67,12 @@ cb = delegate
         if (verbose) log("step " + i + " " + kind[i] + " " + v[i] + " done, drift " + drift.ToString("F2") + " n=" + c.SurfaceNormal.ToString("F1"));
         if (drift > 0.5f) log("drift " + drift.ToString("F2") + " after step " + i + " " + kind[i] + " expected (" + to[i].x.ToString("F2") + "," + to[i].y.ToString("F2") + ")");
         i++; phase = 0; retries = 0; corrected = false;
+    }
+    if (i >= count && hub)
+    {
+        done = true; c.SetAutomation(0f);
+        log("ROUTE END doors=" + string.Join(",", System.Linq.Enumerable.Select(seen, n => n.ToString())) + " active=" + (StageDoor.Active != null ? StageDoor.Active.StageNumber.ToString() : "none") + " worst drift " + worst.ToString("F2"));
+        return;
     }
     if (i >= count)
     {

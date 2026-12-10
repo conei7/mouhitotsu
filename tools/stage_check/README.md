@@ -80,6 +80,17 @@ echo w3_3_3 > Library/stage_check/stage_id.txt
 - 無重力で壁と床の隅から跳ぶと、実機は壁から跳ぶ。計算は床から跳ぶ。`CORNERDEAD=1` を付けると隅に立つ手を使わない手順を探す。
 - スイッチやボタンのそばを通る面は、`SWH` を大きくして `BTNH` を小さくして探すと実機で通りやすい。避けるスイッチから離れ、踏むボタンは深く踏む手順になる。
 
+### マップ部屋の扉を確かめる
+
+```
+bash tools/stage_check/hub_replay.sh 4 $(seq 1 20)
+```
+
+- `hub_replay.sh` は扉ごとに、部屋の初めの場所から扉の前まで自動操作を動かす。
+- 手順は `hub_route.py` が `Library/stage_check/hub_routes` に書く。扉の当たりの中に立った所で着いたと見る。空中でかすめただけでは扉に入れない。
+- `replay.cs` はマップ部屋では最後の手で止まり、`ROUTE END` の行に入れる扉を `active=` で出す。扉の `stageNumber` が出れば入れる。
+- `no route` の扉は `WIDE=1` を付けて `hub_route.py` で書く。その後 `NOGEN=1` を付けて再生だけする。広く探すので時間がかかる。
+
 ## 書き方
 
 `stage.solve(名前, マップの文字列, 手順)` を呼ぶ。手順は「条件」と「動作」の組を順に並べる。
