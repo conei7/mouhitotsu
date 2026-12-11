@@ -13,8 +13,6 @@
   button, input, textarea { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
   button { cursor: pointer; padding: 6px 10px; white-space: nowrap; touch-action: manipulation; }
   button.on { background: var(--accent); color: #1a1a1a; border-color: var(--accent); font-weight: 600; }
-  button.on.bad { background: var(--bad); border-color: var(--bad); }
-  button.on.good { background: var(--good); border-color: var(--good); }
   input, textarea { padding: 6px 8px; width: 100%; }
   textarea { resize: vertical; min-height: 36px; }
   a { color: var(--accent); }
@@ -37,9 +35,19 @@
   .play { grid-area: play; justify-self: end; }
   .theme { grid-area: theme; color: var(--dim); font-size: 13px; }
   .scales { grid-area: scales; display: flex; flex-wrap: wrap; gap: 6px 16px; }
-  .scale { display: flex; align-items: center; gap: 4px; }
-  .scale > span { font-size: 13px; color: var(--dim); min-width: 3.6em; }
+  .scale { display: flex; align-items: center; gap: 2px; }
+  .scale > span { font-size: 13px; color: var(--dim); min-width: 5.4em; }
   .scale.none > span::after { content: ' 無し'; }
+  /* ★は押した数だけ光る。棒は高さで難しさを見せ、押した段まで色が付く */
+  .pick { background: none; border: 0; padding: 2px 4px; line-height: 1; color: #3b4370; }
+  .pick.star { font-size: 26px; }
+  .pick.star.lit { color: var(--accent); }
+  .pick.bar { display: flex; align-items: flex-end; height: 30px; padding: 2px 5px; }
+  .pick.bar i { display: block; width: 12px; border-radius: 3px; background: #3b4370; }
+  .scale[data-level="1"] .pick.bar.lit i { background: var(--good); }
+  .scale[data-level="2"] .pick.bar.lit i { background: var(--accent); }
+  .scale[data-level="3"] .pick.bar.lit i { background: var(--bad); }
+  .pick:hover { filter: brightness(1.4); }
   .similar { grid-area: similar; }
   .say { grid-area: say; }
   .head { display: none; }
@@ -47,14 +55,14 @@
     .row { grid-template-columns: 56px 1fr 1fr auto; grid-template-areas: "name theme theme play" "scales scales scales scales" "similar say say say"; align-items: center; }
   }
   @media (min-width: 1240px) {
-    .row, .head { grid-template-columns: 56px minmax(160px, 1.4fr) 56px 640px 100px minmax(140px, 1fr); grid-template-areas: "name theme play scales similar say"; align-items: center; padding: 6px 10px; }
+    .row, .head { grid-template-columns: 56px minmax(180px, 1.6fr) 56px 400px 100px minmax(160px, 1fr); grid-template-areas: "name theme play scales similar say"; align-items: center; padding: 6px 10px; }
     .head { display: grid; color: var(--dim); font-size: 12px; padding: 0 10px; position: sticky; top: 49px; background: var(--bg); z-index: 4; }
     .name { font-size: 16px; }
     .scales { flex-wrap: nowrap; gap: 14px; }
     .scale > span { display: none; }
     .scale.none { visibility: hidden; }
-    .scale, .head .scales span { width: 196px; flex: none; }
-    .scale:last-child, .head .scales span:last-child { width: 220px; }
+    .scale, .head .scales span { width: 124px; flex: none; }
+    .scale:last-child, .head .scales span:last-child { width: 110px; }
     textarea.say { min-height: 32px; height: 32px; }
   }
 </style>
@@ -66,7 +74,7 @@
   <span id="status">読んでいます</span>
 </div>
 <div id="note" hidden></div>
-<div class="head" id="head"><span>面</span><span>テーマ</span><span></span><span class="scales"><span>総合</span><span>星</span><span>難しさ</span></span><span>似てる</span><span>ひとこと</span></div>
+<div class="head" id="head"><span>面</span><span>テーマ</span><span></span><span class="scales"><span>総合</span><span>星の置き方</span><span>難しさ</span></span><span>似てる</span><span>ひとこと</span></div>
 <div id="rows"></div>
 <script>
 // 作者が面を遊んで、面ごとに総合・星・難しさの3段階と、似てる面・ひとことを入れる表。docs/design/面の批評シート.md の右の列と同じ項目。
@@ -76,8 +84,10 @@
 // 面は id で覚える。並べ替えても、入れた中身は同じ面に付いたまま。
 const FILE = 'review.json', DRAFT = 'gpp-review-draft-v1', KEY = 'gpp-editor-key';
 // 3段階で入れる項目。2026-12-11 に作者が決めた。星は星のある面だけ
-const GRADE = [['bad', 'わるい', 'bad'], ['ok', 'ふつう', ''], ['good', 'いい', 'good']];
-const SCALES = [['overall', '総合', GRADE], ['star', '星', GRADE], ['difficulty', '難しさ', [['easy', 'やさしい', ''], ['just', 'ちょうど', ''], ['hard', 'むずかしい', '']]]];
+// 総合と星の置き方は★1〜3（わるい・ふつう・いい）。難しさは高さの違う棒3本（やさしい・ちょうど・むずかしい）
+const GRADE = ['bad', 'ok', 'good'], LEVEL = ['easy', 'just', 'hard'];
+const SCALES = [['overall', '総合', GRADE, 'star'], ['star', '星の置き方', GRADE, 'star'], ['difficulty', '難しさ', LEVEL, 'bar']];
+const TIPS = { bad: 'わるい', ok: 'ふつう', good: 'いい', easy: 'やさしい', just: 'ちょうど', hard: 'むずかしい' };
 const $ = id => document.getElementById(id);
 let worlds = [], review = {}, dirty = new Set(), baseRev = 0, current = 1, timer = 0, saving = false;
 
@@ -151,19 +161,25 @@ function row(s) {
   play.title = 'ゲームを別のタブで開いて、この面から始める';
   play.onclick = () => openGame(s.number);
   const theme = document.createElement('div'); theme.className = 'theme'; theme.textContent = s.theme;
-  // 同じボタンをもう一度押すと消す
+  // n 番めを押すと n まで光る。光っている一番上をもう一度押すと消す
   const scales = document.createElement('div'); scales.className = 'scales';
-  SCALES.forEach(([key, label, choices]) => {
+  SCALES.forEach(([key, label, values, kind]) => {
     const g = document.createElement('div'); g.className = 'scale';
     const t = document.createElement('span'); t.textContent = label; g.appendChild(t);
     if (key === 'star' && !s.star) { g.classList.add('none'); scales.appendChild(g); return; }
-    choices.forEach(([v, text, tone]) => {
-      const b = document.createElement('button'); b.textContent = text; b.dataset.v = v;
-      if (tone) b.classList.add(tone);
-      b.classList.toggle('on', e[key] === v);
-      b.onclick = () => { set(s.id, key, entry(s.id)[key] === v ? '' : v); g.querySelectorAll('button').forEach(x => x.classList.toggle('on', entry(s.id)[key] === x.dataset.v)); mark(div, s.id); };
+    const paint = () => {
+      const level = values.indexOf((review[s.id] || {})[key]) + 1;
+      g.dataset.level = level;
+      g.querySelectorAll('.pick').forEach((b, i) => b.classList.toggle('lit', i < level));
+    };
+    values.forEach((v, i) => {
+      const b = document.createElement('button'); b.className = 'pick ' + kind; b.title = TIPS[v];
+      if (kind === 'star') b.textContent = '★';
+      else { const bar = document.createElement('i'); bar.style.height = (8 + i * 9) + 'px'; b.appendChild(bar); }
+      b.onclick = () => { set(s.id, key, entry(s.id)[key] === v ? '' : v); paint(); mark(div, s.id); };
       g.appendChild(b);
     });
+    paint();
     scales.appendChild(g);
   });
   const similar = document.createElement('input'); similar.className = 'similar'; similar.placeholder = '似てる面';

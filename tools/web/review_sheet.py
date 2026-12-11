@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sbc_sync  # noqa: E402
 
 SHEET = 'docs/design/面の批評シート.md'
-GRADE = {'bad': 'わるい', 'ok': 'ふつう', 'good': 'いい'}
+GRADE = {'bad': '★', 'ok': '★★', 'good': '★★★'}
 DIFFICULTY = {'easy': 'やさしい', 'just': 'ちょうど', 'hard': 'むずかしい'}
 
 
