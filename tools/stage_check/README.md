@@ -49,6 +49,8 @@ python tools/stage_check/search.py --dead-ends Assets/Maps/World4/4-3.txt
   - `star_cost.py` は星に触れてゴールするとスイッチを何回多く切り替えるかをマスごとに出す。
   - `star_risk.py` は星の道でトゲに当たりうる所がゴールの道より何個多いかを数える。
 - ワールド2の面の下書きは `drafts` に置く。`from w2kit import *` で world2.py の確かめる関数が使える。マップは `Library/stage_check/drafts` に出る。
+- ワールド3〜5の下書きは `w3kit`・`w4kit`・`w5kit` を読み込む。使えるのはワールドのスクリプトの先頭だけ。
+- 星を取るとゴールより何回多く切り替えるかは `star_check.star_extra` で確かめる。ワールド3の星で使う。
 - 最後に結果を1行で出すのは、ワールド1・2・3・5の8個と、外したワールド4の2個。`world4_7to10.py` と `hub_world4.py` も出す。
   出るのは `ALL OK` か `SOMETHING FAILED`。
 

@@ -4,11 +4,11 @@
 #X         # #   X#
 #X    ###### #   X#
 #X               X#
-#X               X#
+#X         *     X#
 #X      XXXXXXXXXX#
 #X      #####X#####
-#X      XXXXXXXXXX#
-#                X#
-#            B  * #
-#^  S   XXXXX#XXXX#
+#X      XXXXXX#####
+#             #####
+#            B#####
+#^  S   XXXXX######
 ###################

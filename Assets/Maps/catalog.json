@@ -394,14 +394,14 @@
                     "edited": false
                 },
                 {
-                    "id": "w3_3_8",
+                    "id": "w3_3_27",
                     "name": "3-3",
-                    "file": "World3/3-8.txt",
+                    "file": "World3/3-27.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "ボタンを踏むと、立っている壁が消える",
+                    "theme": "落とし戸で下の部屋へ落ち、閉め直した柱を上る",
                     "edited": false
                 },
                 {
@@ -416,14 +416,14 @@
                     "edited": false
                 },
                 {
-                    "id": "w3_3_3",
+                    "id": "w3_3_28",
                     "name": "3-5",
-                    "file": "World3/3-3.txt",
+                    "file": "World3/3-28.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "上るほど、壁のトゲの切れ目が長くなる",
+                    "theme": "0は塔の窓を開けて奥の壁を閉じる。塔を上ってから踏む",
                     "edited": false
                 },
                 {
@@ -471,14 +471,14 @@
                     "edited": false
                 },
                 {
-                    "id": "w3_3_6",
+                    "id": "w3_3_29",
                     "name": "3-10",
-                    "file": "World3/3-6.txt",
+                    "file": "World3/3-29.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "ボタンは壁の外の宙。跳び降りて触る",
+                    "theme": "1つの0が手前の戸を開け、次の戸を閉める",
                     "edited": false
                 },
                 {
@@ -537,14 +537,14 @@
                     "edited": false
                 },
                 {
-                    "id": "w3_3_7",
+                    "id": "w3_3_30",
                     "name": "3-16",
-                    "file": "World3/3-7.txt",
+                    "file": "World3/3-30.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "左右の壁を両方上らないと、箱のふたが開かない",
+                    "theme": "1で奥の壁の切れ目と箱のふたが一緒に閉じる",
                     "edited": false
                 },
                 {
@@ -632,14 +632,14 @@
                     "edited": false
                 },
                 {
-                    "id": "w4_4_4",
+                    "id": "w4_4_27",
                     "name": "4-5",
-                    "file": "World4/4-4.txt",
+                    "file": "World4/4-27.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "柱は箱を止めるが、自分は通り抜けられる",
+                    "theme": "箱を柱の左へ通してから、右に傾ける",
                     "edited": false
                 },
                 {
@@ -687,14 +687,14 @@
                     "edited": false
                 },
                 {
-                    "id": "w4_4_6",
+                    "id": "w4_4_28",
                     "name": "4-10",
-                    "file": "World4/4-6.txt",
+                    "file": "World4/4-28.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "右スイッチを2回踏むと、箱が帰ってくる",
+                    "theme": "帰ってくる箱が0を踏むので、扉を先に閉めておく",
                     "edited": false
                 },
                 {
@@ -764,14 +764,14 @@
                     "edited": false
                 },
                 {
-                    "id": "w4_4_9",
+                    "id": "w4_4_29",
                     "name": "4-17",
-                    "file": "World4/4-9.txt",
+                    "file": "World4/4-29.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "塔を上ったら、箱に重力を戻してもらう",
+                    "theme": "箱の入れた < を残すため、門を閉めてから > を切る",
                     "edited": false
                 },
                 {
@@ -808,14 +808,14 @@
                     "edited": false
                 },
                 {
-                    "id": "w4_4_21",
+                    "id": "w4_4_30",
                     "name": "4-21",
-                    "file": "World4/4-21.txt",
+                    "file": "World4/4-30.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "2段の箱を踏み台にしてから、上の箱だけを送る",
+                    "theme": "2段の箱を右へ傾けて分け、> と < を一度の跳びで切り替える",
                     "edited": false
                 },
                 {
@@ -881,14 +881,14 @@
                     "edited": false
                 },
                 {
-                    "id": "w5_5_4",
+                    "id": "w5_5_30",
                     "name": "5-5",
-                    "file": "World5/5-4.txt",
+                    "file": "World5/5-30.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "浮いたまま歩いて出ると、真横へ飛ぶ",
+                    "theme": "1で筒の口が閉じる。0の足場の裏から歩いて出る",
                     "edited": false
                 },
                 {
@@ -936,14 +936,14 @@
                     "edited": false
                 },
                 {
-                    "id": "w5_5_16",
+                    "id": "w5_5_31",
                     "name": "5-10",
-                    "file": "World5/5-16.txt",
+                    "file": "World5/5-31.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "トゲの仕切りの口を、下と上で回り分ける",
+                    "theme": "1つのボタンで低い戸と高い戸が入れ替わる。押す溝を選ぶ",
                     "edited": false
                 },
                 {
@@ -958,14 +958,14 @@
                     "edited": false
                 },
                 {
-                    "id": "w5_5_7",
+                    "id": "w5_5_32",
                     "name": "5-12",
-                    "file": "World5/5-7.txt",
+                    "file": "World5/5-32.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "通れる面を選んで、上下へ跳び移る",
+                    "theme": "上の通路から飛び込んでボタンを押し、下の扉を開ける",
                     "edited": false
                 },
                 {
@@ -991,14 +991,14 @@
                     "edited": false
                 },
                 {
-                    "id": "w5_5_10",
+                    "id": "w5_5_33",
                     "name": "5-15",
-                    "file": "World5/5-10.txt",
+                    "file": "World5/5-33.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "帰りは浮いて、窓の真向かいから跳ぶ",
+                    "theme": "< で左の壁へ落ち、窓と同じ高さの > で浮いて跳ぶ",
                     "edited": false
                 },
                 {

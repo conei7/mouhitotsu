@@ -56,6 +56,7 @@ import search, stage as sim, stagekit
 search.SLOW_MOVES = True
 from stage import World, P
 from stagekit import Canvas, each_needed, replaced, rising, staged, finish
+from star_check import star_extra, star_cannot, cleared
 
 out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
@@ -370,10 +371,13 @@ star_needs('3-3', MAPS['3-3'], '0')
 # トゲ: 下の階の床の穴が3つ（1・2・2マス、間は4マス）。部屋の左上の天井に1つ。屋根の上に2マスが2つ（間は10マス）。
 # 宙のスイッチに跳んで触れると、床か左の壁（高さ3.8まで）に降りる。どこに降りても戻れる。
 # 屋根と扉は上る面とじゃまの役。each_needed にはかけない。
-# 星: (25, 6)。下の階の扉の右の宙。寄り道は1.3秒（2026-12-09 に測った）。
-#   閉め直した扉を、上るだけでなく跳ね返る壁として使わせる。扉の面を半分ほど上がってから、扉と逆の右へ跳ぶと星を通る。
-#   下の階の床に降りたら、扉のつけ根の穴を越えて扉の面へ跳び戻って上り直す。扉が開いたままだと、この高さへ跳べる面が無い。
-#   2026-12-09 に前の星のための屋根の右の段と棚を削り、下の階の上を埋めた。
+# 星: (32, 7)。右の部屋の右上の隅。ボタンの真上の天井の下。
+#   扉の右に、0 で閉じる段 k を足した。ボタンで扉を開けると段が出る。段から右上へ跳ぶと隅の星に届く。
+#   星を取ったあとは右の壁ぞいに降りて、ボタンをもう一度押す。扉が閉まり、段も消える。左の部屋へ行くには、もう一度押して扉を開ける。
+#   ゴールだけより 0 を2回多く押す（star_cost で +2、寄り道は2.9秒）。段が無いと、この高さへ跳べる足場が無い。
+# 2026-12-12 に星を置き直した。作者に星が「ノーリスク」と言われた。
+#   前の (25, 6) は、閉め直した扉の面から右へ跳ぶだけで取れた。押す回数はゴールと同じだった。
+#   右の部屋に段 k を足し、星を右上の隅へ移した。
 H = 13
 y = rows(H)
 c = Canvas(32, H)
@@ -387,11 +391,16 @@ c.span(y(9), 13, 14, 'X')          # 屋根の上のトゲ
 c.span(y(9), 3, 4, 'X')
 c.put(y(9), 0, 'G')
 c.box(y(H), y(8), 23, 31)          # 下の階の天井。屋根より右は使わないので埋める
+c.put(y(3), 26, 'k')               # 0 で閉じる段。扉を開けると出る。星のためだけの足場
+c.put(y(7), 31, '*')
 t = stage('3-4', pits(c.text(), [9, 14, 15, 21, 22]), '0 < 0', wide=True)
 replaced('3-4', t, {'door always open': [(21, yy, ' ') for yy in range(1, 8)],
                     'door never opens': [(21, yy, '#') for yy in range(1, 8)]})
 star_needs('3-4', t, '0')
-star_needs('3-4 door kept open', t.replace('a', ' '), '0')   # 扉を閉め直さないと星に届かない
+star_needs('3-4 door kept open', t.replace('a', ' '), '0')   # 扉が無くても、0 を押さないと段が出ず星に届かない
+star_extra('3-4', MAPS['3-4'], 2)
+star_cannot('3-4 without the step', MAPS['3-4'].replace('k', ' '))   # 段が無ければ星に届かない
+
 
 # ---------------------------------------------------------------- 3-5 3つの部屋を下る
 # 形: 右下へ下る3つの部屋。部屋ごとに床のトゲの穴が広くなる（7・8・9マス）。
@@ -595,16 +604,22 @@ star_needs('3-10', MAPS['3-10'], '0')
 # やる 右を入れて側壁のボタンを押し、谷に足場とひさしを出す。足場の右の端まで歩いてから跳ぶ。
 # 素直な手 足場に乗ってすぐ跳ぶと、ひさしに頭を打って足場に戻される。歩いて落ちると谷のトゲに降りる。
 #   2026-12-09 に対岸の床を3マス左へのばした。ひさしが無ければ乗ってすぐの跳びで届くので、ひさしが踏み切る所を決める。
-# 星: (19, 7)。ひさしの上。寄り道は0.9秒（2026-12-09 に測った）。
-#   ひさしをじゃまでなく足場として使わせる。足場の左のふちから跳ぶと、ひさしの左の面に着く。面を上がってひさしに乗る。
-#   ひさしの右の端はトゲなので、来た面を下りて足場へ落ちる。ボタンを押さないとひさしは無く、星には届かない。
-#   2026-12-09 にひさしを足場の左の3マスの上だけにして、足場の左のふちとそろえた。天井を5マス下げ、使わない空を削った。
+# 星: (2, 7)。左の壁ぎわの高い宙で、ボタンのすぐ右上。
+#   ボタンの右下の (3, 6) に、扉 a のブロックを1つ足した。押す前は床から届かず、押すと消える。
+#   ボタンを押して右へ傾けたあと、壁ぎわからもう一度跳んでボタンを押し直す。ブロックが戻り、その上に乗れる。
+#   ブロックから跳んで星を取る。降りながらボタンを3回目に押し、足場とひさしを出し直す。
+#   ゴールだけよりボタンを2回多く押す（star_cost で +2、寄り道は2.4秒）。トゲは無い。
+#   ブロックが無ければ星に届かない。
+# 2026-12-12 に星を置き直した。作者に星が「ノーリスク」と言われた。前の (19, 7) は、ゴールへ行く間にあるひさしを上るだけで取れた。
+#   ブロック a を足し、星を左上の宙へ移した。ボタンで出る段 k を左の床の上に足す案は、ゴールへの道で頭を打たせるのでやめた。
 from stagekit import Canvas, each_needed
 c = Canvas(41, 8)
 c.put(1, 0, '                    XXX')    # ひさしの右の上のトゲ。ひさしを出てすぐ跳ぶと当たる
 c.put(2, 0, '                  kkk')      # ひさし。足場に乗ってすぐ跳ぶと頭を打つ。左の面を上がると上に乗れる
 c.put(3, 0, '0')
+c.put(1, 1, '*')
 c.put(6, 0, '>   S             kkkkkk               G')
+c.put(2, 2, 'a')                    # ボタンの右下のブロック。押すと消える。星のためだけの足場
 c.put(7, 0, '##########XXXXXXXXXXXXXXXXXXX############')
 stage('3-11', c.text(), '0 >', wide=True)
 star_needs('3-11', MAPS['3-11'], '0')
@@ -633,6 +648,9 @@ def overhang(name, text, cells):
 
 
 overhang('3-11', MAPS['3-11'], [(x, 6) for x in range(19, 22)])
+
+star_extra('3-11', MAPS['3-11'], 2)
+star_cannot('3-11 without the block', cleared(MAPS['3-11'], [(3, 6)]))   # ブロックが無ければ星に届かない
 
 
 # ---------------------------------------------------------------- 3-12 切り替える天井
@@ -840,29 +858,36 @@ star_needs('3-16', MAPS['3-16'], '0')
 # 選ぶ: 先に下スイッチを入れて低い道を抜けて右スイッチを重ねて0を押し、上段を戻って下スイッチを切ってから中段の長い谷を越える。
 # やる: 中段の左で下スイッチを入れて下段へ降り、2つの穴を低く跳んで右スイッチを重ね右の壁を登って0を押す。上段の溝を左へ跳び戻って下スイッチを切り、右傾きだけで中段の7マスの谷を跳んでゴールへ入る。
 # 素直な手: 下スイッチを入れずに下段を跳ぶと天井のトゲに当たり、上段から戻ったあと下スイッチを切らずに中段の谷へ跳ぶと距離が足りない。
-# 星: (12, 11)。中段の谷の上の高い宙。寄り道は1.1秒（2026-12-09 に測った）。
-#   下スイッチを切って右傾きだけにしたあと、中段の左の端から跳ぶ。開いた扉 a を抜ける長い弧が星を通り、右の壁の面に着く。
-#   そこから下りるとゴール。0 で a を開けないと、この弧は a に当たる。前の (5, 11) は 0 を押さずに閉じた a を上れば取れた。
+# 星: (5, 11)。中段の左の部屋の天井の下、扉 a の左の面のてっぺん。閉じた a の面を右傾きで上がって取る。
+#   ゴールへの道では 0 を1回押すので、上段から中段へ下りたときには a が開いていて上る面が無い。
+#   右の壁を登るときに 0 を2回押して a を閉じたままにし、上段から中段へ下りて a の面を上がる。
+#   取ったあとは a を開けに、下段と右の壁をもう一周して 0 を押す。ゴールだけより 0 を2回多く押す（star_cost で +2、寄り道は7.8秒）。
+#   2周めの下段は右傾きのまま低いトゲ天井の下を跳ぶ。
+# 2026-12-12 に星を置き直した。作者に星が「ノーリスク」と言われた。前の (12, 11) はゴールへ跳ぶ弧の上にあり、寄り道は1.1秒だった。
+#   下段の左の壁ぎわ（(1, 3..5)）を埋めた。右傾きで下段から中段へ登り直す道が無くなり、0 を押す前の a の面へは行けない。
+#   重力がふつうなら、(2, 4) の段から今までどおり中段へ登れる。
 MAP = '''
 ##################
 #                #
 #               0#
 #  ######X###### #
-#     a        # #
+#    *a        # #
 #     a        # #
 #     a        # #
 #     a        # #
 #v   Sa       G# #
 ##   ##XXXXXXX## #
-#    XXXXXXXXX   #
-# #              #
-#                #
+##   XXXXXXXXX   #
+###              #
+##               #
 ##             > #
 #####XX##XX#######
 ##################'''
 
 stage('3-17', MAP, 'v > 0 v')
 star_needs('3-17', MAPS['3-17'], '0')
+star_extra('3-17', MAPS['3-17'], 2)
+
 
 # ---------------------------------------------------------------- 3-18 斜めに落ちて壁で止まり、0を押す
 # Neon の n3-07（2026-12-08）。
@@ -902,13 +927,17 @@ star_needs('3-18', MAPS['3-18'], '0')
 # 選ぶ: 重力がふつうのうちに上段の0で下の扉 a を開け、下スイッチで低い通路の1を押したあと下スイッチを切って上段の橋 l からゴールへ進む。
 # やる: 右の2マス段を登って右の棚の0を押し、降りて下スイッチを入れて低いトゲ天井の3連トゲを越えて1を押す。戻って下スイッチを切って通常重力へ戻し、上段へ登って閉じた橋 l を渡り扉の奥のゴールへ入る。
 # 素直な手: 先に下スイッチを入れると2マス段を登れず0へ届かず、1を押したあと下スイッチを切らずにいると上段へ戻れない。
-# 星: (15, 10)。上段の右奥のトゲの左横の宙。寄り道は3.2秒（2026-12-09 に測った）。
-#   0 と 1 を押して橋 l を出し、上段へ上がったあと、ゴールと逆の右上へ跳び上がって取る。戻ってからゴールへ入る。
+# 星: (15, 10)。上段の右奥のトゲの左横の宙。橋から右上へ跳ぶ弧で取り、0 の棚に降りる。
+#   天井の kk は 0 で閉じる。ゴールへ行く間は閉じていて、橋からの弧が kk に当たって星に届かない。
+#   橋を出したあとで棚の 0 を押し直して kk を開け、橋へ戻ってから右上へ跳ぶ。弧はトゲ (16, 10) のすぐ横を通る。
+#   降りる所は 0 の棚で、もう一度押す。ゴールだけより 0 を2回多く押す（star_cost で +2、寄り道は4.7秒）。
 #   橋が無いと上段へ上がれず、この高さへ跳べる足場が無い。
+# 2026-12-12 に星を置き直した。作者に星が「ノーリスク」と言われた。前は橋から跳ぶだけで取れ、押す回数は1回多いだけだった。
+#   星の場所はそのままにして、天井に 0 で閉じる kk を足した。右上の届かない所（(15..17, 11) と (17, 10)）を埋めた。
 MAP = '''
 ###################
-#                 #
-###             X #
+#          kk  ####
+###            *X##
 # b               #
 #Gb               #
 #####   ll        #
@@ -923,6 +952,9 @@ MAP = '''
 # Editor の自動操作では、段から v へは跳ばずに歩いて降りた。跳ぶと右上の ## の角で頭を打つことがある（2026-12-08）
 stage('3-19', MAP, '0 v 1 v')
 star_needs('3-19', MAPS['3-19'], '01')
+star_extra('3-19', MAPS['3-19'], 2)
+star_extra('3-19 without kk', MAPS['3-19'].replace('k', ' '), 2, want=False)   # kk が無ければ +1 で取れる
+
 
 # ---------------------------------------------------------------- 3-20 頭の上のボタンを低くくぐる
 # 2026-12-09 に作り直した。前は Neon の n3-02（双子の塔）だった。
@@ -1125,5 +1157,421 @@ c.put(6, 0, '>   S                  kkkkkkkk     G')
 c.put(7, 0, '#########XXXXXXXX####XXXXXXXXXXXX#############XX####')
 stage('3-26', c.text(), '> 0', wide=True)
 each_needed('3-26', MAPS['3-26'], {'platform 1': [(6, 23, 30)]})
+
+# ---------------------------------------------------------------- 3-27 落とし戸で下の部屋へ落ちて、閉め直した柱を上る（3番め。ファイル 3-8 の作り直し）
+# 2026-12-12 に作り直した。前の面のテーマは「ボタンを踏むと、立っている壁が消える」。
+#   批評は「1本道。3-2 の『押すと立っている面が消える』を2回くり返すだけ」。消える床と壁を、よける物でなく使う物にした。
+#   前のファイル 3-8 は縦に高い広い面だった。一画面にした。
+# 形: 一画面の2階建て。上の階に S の台・わなの戸・戸と戸の間の台・落とし戸が並ぶ。わなの戸の下はトゲの穴。
+#     落とし戸の下は下の部屋。下の部屋の右に柱があり、柱の向こうの小部屋に > がある。柱と落とし戸は同じ 0 で消える。
+#     上の階の右は壁で分けてある。G は右の上の隅で、閉じた柱の左の面を上って右の床へ出るしかない。
+# 気づく: 落とし戸の 0 を踏むと、床と一緒に柱も消えて下へ落ちる。柱が消えると小部屋の > に届く。
+#         > で傾くと壁を上れるが、上る柱はもう無い。下の部屋の左の宙にも 0 があり、柱を戻せる。
+# 選ぶ: 下の 0 をいつ押すか。> を取る前に押すと、柱が戻って小部屋へ行けない。
+#       下の 0 は落とし戸の 0 の真下にある。0 まで歩いて落ちると、落ちながら下の 0 にも触れてしまう。
+# やる: わなの戸の 1 を跳び越え、落とし戸の右の端へ跳んで 0 を踏み、下の 0 をよけて落ちる。柱の跡を通って > を取る。
+#       下の部屋へ戻り、跳んで下の 0 に触れて閉じた柱の面に着く。柱を上って右の床へ出て、右の壁を上って G へ。
+# 素直な手: S から右へ歩くと、初めに踏むのはわなの戸の 1。戸が消えてトゲの穴へ落ちる。
+#           1 を跳び越えて 0 まで歩くと、真下へ落ちて下の 0 を通る。柱が戻り、傾かないまま閉じこめられる。もう一度押せば出られる。
+# トゲ: わなの戸の下の穴の底（5マス）。
+# 星: (11, 5)。下の部屋の左の上で、落とし戸の 0 と下の 0 を結ぶ線の上。素直に歩いて落ちたときに通る所。
+#     星を取ると下の 0 にも触れて柱が戻る。もう一度押して柱を開け、> を取ってから三たび押す。ゴールよりボタンを2回多く押す。
+#     わなの 1 はゴールにも星にも要らないおとり。
+import star_cost
+
+H = 12
+y = rows(H)
+c = Canvas(18, H)
+c.box(y(12), y(10), 0, 14)         # 上の階の天井。左の上は跳べる高さだけ残す
+c.box(y(6), y(1), 0, 2)            # S の台
+c.span(y(6), 3, 7, 'b')            # わなの戸（1 で消える）。下はトゲの穴
+c.box(y(6), y(1), 8, 9)            # 戸と戸の間の台
+c.span(y(6), 10, 12, 'a')          # 落とし戸（0 で消える）
+c.box(y(9), y(6), 13, 13)          # 上の階を右の床から分ける壁
+c.box(y(9), y(8), 14, 14)          # 柱の上の出口の屋根。上から出口へ入らせない
+c.box(y(5), y(1), 15, 15, 'a')     # 柱（0 で消える）。左の面を上ると右の床へ出る
+c.span(y(6), 15, 17)               # 右の床（小部屋の天井）
+c.put(y(7), 1, 'S')
+c.put(y(7), 5, '1')                # わなの 1。歩いて踏むとトゲの穴へ落ちる
+c.put(y(7), 11, '0')               # 落とし戸の 0
+c.put(y(3), 10, '0')               # 下の 0。落とし戸の 0 の真下の宙
+c.put(y(1), 17, '>')               # 小部屋の >
+c.put(y(12), 17, 'G')
+c.put(y(5), 10, '*')
+MAP = pits(c.text(), range(3, 8))  # わなの戸の下の穴の底
+
+
+def drop_each_want(name, text, want):
+    """スイッチとボタンを1個ずつ外して解く。want は (x, y) → True（要る）か False（おとり。外しても解ける）"""
+    notes, ok = [], True
+    for (x, yy, ch, sol) in search.drop_each(text):
+        need = want.get((x, yy), True)
+        good = (sol is None) if need else (sol is not None)
+        notes.append('%s(%d,%d) %s' % (ch, x, yy, ('needed' if need else 'decoy') if good else 'NG'))
+        ok &= good
+    print('    %-58s %s  %s' % (name + ': drop each', ', '.join(notes), 'ok' if ok else 'NG'))
+    stagekit.results.append(ok)
+
+
+def star_extra(name, text, at_least):
+    """星に触れてゴールするには、ゴールより at_least 回以上多くボタンやスイッチを切り替えること（star_cost.py と同じ数え方）"""
+    rows_ = text.split(chr(10))
+    stars_ = [(x, len(rows_) - 1 - r) for r, line in enumerate(rows_) for x, ch in enumerate(line) if ch == '*']
+    best, via, n = star_cost.table(text.replace('*', ' '))
+    notes, ok = [], bool(stars_)
+    for xy in stars_:
+        v = via.get(xy)
+        good = v is not None and v[0] - best[0] >= at_least
+        ok &= good
+        notes.append('%s +%d presses, +%.1fs' % (xy, v[0] - best[0], v[1] - best[1]) if v else '%s cannot take' % (xy,))
+    print('    %-58s %s  %s' % (name + ': star extra presses', ', '.join(notes), 'ok' if ok else 'NG'))
+    stagekit.results.append(ok)
+
+
+def walk_onto_zero(name, text):
+    """1 を跳び越えて右へ歩き続けると、落とし戸の 0 から真下へ落ちて下の 0 にも触れ、柱が戻って下の部屋に閉じこめられる"""
+    p = P(World(text))
+    jumped, presses = False, []
+    while p.t < 6 and not p.dead:
+        p.h = 1
+        if not jumped and p.gr and p.pos[0] >= 3.5:
+            p.jq = 0
+            jumped = True
+        p.step()
+        presses += [(e[2], e[3]) for e in p.log if e[0] == 'button']
+        p.log = []
+        if jumped and p.gr and p.pos[1] < 2:
+            break
+    ok = not p.dead and presses == [(0, True), (0, False)] and p.sec == [0.0, 0.0] and 10.5 < p.pos[0] < 15
+    print('    %-58s %s at (%.1f,%.1f)  %s' % (name + ': walk onto the 0 and drop', presses, p.pos[0], p.pos[1], 'ok' if ok else 'NG'))
+    stagekit.results.append(ok)
+
+
+t = stage('3-27', MAP, '0 > 0', each=False)
+drop_each_want('3-27', t, {(6, 7): False})
+# 柱が開いていないと小部屋の > に届かず、閉じていないと上れない
+replaced('3-27', t, {'pillar always open': [(16, yy, ' ') for yy in range(1, 6)],
+                     'pillar never opens': [(16, yy, '#') for yy in range(1, 6)]})
+# S から右へ歩くだけだと、わなの 1 を踏んでトゲの穴へ落ちる
+stagekit.play('3-27: walk right from S (should die)', t, lambda p: (1, False), 'DEAD')
+walk_onto_zero('3-27', t)
+star_needs('3-27', t, '0')
+star_extra('3-27', t, 2)
+
+# ---------------------------------------------------------------- 3-28 0は塔の壁を開けて奥の壁を閉じるので、塔を上ってから踏む（5番め。ファイル 3-3 の作り直し）
+# 2026-12-12 に作り直した。前の面のテーマは「上るほど、壁のトゲの切れ目が長くなる」。
+#   批評は「一本道。1・2・3マスの切れ目を上ってボタンを1つ押して戻るだけ。扉のあるワールド2の面に見える」。
+#   一画面にした。0 は2つある。どちらも塔 A の壁の一部（a）を開け、奥の壁 C の一部（k）を閉じる。
+# 形: 一画面（15x21）。左下に S と床の >。S の右に塔 A のつけ根の 0。塔の上は低いくぐり道で、上る壁のてっぺんに 0。
+#     塔の右はトゲの谷で、奥に壁 C。C の下半分はトゲで、上に開いた戸 k（奥はトゲ）。C の上から天井の通路を左へ戻り、
+#     左の端の縦穴を下りると G。
+# 気づく: 塔の壁の途中に a がある。C の上のほうは k が開いていて上れない。0 は a を開け、k を閉じる。
+#         a が開くと塔の壁に4マスの窓ができる。上っていると窓へ吸い込まれ、谷の向こうの C のトゲへ流される。
+# 選ぶ: どちらの 0 を、いつ押すか。近い 0 は塔を上る前に踏むので、塔に窓が開く。遠い 0 は塔を上りきってから踏む。
+# やる: > を踏んでから跳び、つけ根の 0 の上で塔の壁に取り付く。切れ目を2つ跳んで上り、てっぺんの 0 を踏む。
+#       くぐり道から右へ歩いて落ちると、45度の線で閉じた k に着く。C を上り、通路の穴を2つ低く跳んで左の縦穴へ。
+# 素直な手: > を取ったら右へ歩く。つけ根の 0 を踏むので塔に窓が開き、上ると窓から谷へ流れてやられる。
+#           窓が開いたまま C は閉じるが、C の下はトゲなので床からは届かない。もう一度近い 0 を踏んで戻すしかない。
+# トゲ: 塔の切れ目（1マス、2マス）。2マスの切れ目は窓のすぐ上に置く。間に段があると、窓が開いた後に C から跳んで乗れてしまう。乗ると動けない。
+#     C の下半分の面と k の奥。谷の底。通路の床の穴（1マス）。
+# 星: 塔の窓のすぐ右（x=8, y=7）。おとりの近い 0 を、わざと押して使わせる。
+#     近い 0 を押して窓を開け、塔の壁に取り付いて窓の下のふち（窓の床）まで上る。ふちの右の端まで歩くと取れる。
+#     行きすぎると谷へ落ちる。戻って壁を下り、近い 0 をもう一度押して窓を閉じてから上り直す。ゴールよりボタンが2回多い。
+
+H = 19
+y = rows(H)
+c = Canvas(13, H)
+c.box(y(17), y(1), 2, 2)             # 縦穴と出だしを分ける壁
+c.put(y(1), 0, 'G')                  # 縦穴の底
+c.put(y(1), 4, 'S')
+c.put(y(1), 3, '>')                  # S の左の床。踏んでから右へ
+c.box(y(17), y(6), 3, 4)             # 出だしの上。塔の壁ぞいの1列だけ空ける
+c.box(y(15), y(1), 6, 6)             # 塔 A
+c.put(y(5), 6, 'X')                  # 塔の切れ目（1マス）
+c.box(y(12), y(11), 6, 6, 'X')       # 塔の切れ目（2マス）。窓のすぐ上
+c.box(y(10), y(7), 6, 6, 'a')        # 塔の壁の窓（0 で開く）
+c.put(y(1), 5, '0')                  # 塔のつけ根の 0（おとり）
+c.put(y(16), 6, '0')                 # 塔のてっぺんの 0（くぐり道の入口）
+c.span(y(17), 4, 9)                  # くぐり道の天井（上の通路の床）
+c.put(y(17), 8, 'X')                 # 通路の床の穴
+c.box(y(17), y(1), 11, 12)           # 奥の壁 C
+c.box(y(11), y(1), 11, 11, 'X')      # C の下半分の面はトゲ
+c.box(y(15), y(12), 11, 11, 'k')     # C の上の戸（0 で閉じる）
+c.box(y(15), y(12), 12, 12, 'X')     # 戸の奥のトゲ
+c.put(y(7), 7, '*')
+M = stage('3-28', pits(c.text(), range(7, 11)), '> 0', each=False)
+star_needs('3-28', M, '0')
+
+
+def needed_each(name, text, want):
+    """スイッチとボタンを1個ずつ外して解く。want は (x, y) → True（要る）か False（おとり）。x, y は search.drop_each と同じ"""
+    notes = []
+    ok = True
+    for (x, yy, ch, sol) in search.drop_each(text):
+        need = want.get((x, yy), True)
+        good = (sol is None) if need else (sol is not None)
+        notes.append('%s(%d,%d) %s' % (ch, x, yy, ('needed' if need else 'decoy') if good else ('NG (solvable without it)' if need else 'NG (should be solvable without it)')))
+        ok &= good
+    print('    %-58s %s  %s' % (name + ': drop each', ', '.join(notes), 'ok' if ok else 'NG'))
+    stagekit.results.append(ok)
+
+
+needed_each('3-28', M, {(6, 1): False})
+# 素直な手: 近い 0 を1回だけ踏んだまま戻せないと解けない（窓は開き、k は閉じたまま）
+replaced('3-28', M, {'near 0 pressed once': [(7, yy, ' ') for yy in range(7, 11)] + [(12, yy, '#') for yy in range(12, 16)] + [(6, 1, ' ')]})
+
+# ---------------------------------------------------------------- 3-29 1つの 0 が手前の戸を開け、次の戸を閉める（10番め。ファイル 3-6 の作り直し）
+# 2026-12-12 に作り直した。前の面のテーマは「ボタンは壁の外の宙。跳び降りて触る」。
+#   批評は「1本道。跳び降りてボタンに触り、上り直すのを3回くり返すだけ」。0 をみな同じ番号にして、押すたびに通れる戸が移るようにした。
+#   跳び降りる線の上に、高さの違う 0 と 1 を置いた。高い所から跳ぶと 1 に当たる。前のファイル 3-6 は広い面だった。一画面にした。
+# 形: 縦の壁が3枚あり、一画面を4つの部屋に分ける。どの壁も上の端が戸。
+#     左と右の壁の戸（a）とまん中の壁の戸（k）は、同じ 0 で逆に開け閉めする。部屋ごとに宙の 0 が1つある。
+#     まん中の壁の下の端は 1 で消える面（b）で、その下にトゲがある。床はトゲ。
+#     右の部屋の下に、星の小部屋と G の小部屋が並ぶ。星のふた（k）と G のふた（a）も、同じ 0 で逆に開け閉めする。
+# 気づく: 0 を押すたびに、開いている戸が1枚ずつ移る。部屋の 0 を押さないと、次の壁を越えられない。
+# 選ぶ: まん中の壁のどの高さから跳び降りるか。着いた所から跳ぶとトゲへ落ちる。それより高い所から跳ぶと 1 に当たる。
+#       1 に当たると、着くはずの下の面が消えて落ちる。着いた所より下へ歩いて、低い所から跳ぶ。
+# やる: > を取って左の壁を上り、跳び降りて左の 0 を押す。開いた戸を越えてまん中の壁に着く。
+#       壁を下へ歩き、低い所から小さく跳んで 0 を押す。上って開いた戸を越え、右の壁から跳び降りて 0 を押す。開いた右の戸を越えて G の小部屋へ降りる。
+# 素直な手: まん中の壁に着いてすぐ大きく跳ぶと、トゲへ落ちる。上って跳ぶと 1 に当たり、下の面が消えて落ちる。
+# トゲ: 床と、まん中の壁の下の端。跳び降りる高さを決める。
+# 星: (15, 7)。右の部屋の下の小部屋。右の部屋の宙の 0 を押すと星のふたが開き、G のふたと戸が閉まる。
+#     星を取ってから、もう一度押して G のふたを開ける。ゴールよりボタンを2回多く押す。
+#     まん中の部屋の 1 と右の部屋の宙の 0 は、ゴールに要らない。1 は触れると落ちるわな。右の宙の 0 は触れると G のふたが閉まる。
+import star_cost
+
+H = 15
+y = rows(H)
+c = Canvas(17, H)
+c.put(y(1), 0, '>')
+c.put(y(1), 3, 'S')
+c.box(y(11), y(1), 4, 4)            # 左の壁
+c.box(y(15), y(12), 4, 4, 'a')      # 左の壁の戸（初めは閉じている）
+c.box(y(11), y(7), 9, 9)            # まん中の壁
+c.box(y(15), y(12), 9, 9, 'k')      # まん中の壁の戸（初めは開いている）
+c.box(y(6), y(2), 9, 9, 'b')        # まん中の壁の下の面（1 で消える）
+c.put(y(1), 9, 'X')                 # まん中の壁の下の端のトゲ
+c.box(y(11), y(1), 13, 13)          # 右の壁
+c.box(y(15), y(12), 13, 13, 'a')    # 右の壁の戸
+c.box(y(6), y(1), 14, 16)           # 右の部屋の床の台
+c.put(y(7), 15, '#')                # 星の小部屋と G の小部屋の仕切り
+c.put(y(8), 14, 'k')                # 星のふた
+c.box(y(8), y(8), 15, 16, 'a')      # G のふた
+c.put(y(7), 14, '*')
+c.put(y(7), 16, 'G')
+c.put(y(11), 0, '0')                # 左の部屋の 0
+c.put(y(9), 5, '1')                 # おとりの 1。まん中の壁の上のほうから跳ぶと当たる
+c.put(y(4), 7, '0')                 # まん中の部屋の 0
+c.put(y(3), 11, '0')                # 右の部屋の 0
+c.put(y(10), 14, '0')               # 星の 0。ゴールには要らない
+MAP = pits(c.text(), range(4, 14))  # 床のトゲ
+
+
+def drop_each_want(name, text, want):
+    """スイッチとボタンを1個ずつ外して解く。want は (x, y) → True（要る）か False（おとり。外しても解ける）"""
+    notes, ok = [], True
+    for (x, yy, ch, sol) in search.drop_each(text):
+        need = want.get((x, yy), True)
+        good = (sol is None) if need else (sol is not None)
+        notes.append('%s(%d,%d) %s' % (ch, x, yy, ('needed' if need else 'decoy') if good else 'NG'))
+        ok &= good
+    print('    %-58s %s  %s' % (name + ': drop each', ', '.join(notes), 'ok' if ok else 'NG'))
+    stagekit.results.append(ok)
+
+
+def star_extra(name, text, at_least):
+    """星に触れてゴールするには、ゴールより at_least 回以上多くボタンやスイッチを切り替えること（star_cost.py と同じ数え方）"""
+    rows_ = text.split(chr(10))
+    stars_ = [(x, len(rows_) - 1 - r) for r, line in enumerate(rows_) for x, ch in enumerate(line) if ch == '*']
+    best, via, n = star_cost.table(text.replace('*', ' '))
+    notes, ok = [], bool(stars_)
+    for xy in stars_:
+        v = via.get(xy)
+        good = v is not None and v[0] - best[0] >= at_least
+        ok &= good
+        notes.append('%s +%d presses, +%.1fs' % (xy, v[0] - best[0], v[1] - best[1]) if v else '%s cannot take' % (xy,))
+    print('    %-58s %s  %s' % (name + ': star extra presses', ', '.join(notes), 'ok' if ok else 'NG'))
+    stagekit.results.append(ok)
+
+
+def middle_drops(name, text):
+    """まん中の壁に着いた所から大きく跳ぶとやられる。着いた所から壁の上の端までは、どこから跳んでもやられる。上のほうでは 1 に当たる。
+    0 だけを押して生きて降りられる高さは、着いた所より下にしかない"""
+    sol = search.plain(text) or search.search(text)[0]
+    p = search.settle(P(World(text)))
+    for a in sol:
+        p = search.apply(p, a)
+        if abs(p.pos[0] - 9.1) < 0.1:
+            break
+    arrive = p.pos[1]
+    dead_here = search.apply(p, ('jumpwalk', -1)) is None
+    # 面を上下に歩いて、高さごとに大きく跳んで触れる物を見る
+    seen, front = {}, [p]
+    while front:
+        nxt = []
+        for q in front:
+            for d in (('walk', 1), ('walk', -1)):
+                r = search.apply(q, d)
+                if r is None or abs(r.pos[0] - 9.1) > 0.05 or r.n != (-1.0, 0.0):
+                    continue
+                k = round(r.pos[1] * 4)
+                if k not in seen:
+                    seen[k] = r
+                    nxt.append(r)
+        front = nxt
+    good, one, alive_above = [], [], []
+    for k in sorted(seen):
+        q = seen[k]
+        r = search.clone(q)
+        r.h, r.jq = -1, 0
+        pressed = []
+        for i in range(600):        # 大きく左へ跳び、着くかやられるまで。触れたボタンを覚える
+            r.step()
+            if i == 0:
+                r.h = 0
+            pressed += [e[2] for e in r.log if e[0] == 'button']
+            r.log = []
+            if r.dead or (r.gr and i > 3):
+                break
+        if not r.dead and pressed == [0]:
+            good.append(q.pos[1])
+        if not r.dead and arrive - 0.05 <= q.pos[1] < 11.7:   # 着いた所から壁の上の端まで（戸の面より下）
+            alive_above.append(q.pos[1])
+        if 1 in pressed:
+            one.append(q.pos[1])
+    ok = bool(dead_here and good and max(good) < arrive and one and min(one) > arrive - 1.5 and not alive_above)
+    print('    %-58s arrive %.1f dead=%s, only 0 from %s, 1 from %s, alive above %s  %s' % (
+        name + ': big drops from the middle wall', arrive, dead_here,
+        '%.1f..%.1f' % (min(good), max(good)) if good else '-', '%.1f..%.1f' % (min(one), max(one)) if one else '-',
+        alive_above or '-',
+        'ok' if ok else 'NG'))
+    stagekit.results.append(ok)
+
+
+t = stage('3-29', MAP, '> 0', each=False)   # 続けて押す同じ 0 は、order が打ち消して1つに数える
+drop_each_want('3-29', t, {(6, 9): False, (15, 10): False})
+middle_drops('3-29', t)
+star_needs('3-29', t)
+star_extra('3-29', t, 2)
+
+# ---------------------------------------------------------------- 3-30 1は奥の壁の切れ目と箱のふたを両方閉じるので、2回押す（16番め。ファイル 3-7 の作り直し）
+# 2026-12-12 に作り直した。前の面のテーマは「左右の壁を両方上らないと、箱のふたが開かない」。
+#   批評は「一本道。2つの壁を上ってボタンを2つ押すだけで、押す順も決まっていない」。
+#   一画面のまま。箱のふたは2枚ある。上の l は 1 で閉じ、下の a は 0 で開く。右の壁 R の下の5マスも l で、初めは開いている（奥はトゲ）。
+#   1 を押すと R が上れるようになるが、ふたも閉じる。0 を押したあと、もう一度 1 を押してふたを開け直す。
+# 形: 一画面（20x16）。箱の周りを回る輪。左の壁 L の途中に 1、右の壁 R の途中に 0。R の上は細い縦穴で、てっぺんにもう1つの 1。
+#     箱の上は L から跳び移る通路。箱の左の面は > で上れ、通路の床の穴から箱の上へ出られる。床の穴は2マスが2つ、R のつけ根はトゲ。
+# 気づく: R の下は開いた戸で、奥はトゲ。0 は R の上のほうにある。1 は R の戸と箱の上のふたを一緒に閉じる。
+# 選ぶ: 先にどちらの壁を上るか。0 を押したあと、近い箱の左の面から上へ出るか。傾きを戻して L から上るか。
+#       R のてっぺんの 1 を押すか。押すとふたは開くが、R の戸も開いて下りる道が無くなる。
+# やる: < を踏んで L を上り、1 を押して跳び降りる。< を切って > を入れる。R を上って 0 を押し、跳び降りる。
+#       > を切って < を入れ、L を上る。途中の 1 でふたが開く。2マスの切れ目を跳んで通路へ移り、箱の上の穴へ落ちて G へ。
+# 素直な手: 0 のある R を先に上る。R の下の戸が開いていて、奥のトゲに当たる。
+#           0 を押したあと、> のまま近い箱の左の面を上って通路へ出る。ふたの l が閉じていて入れない。
+#           R のてっぺんの 1 でふたを開ける。R の戸も開くので、壁を下りても跳び降りても戸の奥のトゲか、つけ根のトゲに落ちる。
+# トゲ: L の2マスの切れ目。R の戸の奥と、R のつけ根の床。床の2マスの穴が2つ。箱の右の面。
+# 星: R の縦穴のてっぺん（x=16, y=14）。おとりの 1 の1つ上。おとりの 1 を、わざと2回押させる。
+#     0 を押したあと縦穴を上り、1 を押して星を取る。戸が開いたので、下りる前にもう一度 1 を押して戸を閉じる。
+#     0 の上から跳び降りて床へ戻る。押し直す前に下りるとトゲに落ちる。ゴールよりボタンが2回多い。
+
+H = 14
+y = rows(H)
+c = Canvas(18, H)
+c.box(y(14), y(1), 0, 1)             # L の壁
+c.box(y(9), y(8), 1, 1, 'X')         # L の切れ目（2マス）
+c.put(y(6), 2, '1')                  # L の途中の 1
+c.span(y(10), 3, 13)                 # 通路の床（箱の上を含む）
+c.put(y(10), 7, ' ')                 # 箱の左の面から通路へ出る穴
+c.box(y(9), y(4), 8, 12)             # 箱
+c.box(y(9), y(4), 12, 12, 'X')       # 箱の右の面はトゲ
+c.box(y(8), y(5), 9, 10, ' ')        # 箱の中の縦穴
+c.span(y(10), 9, 10, 'l')            # 上のふた（1 で閉じる）
+c.span(y(9), 9, 10, 'a')             # 下のふた（0 で開く）
+c.put(y(5), 9, 'G')
+c.box(y(14), y(11), 11, 14)          # 通路の右。箱の右の上は使わないので埋める
+c.box(y(14), y(1), 16, 17)           # R の壁
+c.box(y(5), y(1), 16, 16, 'l')       # R の下の戸（1 で閉じる）
+c.box(y(5), y(1), 17, 17, 'X')       # 戸の奥のトゲ
+c.put(y(7), 15, '0')
+c.put(y(13), 15, '1')                # R のてっぺんの 1（おとり）
+c.put(y(14), 15, '*')
+c.put(y(1), 3, '<').put(y(1), 14, '>')
+c.put(y(1), 9, 'S')
+M = stage('3-30', pits(c.text(), [6, 7, 11, 12, 16, 17]), '< 1 < > 0 > < 1', each=False)
+star_needs('3-30', M, '1')
+
+
+def needed_each(name, text, want):
+    """スイッチとボタンを1個ずつ外して解く。want は (x, y) → True（要る）か False（おとり）。x, y は search.drop_each と同じ"""
+    notes = []
+    ok = True
+    for (x, yy, ch, sol) in search.drop_each(text):
+        need = want.get((x, yy), True)
+        good = (sol is None) if need else (sol is not None)
+        notes.append('%s(%d,%d) %s' % (ch, x, yy, ('needed' if need else 'decoy') if good else ('NG (solvable without it)' if need else 'NG (should be solvable without it)')))
+        ok &= good
+    print('    %-58s %s  %s' % (name + ': drop each', ', '.join(notes), 'ok' if ok else 'NG'))
+    stagekit.results.append(ok)
+
+
+def find(text, tag0, update, hit):
+    """状態に印（tag）を足して全部の状態を調べ、hit(tag, 状態) になる最初の状態を返す（無ければ None）。
+    update(tag, 行) は、手の間の log の1行ごとに新しい印を返す。押したボタンのマスは ('pushed', マス) の行で分かる"""
+    base = sim.P.push
+
+    def push(s, c, who):
+        n = len(s.log)
+        base(s, c, who)
+        if len(s.log) > n:
+            s.log.append(('pushed', c))
+    sim.P.push = push
+    try:
+        start = search.settle(P(World(text)))
+        seen = {search.key(start) + (tag0,)}
+        queue = [(start, tag0)]
+        head = 0
+        while head < len(queue) and len(seen) < search.NODE_LIMIT:
+            p, tag = queue[head]; head += 1
+            for act in search.actions(p):
+                q = search.apply(p, act)
+                if q is None:
+                    continue
+                t2 = tag
+                for e in q.log:
+                    t2 = update(t2, e)
+                if hit(t2, q):
+                    return q
+                if q.won:
+                    continue
+                k = search.key(q) + (t2,)
+                if k not in seen:
+                    seen.add(k)
+                    queue.append((q, t2))
+        assert len(seen) < search.NODE_LIMIT
+        return None
+    finally:
+        sim.P.push = base
+
+
+def expect(name, label, q, want):
+    """find の結果が want（True なら見つかる、False なら見つからない）どおりか"""
+    ok = (q is not None) == want
+    note = ('found at (%.1f,%.1f)' % q.pos) if q is not None else 'none'
+    print('    %-58s %s  %s' % (name + ': ' + label, note, 'ok' if ok else 'NG'))
+    stagekit.results.append(ok)
+
+
+TOP1, MID1, ZERO = (16, 13), (3, 6), (16, 7)
+needed_each('3-30', M, {TOP1: False})
+# R の戸が開いている間は 0 に届かない。L の 1 より先に 0 を押す手は無い
+expect('3-30', '0 before the 1 on L', find(M, 0, lambda t, e: 1 if e == ('pushed', MID1) else (2 if e == ('pushed', ZERO) and t == 0 else t),
+                                         lambda t, q: t == 2), False)
+# おとりの 1 は助けにならない。奇数回押したままゴールする手は無い
+expect('3-30', 'win with the top 1 pressed odd times', find(M, 0, lambda t, e: t ^ 1 if e == ('pushed', TOP1) else t,
+                                                            lambda t, q: q.won and t == 1), False)
+# 0 を押したあと > のまま箱の左の面から通路へ出られる（素直な手）。でも < に触れ直さずにゴールする手は無い
+after0 = lambda t, e: 1 if e == ('pushed', ZERO) else (2 if t == 1 and e[0] == 'switch' and e[2] == '<' else t)
+expect('3-30', 'reach the box top by the box face after 0', find(M, 0, after0, lambda t, q: t == 1 and not q.won and q.pos[1] > 10.5 and q.pos[0] < 12), True)
+expect('3-30', 'win without < after the last 0', find(M, 0, after0, lambda t, q: q.won and t == 1), False)
 
 finish()

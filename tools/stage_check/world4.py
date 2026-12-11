@@ -674,30 +674,34 @@ star_needs('4-21', t, {'no >': [(1, 1, ' ')]})
 
 # ---------------------------------------------------------------- 4-22 帰りを止める一方通行の箱道
 # Neon の n4-05。扉の無い候補の面（2026-12-08）。
-# 形: 一画面（20x16）。上に一方通行の柱と1マスの縦穴がある箱道、下に0の扉と右上の星棚を備えた二重の通路。
+# 形: 一画面（20x16）。上に一方通行の柱と1マスの縦穴がある箱道、下に0の扉と左上の星の小部屋を備えた二重の通路。
 # 気づく: 一方通行の柱 ] は右へ滑る箱を通して0を踏ませるが、左へ引き戻した箱を1マスの穴の真上で止めて1へ落とす。
 # 選ぶ: 右スイッチで0を押させたあと右スイッチを切ってから開いた扉の左スイッチを踏み、1が押されたら左スイッチも切って右のトゲを越す。
 # やる: 右スイッチを入れ切りして箱に0を踏ませて扉を開き、段を登って扉の奥の左スイッチを入れ切りし箱を ] で止めて1へ落とす。下へ戻って右スイッチを入れ、底の3連トゲを右へ大きく跳び越えて右下の扉へ入る。
 # 素直な手: 右スイッチを入れたまま左スイッチを踏むと重力が打ち消し合って箱が戻らず、左スイッチを入れたまま右のトゲを跳ぶと左傾きに引かれて落ちる。
-# 星: (17, 10)。右上の小部屋の奥。小部屋の口 (x 15, y 9〜10) は扉 b と同じ切り替え壁で、柱で止めた箱が 1 に落ちると開く。
-#   左スイッチで箱を 1 へ落としたあと、下へ戻る前に右上の口へ跳び込んで奥まで行く。寄り道は1.8秒。
-#   柱か < が無いと箱は 1 に落ちず、口も開かない（下の star_needs）。2026-12-08 の星 (15, 9) は仕掛けを使わずに取れた。
+# 星: (1, 6)。下の通路の左上の小部屋。口 (x 1〜2, y 4) は扉 b と同じ切り替え壁で、柱で止めた箱が 1 に落ちると開く。
+#   真上へ跳んでも届かない高さにあり、左へ傾いたまま左の壁を歩いて上がらないと入れない。
+#   左スイッチで箱を 1 へ落としたら、左スイッチを入れたまま部屋を出て下へ降り、左の壁を上がって取る。
+#   帰りは左へ傾いたまま、壁から右へ跳んで床のトゲ (3, 1) を越える。傾きと逆へ跳ぶので低くて短く、ゴール前の3連トゲで習う「傾いたまま右へ跳ぶと届かない」をぎりぎりで越えさせる。
+#   柱か < が無いと箱は 1 に落ちず、口も開かない（下の star_needs）。
+# 2026-12-12 に星を置き直した。前の星 (17, 10) は、口が開いたら右上の小部屋へ跳び込むだけで取れた（危ない所が増えない）。
+#   右上の小部屋と、その手前の天井の空き (x 8〜14, y 10) を埋めた。S の左のトゲを2つから1つ (3, 1) にした。2つだと壁から跳んで越せない。
 MAP = '''
 ####################
 # B   ]           0#
 ####### ############
 #     #1#          #
 ####################
-#      #       b   #
-#      a       b   #
+#      #############
+#      a       #####
 #  <   a       #####
 ########           #
-#          X    X  #
-#      ###         #
-#                  #
+#* #       X    X  #
+#  #   ###         #
+#bb                #
 #         >      ###
 #       ###      b #
-#  XX S      XXX bG#
+#  X  S      XXX bG#
 ####################'''
 
 t = stage('4-22', MAP, '> 0 > < 1 < >', dead_ok=True)
@@ -706,6 +710,7 @@ replaced('4-22', t, {
     'no one-way ]': [(6, 14, ' ')],
 })
 star_needs('4-22', t, {'no one-way ]': [(6, 14, ' ')], 'no <': [(3, 8, ' ')]})
+
 
 # ---------------------------------------------------------------- 4-23 重くなる前に0を押し、箱に下を踏ませる
 # Neon の n4-10。扉の無い候補の面（2026-12-08）。
@@ -810,5 +815,428 @@ c.put(10, 0, '        B')
 c.put(11, 0, '   S X     XXX')
 stage('4-26', c.text(), '0', wide=False)
 each_needed('4-26', MAPS['4-26'], {'platform 1': [(8, 0, 4)]})
+
+# ---------------------------------------------------------------- 4-27 箱を柱の左へ通してから、右に傾ける（5番め。ファイル 4-4 の作り直し）
+# 2026-12-12 に作り直した。前の面のテーマは「柱は箱を止めるが、自分は通り抜けられる」。
+#   レビューで「一本道でスイッチは1つ。柱を抜ける前に切るだけ」と言われた。
+#   使うのは < と > と柱の向こうの < 。右の傾きを、トゲの天井の下をくぐる低い跳びと箱を柱へ寄せることの両方に使う。
+# 形: 一画面（20x8）。右に S の床と、宙の < と >。床の下は箱だけが通る低い通路で、箱は S の下にある。
+#     まん中は床の穴で、上はトゲの天井。穴の底のトゲは箱だけが抜ける。その左に一方通行の柱（[）。柱の上はトゲ。
+#     左は箱の止まる所と星の部屋。G は部屋の屋根の上の天井のくぼみにある。屋根の横に < がある。
+# 気づく: 箱は柱の右にある。> で右に傾くと箱は右の端へ流れ、柱には着かない。< なら柱を左へすり抜けて、左の壁まで行く。
+#         穴の上はトゲの天井で、ふつうの跳びは当たる。右に傾けた低い跳びなら、くぐって越えられる。抜けると戻れない。
+# 選ぶ: 穴を越すための > を、いつ入れるか。先に < で箱を柱の左へ通してから > にすると、同じ傾きで箱が柱に止まる。
+# やる: < を入れて箱を左の壁まで送る。> を入れて < を切り、箱が柱に止まるのを見る。
+#       右に傾いたまま低く跳んで穴を越し、柱を抜ける。屋根の横の < で傾きを打ち消し、箱から屋根へ跳んで G に触れる。
+# 素直な手: 穴を越すために、目の前の > をすぐ入れる。箱は右の端へ流れ、端のボタンを踏んで左の扉が開く。
+#           開いた扉に気を取られて穴を越すと、柱の左に箱が無い。屋根に届かず、戻れない（R でやり直す）。
+#           > と < を両方入れたままだと重力はまっすぐで、跳ぶとトゲの天井に当たる。
+# トゲ: 穴の上の天井（5マス）と穴の底（2マス）、柱の上（3マス）。
+#   右に傾いたまま柱の左の面を登り、屋根へ跳ぶ抜け道を柱の上のトゲがふさぐ。壁にすると登れてしまう。
+# 星: 左の扉の奥（x=1, y=2）。箱が右の端のボタン 0 を踏むと扉が開く。
+#     素直な手の「先に > を入れる」をしてから、< で箱を呼び戻し、> でもう一度柱へ寄せる。
+#     ゴールより切り替えが3回多い（> を入れて切る、箱のボタン）。
+
+
+def canvas(W, H):
+    """外枠を含めた座標で組む。左の外枠が x=0、下の外枠が y=0"""
+    cv = stagekit.Canvas(W - 2, H - 2)
+
+    def put(x, y, ch):
+        cv.put(H - 2 - y, x - 1, ch)
+
+    def fill(x0, x1, y0, y1, ch='#'):
+        for y in range(y0, y1 + 1):
+            cv.span(H - 2 - y, x0 - 1, x1 - 1, ch)
+    return cv, put, fill
+
+
+cv, put, fill = canvas(20, 8)
+fill(10, 10, 2, 2)                   # 穴の左の床（越した所）
+fill(13, 18, 2, 2)                   # S の床。下は箱の通路（y=1）
+fill(11, 12, 1, 1, 'X')              # 穴の底のトゲ。箱は抜ける
+fill(9, 13, 5, 5, 'X')               # 穴の上のトゲの天井。ふつうの跳びは当たる
+fill(8, 18, 6, 6)                    # 天井
+fill(1, 7, 6, 6)                     # 左の天井
+put(8, 1, '['); put(8, 2, '[')       # 一方通行の柱。箱は右へ来ると止まり、自分は左へ抜ける
+fill(8, 8, 3, 5, 'X')                # 柱の上のトゲ
+fill(1, 2, 4, 4)                     # 星の部屋の屋根。G の台になる（立つのは y=5）
+put(2, 6, 'G')                       # 屋根の上の天井のくぼみ。屋根に乗って跳ぶと触れる
+put(16, 1, 'B')                      # 箱は S の下の通路
+put(18, 1, '0')                      # 通路の右の端。箱だけが踏む
+fill(2, 2, 1, 3, 'a')                # 星の扉
+put(1, 2, '*')
+put(15, 5, '<'); put(18, 5, '>')     # 宙のスイッチ。歩くだけでは触れない
+put(3, 3, '<')                       # 屋根の横。> を打ち消す
+put(17, 3, 'S')
+t = stage('4-27', cv.text(), '< > < <', obstacles='0', dead_ok=True)
+star_needs('4-27', t, {'no 0': [(18, 1, ' ')], 'no box': [(16, 1, ' ')]})
+
+
+def never_wins(name, text, label, pred, must_happen=True):
+    """pred(状態) が真になった状態からは、どう動いてもゴールできないこと。must_happen なら、その状態に届くことも見る"""
+    moves = search.explore(text)
+    back, wins, hit = {}, set(), set()
+    for (p, a, q) in moves:
+        pk = search.key(p)
+        if q.won:
+            wins.add(pk)
+            continue
+        qk = search.key(q)
+        back.setdefault(qk, set()).add(pk)
+        if pred(q):
+            hit.add(qk)
+    good, stack = set(wins), list(wins)
+    while stack:
+        k = stack.pop()
+        for prev in back.get(k, ()):
+            if prev not in good:
+                good.add(prev)
+                stack.append(prev)
+    bad = hit & good
+    ok = not bad and (bool(hit) or not must_happen)
+    print('    %-58s %s  %s' % (name + ': ' + label, '%d states, %d can still win' % (len(hit), len(bad)), 'ok' if ok else 'NG'))
+    stagekit.results.append(ok)
+
+
+def straight_crossing_without_edge(name, text):
+    """穴の左のふち（x=10, y=2）は、落ちると助からないようにするための床。外すと、まっすぐな重力で歩いて落ちても
+    穴の左の通路に下りられる（穴を越すのに傾きが要らなくなる）。足場ではないので each_needed には入れない"""
+    rows = [list(r) for r in text.split(chr(10))]
+    H = len(rows)
+    rows[H - 1 - 2][10] = ' '
+    t2 = chr(10).join(''.join(r) for r in rows)
+    found = any(p.pos[0] > 12.4 and q.pos[0] < 10.6 and not q.dead and tuple(p.sec) == (0.0, 0.0) for (p, a, q) in search.explore(t2))
+    print('    %-58s %s  %s' % (name + ': without the far edge', 'crossed straight' if found else 'not crossed straight', 'ok' if found else 'NG'))
+    stagekit.results.append(found)
+
+
+never_wins('4-27', t, 'crossed with the box right of the pillar', lambda q: q.pos[0] < 8 and any(b[0] > 8 for b in q.boxes))
+never_wins('4-27', t, 'left of the pillar while tilted left', lambda q: q.pos[0] < 8 and q.sec[0] < 0, must_happen=False)
+straight_crossing_without_edge('4-27', t)
+
+# ---------------------------------------------------------------- 4-28 帰ってくる箱が0を踏むので、扉を先に閉めておく（10番め。ファイル 4-6 の作り直し）
+# 2026-12-12 に作り直した。前の面のテーマは「右スイッチを2回踏むと、箱が帰ってくる」。
+#   レビューで「一本道で、> を2回押すだけ」と言われた。呼び戻しは前の面と同じにして、帰り道にボタンを足した。
+# 形: 一画面（24x7）。右に S と箱。床の高さが箱の通り道で、右の端はトゲのトンネル。トンネルの奥に < がある。
+#     左へ戻る途中に扉 k（開いている）と箱のボタン 0 があり、上はトゲの棒。左の宙にもう1つの 0 がある。
+#     G は左の端の宙で、箱に乗らないと届かない。
+# 気づく: > を入れると箱はトンネルへ流れ、奥の < に触れて止まる。> を切ると < だけが残り、箱は左へ帰ってくる。
+#         帰り道の 0 は扉 k とつながっている。箱が踏むと k が切り替わる。
+# 選ぶ: 箱を呼び戻す前に、左の宙の 0 で k を閉めておくか。閉めると箱の道をふさぐように見える。
+#       閉めておけば、帰ってきた箱が 0 を踏んで k を開け直す。箱は左の端まで行く。
+# やる: > を入れて箱をトンネルへ送る。左の宙の 0 を押して k を閉め、戻って > を切る。
+#       箱が左の端まで帰ったら、箱に乗って G へ跳ぶ。
+# 素直な手: 前の面と同じに、> を入れてすぐ切る。帰ってきた箱が 0 を踏んで k が閉まり、箱はトゲの棒の下で止まる。
+#           詰みではない。左の 0 で k を開けてから > を入れ直して切る。箱は 0 を2回踏んで帰ってくる。
+# トゲ: トンネル（3マス）、箱の通路の両わき（2マス）、通路の上の棒（3マス）。
+#   棒が無いと、自分で通路に下りて箱の 0 を踏める。左の宙の 0 が要らなくなる（下で確かめる）。
+# 星: まん中の上の宙（x=13, y=5）。帰ってくる箱を体で止め、箱に乗って跳ぶと届く。
+#     止めた箱では G へ行けないので、箱をもう一度トンネルへ送って呼び戻す。k の開け閉めも数え直しになる。
+#     ゴールより切り替えが8回多い。S の上の空きを天井で埋めると、傾けて壁を歩いて星に届くので空けてある。
+
+
+def canvas(W, H):
+    """外枠を含めた座標で組む。左の外枠が x=0、下の外枠が y=0"""
+    cv = stagekit.Canvas(W - 2, H - 2)
+
+    def put(x, y, ch):
+        cv.put(H - 2 - y, x - 1, ch)
+
+    def fill(x0, x1, y0, y1, ch='#'):
+        for y in range(y0, y1 + 1):
+            cv.span(H - 2 - y, x0 - 1, x1 - 1, ch)
+    return cv, put, fill
+
+
+cv, put, fill = canvas(24, 7)
+put(1, 5, 'G')                       # 左の端の宙。箱に乗らないと届かない
+put(5, 4, '0')                       # 左の宙の 0（自分が押す）。歩くだけでは触れない
+fill(9, 11, 2, 2, 'X')               # 箱の通路の上のトゲの棒
+put(9, 1, 'k'); put(10, 1, 'X'); put(11, 1, '0'); put(12, 1, 'X')   # 扉 k、箱だけが踏む 0、両わきのトゲ
+put(14, 2, '>')                      # 宙の >。跳んで触れる
+put(16, 1, 'B'); put(17, 1, 'S')
+fill(19, 22, 2, 5)                   # 右の壁
+fill(19, 22, 1, 1, 'X'); put(20, 1, '<')   # トゲのトンネルと奥の <。箱だけが入る
+put(13, 5, '*')
+t = stage('4-28', cv.text(), '> < 0 > < 0', dead_ok=True, each=False)
+
+
+def needed_each(name, text, want):
+    """スイッチとボタンを1つずつ外して解く。want は (x, y) → True（要る）か False（じゃまをするために置いた）。
+    0 が2つあり、要る 0 と箱がじゃまをする 0 を stagekit の obstacles では分けられないので使う（world2.py と同じ）"""
+    notes = []
+    ok = True
+    for (x, y, c, sol) in search.drop_each(text):
+        need = want.get((x, y), True)
+        good = (sol is None) if need else (sol is not None)
+        notes.append('%s(%d,%d) %s' % (c, x, y, ('needed' if need else 'in the way') if good else 'NG'))
+        ok &= good
+    print('    %-58s %s  %s' % (name + ': drop each', ', '.join(notes), 'ok' if ok else 'NG'))
+    stagekit.results.append(ok)
+
+
+def solvable_with(name, text, label, changes):
+    """マスを置き換えた面が解けること。置いた物の役目を見せるために使う"""
+    rows = [list(r) for r in text.split(chr(10))]
+    for x, y, c in changes:
+        rows[len(rows) - 1 - y][x] = c
+    sol = search.search(chr(10).join(''.join(r) for r in rows))[0]
+    print('    %-58s %s  %s' % (name + ': ' + label, search.summarize(sol) if sol else 'unsolvable', 'ok' if sol else 'NG'))
+    stagekit.results.append(sol is not None)
+
+
+def naive_recall(name, text):
+    """素直な手（左の 0 を押さずに > を入れて切る）で、箱が扉の前（x=10）に止まる。そこからでもまだ勝てる"""
+    moves = search.explore(text)
+    back, wins, hit = {}, set(), set()
+    for (p, a, q) in moves:
+        pk = search.key(p)
+        if q.won:
+            wins.add(pk)
+            continue
+        qk = search.key(q)
+        back.setdefault(qk, set()).add(pk)
+        if any(abs(b[0] - 10) < 0.3 for b in q.boxes):
+            hit.add(qk)
+    good, stack = set(wins), list(wins)
+    while stack:
+        k = stack.pop()
+        for prev in back.get(k, ()):
+            if prev not in good:
+                good.add(prev)
+                stack.append(prev)
+    ok = bool(hit) and bool(hit & good)
+    print('    %-58s %s  %s' % (name + ': box stopped at the door', '%d states, %d can still win' % (len(hit), len(hit & good)), 'ok' if ok else 'NG'))
+    stagekit.results.append(ok)
+
+
+needed_each('4-28', t, {(11, 1): False})
+star_needs('4-28', t, {'no box': [(16, 1, ' ')], 'no >': [(14, 2, ' ')]})
+solvable_with('4-28', t, 'no bar, no left 0', [(9, 2, ' '), (10, 2, ' '), (11, 2, ' '), (5, 4, ' ')])
+naive_recall('4-28', t)
+
+# ---------------------------------------------------------------- 4-29 箱が入れた < を残すため、帰り道の門を閉めてから > を切る（17番め。ファイル 4-9 の作り直し）
+# 2026-12-12 に作り直した。前の面のテーマは「塔を上ったら、箱に重力を戻してもらう」。
+#   レビューで「出てきた順に押すだけの一本道」と言われた。前は > で塔を上り、天井の 0 で箱を流せば終わりだった。
+# 形: 一画面（19x14）。右に塔、塔の下を箱のトンネルが通る。左に G へ上る幅2の縦の通路。まん中の上は柱でふさぐ。
+#     トンネルは左から、箱・a（0 で開く）・m（2 で閉じる）・<・l（1 で閉じる）・行き止まり。
+#     塔の上の部屋の右の端の床に 0、その真上の天井に 2、部屋の左の宙に 1。S の右の宙に >。
+# 気づく: G は左の壁の上にある。左の壁を歩いて上がるには、< だけが入っていなければならない。< は箱しか踏めない。
+#         箱が < を踏むと > と打ち消して平らになる。そこで > を切れば左へ傾く。
+# 選ぶ: > を切る前に、箱の帰り道を閉じるか。閉じるなら 1 と 2 のどちらで、いつ閉じるか。
+#       左へ傾くと箱も左へ滑り、< を踏み直して切ってしまう。< より奥の l を、箱が通り過ぎてから閉じる。
+# やる: 跳んで > に触れ、右に傾いて塔の左の面を上る。上の部屋の右の端の 0 を踏むと、箱が < を踏んで平らになる。
+#       宙の 1 に跳んで触れて l を閉じ、塔の左を下りる。床のトゲを越え、> にもう一度触れて切る。左の壁を上って G へ。
+# 素直な手: 平らになったらすぐ > を切る。箱が戻って < を切り、平らに戻る。もう塔に上れず、1 に届かない（R でやり直す）。
+#           上の部屋に着いてすぐ 1 に触れると、l が先に閉じる。箱は < のすぐ先で止まり、やはり戻ってくる。
+#           2 は < の手前の m を閉じる。閉じても、戻る箱は < を踏んでから m に当たる。
+# トゲ: 塔の左の面のくぼみに1マスずつ2つ。左の壁の上り道に2マスのくぼみ。床に2マス。
+#       2026-12-12: 左の壁の下のほうのくぼみ（1マス）は外した。くぼみの角に立てば、> を使わずに星を取れた。
+# 星: (6, 6)。まん中の柱の下。右に傾いて塔の面を上っている間に、面から左へ跳ぶと届く。
+#     その跳びは必ず > を通って切ってしまう。床へ下りてから > に触れ直し、塔を上り直す。ゴールより切り替えが2回多く、寄り道は3.0秒。
+
+MAP = '''
+###################
+##G #####  1     2#
+##  #####         #
+##  #####        0#
+##  ####  #########
+#X  ####  X########
+#X  ####  #########
+##    *   #########
+##        X########
+##   >    #########
+##        #########
+##        #########
+## S  XX  #Bam< l #
+###################'''
+
+t = stage('4-29', MAP, '> 0 < 1 >', dead_ok=True, each=False)   # 要るものとおとりは下で見る
+
+
+def needed_each(name, text, want):
+    """スイッチ・ボタン・箱を1個ずつ外して解く。want は (x, y) → True（要る）か False（おとり）。
+    要るものは外すと解けず、おとりは外しても解けること"""
+    notes = []
+    ok = True
+    for (x, y, c, sol) in search.drop_each(text):
+        need = want.get((x, y), True)
+        good = (sol is None) if need else (sol is not None)
+        notes.append('%s(%d,%d) %s%s' % (c, x, y, 'needed' if need else 'decoy', '' if good else ' NG'))
+        ok &= good
+    print('    %-58s %s  %s' % (name + ': drop each', ', '.join(notes), 'ok' if ok else 'NG'))
+    stagekit.results.append(ok)
+
+
+needed_each('4-29', t, {(17, 12): False})
+replaced('4-29', t, {'no lock gate l': [(16, 1, ' ')],
+                     'l shut before the box passes': [(16, 1, '#')],
+                     'lock gate before < (m place)': [(13, 1, 'l'), (16, 1, ' ')]})
+star_needs('4-29', t, {'no >': [(5, 4, ' ')]})
+
+
+def lock_first(name, text):
+    """届く状態と手を全部並べて見る。
+    - ゴールに触れるときは、いつも < だけが入っていて（左へ傾いて）、箱は閉じた l の奥（x=17）にある
+    - l が開いたまま > を切る手（素直な手）の後は、どうやってもゴールできない"""
+    moves = search.explore(text)
+    back, good = {}, set()
+    for p, a, q in moves:
+        if q.won:
+            good.add(search.key(p))
+        else:
+            back.setdefault(search.key(q), set()).add(search.key(p))
+    stack = list(good)
+    while stack:
+        for k in back.get(stack.pop(), ()):
+            if k not in good:
+                good.add(k)
+                stack.append(k)
+    wins = [(p, q) for p, a, q in moves if q.won]
+    odd = [q for p, q in wins if tuple(q.sec) != (-1.0, 0.0) or not q.tog.get(1) or q.boxes[0][0] < 16.5]
+    early = [(p, q) for p, a, q in moves if not q.won and not p.tog.get(1) and p.on.get((14, 1))
+             and any(e[0] == 'switch' and e[2] == '>' and not e[3] for e in q.log)]
+    saved = [q for p, q in early if search.key(q) in good]
+    ok = bool(wins) and not odd and bool(early) and not saved
+    print('    %-58s %d wins, %s; cut > with l open %d times, %s  %s' % (
+        name + ': lock before cutting >', len(wins), 'odd win NG' if odd else 'always < alone with the box locked',
+        len(early), 'some still solvable NG' if saved else 'never solvable after', 'ok' if ok else 'NG'))
+    stagekit.results.append(ok)
+
+
+lock_first('4-29', t)
+
+# ---------------------------------------------------------------- 4-30 2段の箱を右へ傾けて分け、壁から跳んで > と < を一度に切り替える（21番め。ファイル 4-21 の作り直し）
+# 2026-12-12 に作り直した。前の面のテーマは「2段の箱を踏み台にしてから、上の箱だけを送る」。
+#   レビューで「自然な手がそのまま答えで、4-4 の『箱を踏み台にしてから送る』の繰り返し」と言われた。
+# 形: 一画面（21x13）。左の上にゴールの部屋があり、扉 b・a が並ぶ。その下は左の大きな塊で、塊の下に箱だけが通る低い通路（奥に 1）。
+#     まん中に2段の箱と、その上の縦の空間。空間の宙に < と > が並ぶ。空間の右は高い壁で、壁の上の端に小さなくぼみがある。
+#     右は S のいる低い通路。通路の先は1段高く、その上が箱だけの低い通路（トゲと 0）。通路の先は穴。
+# 気づく: 扉は 0 と 1 で開く。0 は右の低い通路、1 は左の低い通路の奥にあって、どちらも箱でしか押せない。
+#         宙の < と > は、2段の箱の上から跳ばないと届かない。
+# 選ぶ: 箱の上で、< と > のどちらを先に使うか。
+#       右へ傾けると右の段が下の箱を止め、上の箱だけが右の通路へ入る。左へ傾けると塊の張り出しが上の箱を止め、下の箱だけが左へ行く。
+#       どちらに傾けても段はばらけ、もう床からは宙のスイッチに届かない。右へ傾けたあとは、右の壁に立てる。
+# やる: 箱の上から > に触れる。上の箱は 0 を押して穴へ行き、下の箱は段の前に残る。
+#       右の壁に立ち、壁から左上へ跳んで > と < を続けて通る。> が切れて < が入り、左へ傾く。
+#       下の箱が左の通路を滑って 1 を押す。左へ傾いたまま塊の右の面を上り、扉を抜けて G へ。
+# 素直な手: G は左にあるので、箱の上から < に触れる。下の箱は 1 を押す。上の箱は張り出しに残って 0 を押せない（R でやり直す）。
+#           右の壁から低く跳ぶと > だけが切れ、平らに戻って床へ下りる。床からは < に届かない（R でやり直す）。
+# トゲ: 右の通路の口と、左の通路の床。どちらも箱だけを通し、プレイヤーが自分で 0 や 1 を押しに入る道をふさぐ。
+#       右の壁の上のほうに1マスのくぼみ。星のくぼみへ上る線を決める。
+# 星: (11, 11)。右の壁の上の端のくぼみ。右へ傾いて壁を上り、すぐ下のトゲのくぼみをかすめて跳び込む。
+#     トゲの当たりを0.1マス広げると届かない（下の star risk）。取ったら壁を下り、> と < を通る高さから跳び直す。寄り道は1.3秒。
+
+MAP = '''
+#####################
+#  ba      *#########
+# Gba     X##########
+#####     ###########
+#####     ###########
+#####     ###########
+##### < > ###########
+#####     ###########
+#####     ###########
+#####     ###########
+#####   B       X 0 #
+#1XX    B     S#### #
+#####################'''
+
+t = stage('4-30', MAP, '> 0 > < 1', dead_ok=True, each=False)   # 要るものは下で見る
+
+
+def needed_each(name, text, want):
+    """スイッチ・ボタン・箱を1個ずつ外して解く。want は (x, y) → True（要る）か False（おとり）。
+    要るものは外すと解けず、おとりは外しても解けること"""
+    notes = []
+    ok = True
+    for (x, y, c, sol) in search.drop_each(text):
+        need = want.get((x, y), True)
+        good = (sol is None) if need else (sol is not None)
+        notes.append('%s(%d,%d) %s%s' % (c, x, y, 'needed' if need else 'decoy', '' if good else ' NG'))
+        ok &= good
+    print('    %-58s %s  %s' % (name + ': drop each', ', '.join(notes), 'ok' if ok else 'NG'))
+    stagekit.results.append(ok)
+
+
+needed_each('4-30', t, {})
+star_needs('4-30', t, {'no >': [(8, 6, ' ')]})
+
+
+def star_risk(name, text, fat):
+    """星へ行く道がトゲの近くを通ること。トゲの当たりを fat にすると、星に触れて生きている手が無い"""
+    rows = text.strip('\n').split('\n')
+    H = len(rows)
+    cells = [(x, H - 1 - r) for r, line in enumerate(rows) for x, c in enumerate(line) if c == '*']
+    base, thin = sim.P.step, sim.SPIKE_HALF
+    hit = []
+
+    def step(s):
+        base(s)
+        if not s.dead and any(stagekit.star_hit(s.pos, c) for c in cells):
+            hit.append(1)
+    sim.P.step, sim.SPIKE_HALF = step, fat
+    try:
+        start = search.settle(sim.P(sim.World(text)))
+        seen, queue, touched = {search.key(start)}, [start], False
+        while queue and not touched:
+            p = queue.pop()
+            for act in search.actions(p):
+                del hit[:]
+                q = search.apply(p, act)
+                if q is None:
+                    continue
+                if hit and not q.dead:
+                    touched = True
+                    break
+                if not q.won and not q.dead and search.key(q) not in seen:
+                    seen.add(search.key(q))
+                    queue.append(q)
+    finally:
+        sim.P.step, sim.SPIKE_HALF = base, thin
+    ok = not touched
+    print('    %-58s %s  %s' % (name + ': star risk', 'spikes %.2f star %s' % (fat, 'touched NG' if touched else 'out of reach'),
+                                'ok' if ok else 'NG'))
+    stagekit.results.append(ok)
+
+
+star_risk('4-30', t, 0.55)
+
+
+def right_first(name, text):
+    """届く状態と手を全部並べて見る。
+    - 2段の箱がそろっているうちに左へ傾けると、その後はどうやってもゴールできない
+    - 右へ傾いたあとで > だけを切って平らに戻すと、その後はどうやってもゴールできない
+    - ゴールに触れるときは、0 と 1 が押されていて、左へ傾いている"""
+    moves = search.explore(text)
+    back, good = {}, set()
+    for p, a, q in moves:
+        if q.won:
+            good.add(search.key(p))
+        else:
+            back.setdefault(search.key(q), set()).add(search.key(p))
+    stack = list(good)
+    while stack:
+        for k in back.get(stack.pop(), ()):
+            if k not in good:
+                good.add(k)
+                stack.append(k)
+
+    def stacked(s):
+        return all(abs(b[0] - 8) < 0.3 for b in s.boxes)
+    wins = [(p, q) for p, a, q in moves if q.won]
+    odd = [q for p, q in wins if not (q.tog.get(0) and q.tog.get(1)) or q.sec[0] >= 0]
+    left = [q for p, a, q in moves if not q.won and stacked(p) and p.sec[0] == 0 and q.sec[0] < 0]
+    flat = [q for p, a, q in moves if not q.won and p.sec[0] > 0 and q.sec[0] == 0]
+    bad = [q for q in left + flat if search.key(q) in good]
+    ok = bool(wins) and not odd and bool(left) and bool(flat) and not bad
+    print('    %-58s %d wins, %s; left first %d, > alone %d, %s  %s' % (
+        name + ': right first, then both at once', len(wins), 'odd win NG' if odd else '0 and 1 pressed, tilted left',
+        len(left), len(flat), 'some still solvable NG' if bad else 'never solvable after', 'ok' if ok else 'NG'))
+    stagekit.results.append(ok)
+
+
+right_first('4-30', t)
 
 finish()
