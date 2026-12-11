@@ -33,6 +33,7 @@
   ワールド3は `world3.py` と `hub_world3.py`。ワールド5は `world5.py` と `hub_world5.py`。共通の部品は `stagekit.py`。
   ワールド4は `world4.py`、`world4_7to10.py`、`hub_world4.py`。`world4.py` は 4-1〜4-6・4-11〜4-26 を書く。
   ファイルの番号は足した順で、画面の番号は遊ぶ順。2026-12-07 に AI の面を途中へ入れたため、ワールド2〜5で違う。対応は `catalog.json` の `name` と `file`。
+  ワールド2は 2026-12-11 に7面を作り直し、ファイル 2-23〜2-29 にした。前のファイルは並びから外して残した。2-30〜2-32 は扉の無い候補。
   AI が作った面の候補は `tools/stage_check/candidates` にある。判定は `docs/design/面の候補.md`。
   外したワールド4の面は `unused_world4.py` と `unused_hub_world4.py` が書く。
 - 画面に言葉を出さない。番号・記号・キーの絵で見せ、記号にしにくい所だけ英語の1語にする。共通の「UI は日本語」より優先する。
@@ -111,7 +112,7 @@
 - マップ部屋の扉は、手前の2面のどちらかをクリアしないと開かない。確認で付けた記録を消し忘れると、開いて見える。
 - 関所が開く演出を見るには、ワールドの面をちょうど半分より1つ少なくクリアした記録にする。
   `JustClearedStage` に残りの1面の `stageNumber` を入れ、`JustClearedFirstTime = true` にする。その面の記録も付けて部屋へ移る。
-  `stageNumber` は全ワールド通しの番号（ワールド2は 11〜29）で、面の番号ではない。演出は約4秒で、スクリーンショット1枚に5秒かかる。
+  `stageNumber` は全ワールド通しの番号（ワールド2は 11〜32）で、面の番号ではない。演出は約4秒で、スクリーンショット1枚に5秒かかる。
   `Time.timeScale` を 0.08 にし、`RuntimeMapLoader.Instance.LoadStage` で部屋を読み直すと撮れる。場面を読み直すと `timeScale` は1に戻る。
 - 再生中にマップを書き換えても、Editor は古いマップのまま動く。再生を止めて `unity-compile` で読み込み直す。
 - マップ部屋を初めの場所から確かめるには、先に `StageManager.HubReturnStage = 0` を入れる。その後で `GoToHub` を呼ぶ。
@@ -152,11 +153,11 @@
 - ビルドが終わったかどうかは `Build` の中のファイルの時刻で見る。コードを変えていないと10秒ほどで終わり、`.data` だけが新しくなる。
 - ブラウザで面を直接開くには、下の呼び出しをコンソールから使う。`window.unityInstance` はページが用意する。
 - キーを読む所は `GameInput` を通す。画面上のボタン（`TouchButton`）も同じ入口に入る。`Input.GetKey` を直接足さない。
-- 使える呼び出しは下のとおり。面の番号はカタログの並び順。ワールド1が 1〜10、2が 11〜29、3が 30〜48、4が 49〜70、5が 71〜92。
+- 使える呼び出しは下のとおり。面の番号はカタログの並び順。ワールド1が 1〜10、2が 11〜32、3が 33〜51、4が 52〜73、5が 74〜95。
 - ブラウザで付いたクリアの記録は IndexedDB に入る。同じ場所の別のページへ移ってから消す。
 
 ```js
-unityInstance.SendMessage('GameManager', 'StartStage', 55);  // 4-7 を開く
+unityInstance.SendMessage('GameManager', 'StartStage', 58);  // 4-7 を開く
 unityInstance.SendMessage('PauseMenu', 'OnHubClick');        // 面からマップ部屋へ
 indexedDB.deleteDatabase('/idbfs');                          // クリアの記録を消す
 ```

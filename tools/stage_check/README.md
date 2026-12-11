@@ -45,6 +45,10 @@ python tools/stage_check/search.py --dead-ends Assets/Maps/World4/4-3.txt
 - この3つは自動探索の手順で触れた順も出す。決めた順と違えば NG になる。
 - `world5.py`・`hub_world4.py`・`hub_world5.py` は終わるまで1〜3分かかる。調べる状態が多い。
 - 扉の名前が重ならない間隔かは `hub_doors.spacing` が見る。扉ごとに要るスイッチの種類は `hub_doors.expect_needs` が見る。
+- 星がゴールより難しいかは2つの道具で見る。どちらも目安で、作者の点とはあまり合わなかった（2026-12-11）。
+  - `star_cost.py` は星に触れてゴールするとスイッチを何回多く切り替えるかをマスごとに出す。
+  - `star_risk.py` は星の道でトゲに当たりうる所がゴールの道より何個多いかを数える。
+- ワールド2の面の下書きは `drafts` に置く。`from w2kit import *` で world2.py の確かめる関数が使える。マップは `Library/stage_check/drafts` に出る。
 - 最後に結果を1行で出すのは、ワールド1・2・3・5の8個と、外したワールド4の2個。`world4_7to10.py` と `hub_world4.py` も出す。
   出るのは `ALL OK` か `SOMETHING FAILED`。
 

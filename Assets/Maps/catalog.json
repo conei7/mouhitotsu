@@ -167,30 +167,19 @@
                     "edited": false
                 },
                 {
-                    "id": "w2_2_7",
+                    "id": "w2_2_23",
                     "name": "2-5",
-                    "file": "World2/2-7.txt",
+                    "file": "World2/2-23.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "傾けた跳びはいつも10マス。着く所から逆に、踏み切る場所を決める",
-                    "edited": false
-                },
-                {
-                    "id": "w2_2_4",
-                    "name": "2-6",
-                    "file": "World2/2-4.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "宙のスイッチに跳びこむと、右の壁まで流される",
+                    "theme": "上の > は、< を打ち消すために使う",
                     "edited": false
                 },
                 {
                     "id": "w2_2_11",
-                    "name": "2-7",
+                    "name": "2-6",
                     "file": "World2/2-11.txt",
                     "map": "",
                     "hint": "",
@@ -201,7 +190,7 @@
                 },
                 {
                     "id": "w2_2_12",
-                    "name": "2-8",
+                    "name": "2-7",
                     "file": "World2/2-12.txt",
                     "map": "",
                     "hint": "",
@@ -212,7 +201,7 @@
                 },
                 {
                     "id": "w2_2_8",
-                    "name": "2-9",
+                    "name": "2-8",
                     "file": "World2/2-8.txt",
                     "map": "",
                     "hint": "",
@@ -222,14 +211,25 @@
                     "edited": false
                 },
                 {
-                    "id": "w2_2_14",
-                    "name": "2-10",
-                    "file": "World2/2-14.txt",
+                    "id": "w2_2_10",
+                    "name": "2-9",
+                    "file": "World2/2-10.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "短くトゲを5回跳ぶか、> で屋根へ回るか",
+                    "theme": "左を1つでは天井止まり。2つで左の壁が床になる",
+                    "edited": false
+                },
+                {
+                    "id": "w2_2_24",
+                    "name": "2-10",
+                    "file": "World2/2-24.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "^ で真横へ落ちる向きは、踏んだときの傾きで決まる",
                     "edited": false
                 },
                 {
@@ -277,58 +277,91 @@
                     "edited": false
                 },
                 {
-                    "id": "w2_2_10",
+                    "id": "w2_2_25",
                     "name": "2-15",
-                    "file": "World2/2-10.txt",
+                    "file": "World2/2-25.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "左を1つでは天井止まり。2つで左の壁が床になる",
+                    "theme": "打ち消し合った > を切ると、< が残る",
                     "edited": false
                 },
                 {
-                    "id": "w2_2_16",
+                    "id": "w2_2_26",
                     "name": "2-16",
-                    "file": "World2/2-16.txt",
+                    "file": "World2/2-26.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "下と横を重ねると、低く遠くへ跳べる",
+                    "theme": "下を足すと、右へ落ちる線が急になる",
                     "edited": false
                 },
                 {
-                    "id": "w2_2_17",
+                    "id": "w2_2_27",
                     "name": "2-17",
-                    "file": "World2/2-17.txt",
+                    "file": "World2/2-27.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "右・上・上・左と足すと、重力が半回りして天井を歩く",
+                    "theme": "斜めの重力で、角の手前で次を足して部屋を回る",
                     "edited": false
                 },
                 {
-                    "id": "w2_2_19",
+                    "id": "w2_2_28",
                     "name": "2-18",
-                    "file": "World2/2-19.txt",
+                    "file": "World2/2-28.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "宙の > で右を重ねて、狭い縦穴を低く跳ぶ",
+                    "theme": "落とされたスイッチも数に入れて、煙突の錠を開ける",
                     "edited": false
                 },
                 {
-                    "id": "w2_2_21",
+                    "id": "w2_2_29",
                     "name": "2-19",
-                    "file": "World2/2-21.txt",
+                    "file": "World2/2-29.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "右2つで23マス飛び、3つめの谷の前で1つ外す",
+                    "theme": "< は踏む時で意味が変わる",
+                    "edited": false
+                },
+                {
+                    "id": "w2_2_30",
+                    "name": "2-20",
+                    "file": "World2/2-30.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "> を先に入れてから v を重ねる",
+                    "edited": false
+                },
+                {
+                    "id": "w2_2_31",
+                    "name": "2-21",
+                    "file": "World2/2-31.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "右2つは低い天井の下を遠くへ、右1つは壁を高く跳ぶ",
+                    "edited": false
+                },
+                {
+                    "id": "w2_2_32",
+                    "name": "2-22",
+                    "file": "World2/2-32.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "宙の ^ に入る場所で、壁のどちら側へ曲がるかが変わる",
                     "edited": false
                 }
             ]
