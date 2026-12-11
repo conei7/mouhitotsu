@@ -6,6 +6,7 @@ GitHub Pages（`gh-pages` ブランチ）に置くページの元。`bash tools/
 |---|---|---|
 | `index.html` | https://conei7.github.io/mouhitotsu/ | ゲームのページ |
 | `editor/index.html` | https://conei7.github.io/mouhitotsu/editor/ | マップのエディタ |
+| `review/index.html` | https://mouhitotsu.conei7-finance.workers.dev/review/ | 面の批評の表 |
 
 ## エディタ
 
@@ -98,14 +99,41 @@ GitHub Pages（`gh-pages` ブランチ）に置くページの元。`bash tools/
 保存は commit になる。その後は `git pull` して、上の手順の2から進める。
 家のサーバーとは別の場所に入るので、両方で直したときは `pull` と `push` で合わせる。
 
+## 面の批評の表
+
+作者が面を遊んで、面ごとに ○× と判定とひとことを入れる表。`docs/design/面の批評シート.md` の右の6列と同じ項目。
+md の表に手で書くのは大変だと作者に言われて作った（2026-12-11）。
+
+- https://mouhitotsu.conei7-finance.workers.dev/review/ か、家のサーバーの `/review/` で開く。GitHub Pages では保存先が無いので使えない。
+- ワールドごとに面が並ぶ。広い画面では1面1行の表、スマホでは面ごとのカードになる。
+- 「遊ぶ」はゲームを別のタブで開き、その面から始める。そのタブが開いていれば、読み直さずにその面へ移る。
+- ゲームの側では面の一覧から入ったことになる。クリアすると一覧へ戻り、次の面が選ばれている。
+- 入れたら1.5秒ほどで家のサーバーの `review.json` に入る。送れなかった分は端末に残り、次に開いたときに送る。
+- 送るときはサーバーの今の中身に、手元で変えた面だけを重ねる。ほかの端末で入れた面は消さない。
+- `review.json` は面ではないので、`sbc_sync.py` の `pull` と `push` は触らない。
+- こちらでは `python tools/web/review_sheet.py` で読み、批評シートの表へ書き写す。`--show` を付けると出すだけ。
+
 ## ゲームのページ
 
 - 画面に合わせて 16:9 で表示する。
 - スマホやタブレットでは、画面上のボタンを出す。PC で試すときは URL に `?touch=1` を付ける。
 - `?live=1` を付けると、GitHub にある最新のマップを読んでから始める。
+- `?stage=55` を付けると、その面を一覧から入ったことにして始める。番号は面の一覧の通し番号。
 - ほかのページから `postMessage` で面を受け取る。形は `index.html` の初めに書いてある。
 
 ## 手元で開く
+
+家のサーバーと同じ形で、ゲーム・エディタ・批評の表を保存も含めて手元で開ける。家のサーバーには触らない。
+`.claude/launch.json` の `web-local` で開く。
+Bash からは次を動かし、`http://localhost:8795/review/` を開く。
+
+```
+python tools/web/local_server.py
+```
+
+ページは `tools/web` と `Builds/WebGL` から写す。保存は `Library/web_local/data` に入る。マップは初めの1回だけ `Assets/Maps` から写す。
+
+前の手順も残しておく。
 
 ```
 cp tools/web/index.html Builds/WebGL/index.html

@@ -190,6 +190,28 @@ public class GameManager : MonoBehaviour
     }
 
     /// <summary>
+    /// 面の一覧から入ったことにして面を始める。クリアすると一覧へ戻る。
+    /// ブラウザの批評の表（tools/web/review）の「遊ぶ」が呼ぶ。場面の切り替えが終わるまで待ってから入る。
+    /// 呼び方: SendMessage('GameManager', 'StartStageFromList', 55)
+    /// </summary>
+    public void StartStageFromList(int stageNumber)
+    {
+        StopCoroutine(nameof(StartFromListWhenFree));
+        StartCoroutine(nameof(StartFromListWhenFree), stageNumber);
+    }
+
+    private IEnumerator StartFromListWhenFree(int stageNumber)
+    {
+        while (SceneFlow.IsBusy || StageDatabase.Instance == null) yield return null;
+        StageData stage = StageDatabase.Instance.GetBuiltInStages().Find(s => s.stageNumber == stageNumber);
+        if (stage == null) yield break;
+        isGameOver = false;
+        StageManager.IsWebTestPlay = false;
+        StageSelectUI.Remember(stage.id);
+        StageManager.GoToStageFromList(stage);
+    }
+
+    /// <summary>
     /// ブラウザのエディタから、マップを1面だけ受け取って遊ぶ。json は StageJson の形（map にマップの文字）。
     /// クリアすると同じ面を初めからやり直す。呼び方: SendMessage('GameManager', 'PlayMapJson', json)
     /// </summary>

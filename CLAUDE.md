@@ -23,6 +23,8 @@
 - マップ: `Assets/Maps/World<番号>`。面は `1-3.txt` の形、マップ部屋は `hub.txt`。扉は `Assets/Prefabs/StageDoor.prefab`。
 - ワールド2〜5の後ろにある扉の無い面は、作者が間引く前の候補。関所・クリア・星の数に入らない。扉の数はマップ部屋の `D` の数で決まる。理由は `docs/decisions/2026-12-08-扉の無い候補の面.md`。
 - 面ごとのテーマ: `docs/design/面ごとのテーマ.md`。面を直すときの基準。`tools/stage_check/themes.py` が書く。
+- 作者の面の批評は、ブラウザの表（`tools/web/review`）で家のサーバーに入る。公開の URL の `/review/` で開く。
+  `python tools/web/review_sheet.py` で `docs/design/面の批評シート.md` へ写す。理由は `docs/decisions/2026-12-11-面の一覧と批評の表.md`。
 - 取らなくてもよい星（マップの `*`）: `docs/decisions/2026-12-02-取らなくてもよい星.md`。
 - 面の一覧: `Assets/Maps/catalog.json`。ブラウザのエディタ（`tools/web/editor`）が読み書きする。使い方は `tools/web/README.md`。
 - マップを作るスクリプトは `tools/stage_check` にあり、名前がワールドの番号で始まる。

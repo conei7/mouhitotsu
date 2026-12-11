@@ -21,6 +21,9 @@ public class SceneFlow : MonoBehaviour
     private static SceneFlow instance;
     private bool busy;
 
+    /// <summary>場面を切り替えている途中か。途中の Load は無視される</summary>
+    public static bool IsBusy => instance != null && instance.busy;
+
     /// <summary>直前の切り替えが、やり直しのような速い切り替えだったか</summary>
     public static bool LastLoadWasFast { get; private set; }
 

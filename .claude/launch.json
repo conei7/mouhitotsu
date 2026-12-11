@@ -4,8 +4,22 @@
     {
       "name": "webgl-build",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-u", "tools/webgl_serve/serve.py", "Builds/WebGL"],
+      "runtimeArgs": [
+        "-u",
+        "tools/webgl_serve/serve.py",
+        "Builds/WebGL"
+      ],
       "port": 8791
+    },
+    {
+      "name": "web-local",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-u",
+        "tools/web/local_server.py",
+        "8795"
+      ],
+      "port": 8795
     }
   ]
 }

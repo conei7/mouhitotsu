@@ -26,9 +26,16 @@ def norm(t):
     return t.replace('\r', '').rstrip('\n')
 
 
+# 批評の表（tools/web/review）が同じサーバーに置くファイル。面ではないので、pull でも push でも触らない
+NOT_MAPS = ('review.json',)
+
+
 def remote():
     with urllib.request.urlopen(host() + '/api/maps', timeout=30) as r:
-        return json.loads(r.read().decode('utf-8'))
+        out = json.loads(r.read().decode('utf-8'))
+    for n in NOT_MAPS:
+        out.get('files', {}).pop(n, None)
+    return out
 
 
 def local():

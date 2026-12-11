@@ -19,6 +19,9 @@ public class StageSelectUI : MonoBehaviour
     /// <summary>最後にこの一覧から入った面。戻ったときに、その面かその次を選ぶ</summary>
     private static string lastPickedId;
 
+    /// <summary>一覧を通らずに一覧から入ったことにした面（ブラウザの批評の表の「遊ぶ」）。戻ったときに次の面を選ぶ</summary>
+    public static void Remember(string stageId) => lastPickedId = stageId;
+
     private readonly List<Button> buttons = new List<Button>();
     private readonly List<string> ids = new List<string>();
     private ScrollRect scroll;
