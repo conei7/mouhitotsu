@@ -92,7 +92,7 @@ public class ClearScreenUI : MonoBehaviour
     public void OnHubClick()
     {
         AudioManager.Instance?.PlaySelect();
-        StageManager.GoToHub();
+        StageManager.GoBack();
     }
 
     /// <summary>

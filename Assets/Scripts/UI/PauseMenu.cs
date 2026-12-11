@@ -72,7 +72,7 @@ public class PauseMenu : MonoBehaviour
     {
         AudioManager.Instance?.PlaySelect();
         SetPaused(false);
-        StageManager.GoToHub();
+        StageManager.GoBack();
     }
 
     public void OnTitleClick()

@@ -107,6 +107,28 @@ public static class StageManager
         GoToHub(CurrentWorld);
     }
 
+    /// <summary>
+    /// 面の一覧（StageSelectScene）から入った面かどうか。クリアしたときやポーズの戻るで、マップ部屋でなく一覧へ戻る。
+    /// 扉やタイトルの ▶ から入ったときは false にする（2026-12-11 に作者に頼まれた。通しで確かめるのが大変だった）
+    /// </summary>
+    public static bool FromList { get; private set; }
+
+    /// <summary>一覧から面に入る。クリアすると一覧へ戻る</summary>
+    public static void GoToStageFromList(StageData stageData)
+    {
+        GoToStage(stageData);
+        FromList = true;
+    }
+
+    /// <summary>面から戻る先。一覧から入った面なら一覧、ほかはマップ部屋</summary>
+    public static void GoBack()
+    {
+        if (FromList) SceneFlow.Load(STAGE_LIST_SCENE);
+        else GoToHub();
+    }
+
+    public const string STAGE_LIST_SCENE = "StageSelectScene";
+
     private const string LAST_WORLD_KEY = "LastWorld";
 
     /// <summary>
@@ -127,6 +149,7 @@ public static class StageManager
     /// </summary>
     public static void GoToHub(int world)
     {
+        FromList = false;
         StageData hub = StageDatabase.Instance != null ? StageDatabase.Instance.GetHubStage(world) : null;
         if (hub == null && world != 1 && StageDatabase.Instance != null)
         {
@@ -135,7 +158,7 @@ public static class StageManager
         }
         if (hub == null)
         {
-            SceneFlow.Load("StageSelectScene");
+            SceneFlow.Load(STAGE_LIST_SCENE);
             return;
         }
 
@@ -356,6 +379,7 @@ public static class StageManager
     /// </summary>
     public static void GoToStage(StageData stageData)
     {
+        FromList = false;
         // マップ部屋から面に入るときは、部屋の仕掛けの状態を覚えておく。同じ扉へ戻ったときに戻す
         if (IsInHub && stageData.isBuiltIn) HubMemory.Remember(CurrentStageData.world, stageData.stageNumber);
         CurrentStageId = stageData.id;

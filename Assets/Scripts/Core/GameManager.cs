@@ -156,6 +156,7 @@ public class GameManager : MonoBehaviour
         // 読み込み直した後の OnSceneLoaded で戻る
         if (StageManager.IsWebTestPlay) StageManager.RetryCurrentStage();
         else if (StageManager.IsEditorTestPlay) SceneFlow.Load(editorSceneName);
+        else if (StageManager.FromList) StageManager.GoBack();
         else if (StageManager.ReturnsToHubOnClear) StageManager.GoToHub();
         else SceneFlow.Load(clearSceneName);
     }
