@@ -1,5 +1,5 @@
 # 作者がブラウザの批評の表（tools/web/review）で入れた中身を、家のサーバーから読む。
-# docs/design/面の批評シート.md の表の右の5列（総合・星・難しさ・似てる・ひとこと）へ書き写す。
+# docs/design/面の批評シート.md の表の右の5列（マップ・星・難しさ・似てる・ひとこと）へ書き写す。
 # 使い方（プロジェクトのフォルダで）:
 #   python tools/web/review_sheet.py          入れた中身を出して、シートへ書き写す
 #   python tools/web/review_sheet.py --show   出すだけ。シートは変えない
@@ -59,7 +59,7 @@ def main():
     for line in text.split('\n'):
         m = re.match(r'^\| (\d-\d+)(（扉なし）)? \|', line)
         cols = line.split('|')
-        # | 面 | テーマ | 跳ぶ | 戻り | 寄り道 | 総合 | 星 | 難しさ | 似てる | ひとこと |
+        # | 面 | テーマ | 跳ぶ | 戻り | 寄り道 | マップ | 星 | 難しさ | 似てる | ひとこと |
         if m and len(cols) == 12 and m.group(1) in by_name:
             cols[6:11] = [' %s ' % c if c else '  ' for c in by_name[m.group(1)]]
             line = '|'.join(cols)
