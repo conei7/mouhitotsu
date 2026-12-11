@@ -65,6 +65,12 @@
     .scale:last-child, .head .scales span:last-child { width: 110px; }
     textarea.say { min-height: 32px; height: 32px; }
   }
+  #btnAi { margin-left: 4px; }
+  #ai { position: fixed; inset: 0; background: rgba(5, 7, 16, .85); z-index: 20; display: flex; align-items: center; justify-content: center; padding: 12px; }
+  #ai > div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; width: min(900px, 100%); height: min(86vh, 900px); display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+  #ai textarea { flex: 1; font: 12px/1.4 ui-monospace, Consolas, monospace; resize: none; }
+  #ai .bar { display: flex; gap: 8px; align-items: center; }
+  #ai .bar small { color: var(--dim); flex: 1; }
 </style>
 </head>
 <body>
@@ -72,10 +78,15 @@
   <h1>面の批評</h1>
   <div id="tabs"></div>
   <span id="status">読んでいます</span>
+  <button id="btnAi" title="このワールドの面と批評を、ほかの AI に貼る文にしてコピーする">AI に渡す</button>
 </div>
 <div id="note" hidden></div>
 <div class="head" id="head"><span>面</span><span>テーマ</span><span></span><span class="scales"><span title="星を除いた面の出来">マップ</span><span>星の置き方</span><span>難しさ</span></span><span>似てる</span><span>ひとこと</span></div>
 <div id="rows"></div>
+<div id="ai" hidden><div>
+  <div class="bar"><small>Gemini などに貼る文。出てきた案は Claude に貼って渡す。</small><button id="btnAiCopy">コピー</button><button id="btnAiClose">閉じる</button></div>
+  <textarea id="aiText" readonly></textarea>
+</div></div>
 <script>
 // 作者が面を遊んで、面ごとにマップ・星の置き方・難しさの3段階と、似てる面・ひとことを入れる表。docs/design/面の批評シート.md の右の列と同じ項目。
 // 家のサーバー（tools/web/server）の review.json に入る。押したら2秒ほどで自動で送る。
@@ -119,7 +130,7 @@ async function start() {
   worlds = cat.worlds.map((w, i) => {
     const doors = w.hub && d.files[w.hub] ? (d.files[w.hub].match(/D/g) || []).length : w.stages.length;
     return { index: i + 1, stages: w.stages.map((s, j) => ({ id: s.id, name: s.name, theme: s.theme || '', number: ++number, door: j < doors,
-      star: (d.files[s.file] || '').includes('*') })) };
+      star: (d.files[s.file] || '').includes('*'), map: (d.files[s.file] || '').replace(/\r/g, '').replace(/\n+$/, '') })) };
   });
   review = parseReview(d);
   // 送れなかった分が端末に残っていれば戻す
@@ -255,6 +266,88 @@ function openGame(number) {
 }
 
 window.addEventListener('pagehide', () => { if (dirty.size) keepDraft(); });
+
+// ---------------------------------------------------------------- ほかの AI に渡す文
+// 開いているワールドの面と批評を、1つの文にまとめる。ゲームの決まりは SPECIFICATION.md の要約
+const WORLD_RULES = {
+  1: '仕掛けは無い。歩く・跳ぶ・トゲをよけるだけ。',
+  2: '重力スイッチだけ。後半はパズルを主にしてよい。',
+  3: '重力スイッチとボタン（切り替え壁）。',
+  4: '重力スイッチとボタンと箱。箱を使う面は広くしない。',
+  5: '無重力と、ここまでの全部。無重力の場面を必ず入れる。',
+};
+const GAME_RULES = `## ゲームの決まり
+- 横から見た2Dのパズルアクション。空中操作は無い。跳ぶと決まった線で飛ぶ。
+- 重力スイッチ（^ v < >）を踏むと、その向きの重力が1本足される。もう一度踏むと外れる。
+- 合計の重力 = いつもある下向き1本 + オンのスイッチの合計。合計がゼロなら無重力。
+  - 右を1つ: 右下45°。床と右の壁に立てる。
+  - 上を1つ: 無重力。どの面にも立てる。面から垂直に跳び、次の面までまっすぐ飛ぶ。
+  - 上と右: 右向き。右の壁に立つ。上を2つ: 上向き。天井を歩く。
+- 合計の重力が押しつけている面に立ち、面に沿って歩く。内側の角は乗り移り、外側の角は立てる面なら回り込む。
+- 跳ぶのは重力の逆向き。高さ3.3マス、歩きながらなら6.3マス先まで（ふつうの重力のとき）。傾くと線が変わる。
+- 立ち止まると、跳んだときの線（予告線）が見える。
+- トゲに触れるとすぐ面の初めからやり直し（0.6秒）。
+
+## マップの記号
+# 壁 / S スタート / G ゴール / * 星（取らなくてもクリアできる）/ ^ v < > 重力スイッチ / X トゲ
+B 箱（重力のまま滑ってスイッチやボタンを押す）/ 0〜9 ボタン
+a〜j 閉じた切り替え壁 / k〜t 開いた切り替え壁（k が a と同じ番号）
+T U [ ] 一方通行の足場（T は上、U は下、[ は左、] は右の面だけに立てる）/ 空白 空間
+
+## 面づくりの決まり（作者と決めたもの）
+- 面には素直な手が失敗する所を1つ以上入れる。道が1本で答えが1つの面は作らない。
+- 要るスイッチを、S からゴールへ歩くだけで踏む所に置かない。
+- 星はその面でさせたいことを、ゴールより難しくさせるために置く。面の仕掛けを使わずに取れる星は置かない。
+- 何にも使わない空間を残さない。同じ考えの面を2つ作らない。
+- 一画面の面は幅と高さの合計を36マスまでにする。超えるとカメラがプレイヤーを追う。`;
+
+function aiText() {
+  const w = worlds[current - 1];
+  const star = v => ({ bad: '★', ok: '★★', good: '★★★' })[v] || '-';
+  const level = v => ({ easy: 'やさしい', just: 'ちょうど', hard: 'むずかしい' })[v] || '-';
+  const out = [];
+  out.push(`2D の重力パズルアクション「G(ravity)++」のワールド${w.index}の面を、作者の批評をもとに直したい。直す案を出してほしい。`);
+  out.push('答えは別の AI（Claude）に渡し、Claude が解けるかを計算で確かめてから面を作り直す。マップを丸ごと描き直さなくてよい。描くなら同じ記号で描く。');
+  out.push('');
+  out.push(GAME_RULES);
+  out.push('');
+  out.push(`## ワールド${w.index}で使えるもの`);
+  out.push(WORLD_RULES[w.index] || '');
+  out.push('');
+  out.push('## 作者の評価の見方');
+  out.push('- マップ: 星を除いた面の出来。★1〜3（わるい・ふつう・いい）');
+  out.push('- 星: 星の置き方。★1〜3。星の無い面は -');
+  out.push('- 難しさ: やさしい・ちょうど・むずかしい');
+  out.push('');
+  out.push('## 出してほしいもの');
+  out.push('1. 面ごとに: 何が弱いかを1行。直す案を2〜4行（地形・星の場所・スイッチの置き方）。外したほうがよい面は「外す」と書く。');
+  out.push('2. 星の案は面の仕掛けを使わないと取れない所にする。ゴールより難しくする。寄り道を長くするだけの星にしない。');
+  out.push('3. ワールド全体の並べ方の案（早く出したほうがよい面、似ている面など）。');
+  out.push('4. 作者のひとことに出てくる問いにも答える。');
+  out.push('');
+  out.push(`## 面（${w.stages.length}面。上から遊ぶ順）`);
+  w.stages.forEach(s => {
+    const e = review[s.id] || {};
+    out.push('');
+    out.push(`### ${s.name}${s.door ? '' : '（扉なし。並びから外した候補）'}`);
+    out.push(`テーマ: ${s.theme || '-'}`);
+    out.push(`作者の評価: マップ ${star(e.overall)} / 星 ${s.star ? star(e.star) : '星なし'} / 難しさ ${level(e.difficulty)}` + (e.similar ? ` / 似てる面 ${e.similar}` : ''));
+    if (e.say) out.push(`作者のひとこと: ${e.say.replace(/\s+/g, ' ')}`);
+    out.push('```');
+    out.push(s.map);
+    out.push('```');
+  });
+  return out.join('\n') + '\n';
+}
+$('btnAi').onclick = () => { $('aiText').value = aiText(); $('ai').hidden = false; $('aiText').focus(); $('aiText').select(); };
+$('btnAiClose').onclick = () => { $('ai').hidden = true; };
+$('btnAiCopy').onclick = async () => {
+  const t = $('aiText');
+  try { await navigator.clipboard.writeText(t.value); }
+  catch (e) { t.focus(); t.select(); document.execCommand('copy'); }
+  $('btnAiCopy').textContent = 'コピーした';
+  setTimeout(() => { $('btnAiCopy').textContent = 'コピー'; }, 1500);
+};
 start();
 </script>
 </body>
