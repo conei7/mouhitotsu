@@ -1,5 +1,5 @@
 # 作者がブラウザの批評の表（tools/web/review）で入れた中身を、家のサーバーから読む。
-# docs/design/面の批評シート.md の表の右の6列（気づく・選ぶ・素直・似てる・判定・ひとこと）へ書き写す。
+# docs/design/面の批評シート.md の表の右の5列（総合・星・難しさ・似てる・ひとこと）へ書き写す。
 # 使い方（プロジェクトのフォルダで）:
 #   python tools/web/review_sheet.py          入れた中身を出して、シートへ書き写す
 #   python tools/web/review_sheet.py --show   出すだけ。シートは変えない
@@ -15,8 +15,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sbc_sync  # noqa: E402
 
 SHEET = 'docs/design/面の批評シート.md'
-VERDICT = {'keep': '残す', 'fix': '直す', 'drop': '外す'}
-MARK = {'o': '○', 'x': '×'}
+GRADE = {'bad': 'わるい', 'ok': 'ふつう', 'good': 'いい'}
+DIFFICULTY = {'easy': 'やさしい', 'just': 'ちょうど', 'hard': 'むずかしい'}
 
 
 def fetch():
@@ -36,8 +36,8 @@ def cell(text):
 
 
 def columns(e):
-    return [MARK.get(e.get('notice'), ''), MARK.get(e.get('choice'), ''), MARK.get(e.get('naive'), ''),
-            cell(e.get('similar')), VERDICT.get(e.get('verdict'), ''), cell(e.get('say'))]
+    return [GRADE.get(e.get('overall'), ''), GRADE.get(e.get('star'), ''), DIFFICULTY.get(e.get('difficulty'), ''),
+            cell(e.get('similar')), cell(e.get('say'))]
 
 
 def main():
@@ -48,7 +48,7 @@ def main():
         e = stages[sid]
         name = names.get(sid, sid)
         by_name[name] = columns(e)
-        print('%-6s %s  %s' % (name, ' '.join(c or '-' for c in by_name[name][:5]), by_name[name][5]))
+        print('%-6s %s  %s' % (name, ' '.join(c or '-' for c in by_name[name][:4]), by_name[name][4]))
     if not stages:
         print('まだ何も入っていない')
     if '--show' in sys.argv:
@@ -59,9 +59,9 @@ def main():
     for line in text.split('\n'):
         m = re.match(r'^\| (\d-\d+)(（扉なし）)? \|', line)
         cols = line.split('|')
-        # | 面 | テーマ | 跳ぶ | 戻り | 星 | 気づく | 選ぶ | 素直 | 似てる | 判定 | ひとこと |
-        if m and len(cols) == 13 and m.group(1) in by_name:
-            cols[6:12] = [' %s ' % c if c else '  ' for c in by_name[m.group(1)]]
+        # | 面 | テーマ | 跳ぶ | 戻り | 寄り道 | 総合 | 星 | 難しさ | 似てる | ひとこと |
+        if m and len(cols) == 12 and m.group(1) in by_name:
+            cols[6:11] = [' %s ' % c if c else '  ' for c in by_name[m.group(1)]]
             line = '|'.join(cols)
             written.add(m.group(1))
         out.append(line)

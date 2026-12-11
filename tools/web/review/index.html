@@ -13,8 +13,8 @@
   button, input, textarea { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
   button { cursor: pointer; padding: 6px 10px; white-space: nowrap; touch-action: manipulation; }
   button.on { background: var(--accent); color: #1a1a1a; border-color: var(--accent); font-weight: 600; }
-  button.on.x { background: var(--bad); border-color: var(--bad); }
-  button.on.o { background: var(--good); border-color: var(--good); }
+  button.on.bad { background: var(--bad); border-color: var(--bad); }
+  button.on.good { background: var(--good); border-color: var(--good); }
   input, textarea { padding: 6px 8px; width: 100%; }
   textarea { resize: vertical; min-height: 36px; }
   a { color: var(--accent); }
@@ -29,32 +29,32 @@
   #rows { padding: 8px; display: flex; flex-direction: column; gap: 8px; }
   /* スマホ: 面ごとのカード。広い画面: 1面1行の表 */
   .row { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: grid; gap: 8px;
-    grid-template-columns: auto 1fr; grid-template-areas: "name play" "theme theme" "marks marks" "verdict verdict" "similar similar" "say say"; }
+    grid-template-columns: auto 1fr; grid-template-areas: "name play" "theme theme" "scales scales" "similar similar" "say say"; }
   .row.done { border-color: #3d4a85; }
   .row.nodoor { opacity: .75; }
   .name { grid-area: name; font-weight: 700; font-size: 18px; align-self: center; }
   .name small { font-weight: normal; color: var(--dim); font-size: 12px; margin-left: 6px; }
   .play { grid-area: play; justify-self: end; }
   .theme { grid-area: theme; color: var(--dim); font-size: 13px; }
-  .marks { grid-area: marks; display: flex; flex-wrap: wrap; gap: 6px 14px; }
-  .mark { display: flex; align-items: center; gap: 4px; }
-  .mark > span { font-size: 13px; color: var(--dim); min-width: 3.2em; }
-  .verdict { grid-area: verdict; display: flex; gap: 6px; }
+  .scales { grid-area: scales; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  .scale { display: flex; align-items: center; gap: 4px; }
+  .scale > span { font-size: 13px; color: var(--dim); min-width: 3.6em; }
+  .scale.none > span::after { content: ' 無し'; }
   .similar { grid-area: similar; }
   .say { grid-area: say; }
   .head { display: none; }
-  @media (min-width: 620px) and (max-width: 1099px) {
-    .row { grid-template-columns: 56px 1fr 1fr auto; grid-template-areas: "name theme theme play" "marks marks verdict verdict" "similar say say say"; align-items: center; }
-    .verdict { justify-content: flex-end; }
+  @media (min-width: 620px) and (max-width: 1239px) {
+    .row { grid-template-columns: 56px 1fr 1fr auto; grid-template-areas: "name theme theme play" "scales scales scales scales" "similar say say say"; align-items: center; }
   }
-  @media (min-width: 1100px) {
-    .row, .head { grid-template-columns: 56px minmax(180px, 1.4fr) 56px 270px 170px 100px minmax(160px, 1fr); grid-template-areas: "name theme play marks verdict similar say"; align-items: center; padding: 6px 10px; }
+  @media (min-width: 1240px) {
+    .row, .head { grid-template-columns: 56px minmax(160px, 1.4fr) 56px 640px 100px minmax(140px, 1fr); grid-template-areas: "name theme play scales similar say"; align-items: center; padding: 6px 10px; }
     .head { display: grid; color: var(--dim); font-size: 12px; padding: 0 10px; position: sticky; top: 49px; background: var(--bg); z-index: 4; }
     .name { font-size: 16px; }
-    .marks { flex-wrap: nowrap; gap: 10px; }
-    .mark { width: 82px; }
-    .mark > span { display: none; }
-    .head .marks span { width: 82px; }
+    .scales { flex-wrap: nowrap; gap: 14px; }
+    .scale > span { display: none; }
+    .scale.none { visibility: hidden; }
+    .scale, .head .scales span { width: 196px; flex: none; }
+    .scale:last-child, .head .scales span:last-child { width: 220px; }
     textarea.say { min-height: 32px; height: 32px; }
   }
 </style>
@@ -66,24 +66,25 @@
   <span id="status">読んでいます</span>
 </div>
 <div id="note" hidden></div>
-<div class="head" id="head"><span>面</span><span>テーマ</span><span></span><span class="marks"><span>気づく</span><span>選ぶ</span><span>素直</span></span><span>判定</span><span>似てる</span><span>ひとこと</span></div>
+<div class="head" id="head"><span>面</span><span>テーマ</span><span></span><span class="scales"><span>総合</span><span>星</span><span>難しさ</span></span><span>似てる</span><span>ひとこと</span></div>
 <div id="rows"></div>
 <script>
-// 作者が面を遊んで、面ごとに ○×・判定・ひとことを入れる表。docs/design/面の批評シート.md の右の列と同じ項目。
+// 作者が面を遊んで、面ごとに総合・星・難しさの3段階と、似てる面・ひとことを入れる表。docs/design/面の批評シート.md の右の列と同じ項目。
 // 家のサーバー（tools/web/server）の review.json に入る。押したら2秒ほどで自動で送る。
 // こちらは python tools/web/review_sheet.py で読み、面の批評シート.md の表へ書き写す。
 // 「遊ぶ」はゲームを別のタブで開く。同じタブが開いていれば、読み直さずにその面へ移る。
 // 面は id で覚える。並べ替えても、入れた中身は同じ面に付いたまま。
 const FILE = 'review.json', DRAFT = 'gpp-review-draft-v1', KEY = 'gpp-editor-key';
-const MARKS = [['notice', '気づく', '遊んで「そういうことか」となる所があった'], ['choice', '選ぶ', '道や手順を選ぶ所があった'], ['naive', '素直', '思いついた手で一度やられた']];
-const VERDICTS = [['keep', '残す'], ['fix', '直す'], ['drop', '外す']];
+// 3段階で入れる項目。2026-12-11 に作者が決めた。星は星のある面だけ
+const GRADE = [['bad', 'わるい', 'bad'], ['ok', 'ふつう', ''], ['good', 'いい', 'good']];
+const SCALES = [['overall', '総合', GRADE], ['star', '星', GRADE], ['difficulty', '難しさ', [['easy', 'やさしい', ''], ['just', 'ちょうど', ''], ['hard', 'むずかしい', '']]]];
 const $ = id => document.getElementById(id);
 let worlds = [], review = {}, dirty = new Set(), baseRev = 0, current = 1, timer = 0, saving = false;
 
 function status(text, bad) { $('status').textContent = text; $('status').classList.toggle('bad', !!bad); }
 function note(text) { $('note').hidden = !text; $('note').innerHTML = text || ''; }
 function entry(id) { return review[id] || (review[id] = {}); }
-function filled(e) { return !!(e && (e.notice || e.choice || e.naive || e.verdict || e.similar || e.say)); }
+function filled(e) { return !!(e && (e.overall || e.star || e.difficulty || e.similar || e.say)); }
 
 async function loadMaps() {
   const r = await fetch('../api/maps', { cache: 'no-store' });
@@ -107,7 +108,8 @@ async function start() {
   let number = 0;
   worlds = cat.worlds.map((w, i) => {
     const doors = w.hub && d.files[w.hub] ? (d.files[w.hub].match(/D/g) || []).length : w.stages.length;
-    return { index: i + 1, stages: w.stages.map((s, j) => ({ id: s.id, name: s.name, theme: s.theme || '', number: ++number, door: j < doors })) };
+    return { index: i + 1, stages: w.stages.map((s, j) => ({ id: s.id, name: s.name, theme: s.theme || '', number: ++number, door: j < doors,
+      star: (d.files[s.file] || '').includes('*') })) };
   });
   review = parseReview(d);
   // 送れなかった分が端末に残っていれば戻す
@@ -149,24 +151,20 @@ function row(s) {
   play.title = 'ゲームを別のタブで開いて、この面から始める';
   play.onclick = () => openGame(s.number);
   const theme = document.createElement('div'); theme.className = 'theme'; theme.textContent = s.theme;
-  const marks = document.createElement('div'); marks.className = 'marks';
-  MARKS.forEach(([key, label, help]) => {
-    const m = document.createElement('div'); m.className = 'mark'; m.title = help;
-    const t = document.createElement('span'); t.textContent = label; m.appendChild(t);
-    ['o', 'x'].forEach(v => {
-      const b = document.createElement('button'); b.textContent = v === 'o' ? '○' : '×'; b.className = v;
+  // 同じボタンをもう一度押すと消す
+  const scales = document.createElement('div'); scales.className = 'scales';
+  SCALES.forEach(([key, label, choices]) => {
+    const g = document.createElement('div'); g.className = 'scale';
+    const t = document.createElement('span'); t.textContent = label; g.appendChild(t);
+    if (key === 'star' && !s.star) { g.classList.add('none'); scales.appendChild(g); return; }
+    choices.forEach(([v, text, tone]) => {
+      const b = document.createElement('button'); b.textContent = text; b.dataset.v = v;
+      if (tone) b.classList.add(tone);
       b.classList.toggle('on', e[key] === v);
-      b.onclick = () => { set(s.id, key, entry(s.id)[key] === v ? '' : v); [...m.querySelectorAll('button')].forEach(x => x.classList.toggle('on', entry(s.id)[key] === (x.classList.contains('o') ? 'o' : 'x'))); mark(div, s.id); };
-      m.appendChild(b);
+      b.onclick = () => { set(s.id, key, entry(s.id)[key] === v ? '' : v); g.querySelectorAll('button').forEach(x => x.classList.toggle('on', entry(s.id)[key] === x.dataset.v)); mark(div, s.id); };
+      g.appendChild(b);
     });
-    marks.appendChild(m);
-  });
-  const verdict = document.createElement('div'); verdict.className = 'verdict';
-  VERDICTS.forEach(([v, label]) => {
-    const b = document.createElement('button'); b.textContent = label; b.dataset.v = v;
-    b.classList.toggle('on', e.verdict === v);
-    b.onclick = () => { set(s.id, 'verdict', entry(s.id).verdict === v ? '' : v); [...verdict.children].forEach(x => x.classList.toggle('on', entry(s.id).verdict === x.dataset.v)); mark(div, s.id); };
-    verdict.appendChild(b);
+    scales.appendChild(g);
   });
   const similar = document.createElement('input'); similar.className = 'similar'; similar.placeholder = '似てる面';
   similar.value = e.similar || '';
@@ -174,7 +172,7 @@ function row(s) {
   const say = document.createElement('textarea'); say.className = 'say'; say.placeholder = 'ひとこと'; say.rows = 1;
   say.value = e.say || '';
   say.oninput = () => { set(s.id, 'say', say.value); mark(div, s.id); };
-  [name, theme, play, marks, verdict, similar, say].forEach(x => div.appendChild(x));
+  [name, theme, play, scales, similar, say].forEach(x => div.appendChild(x));
   return div;
 }
 

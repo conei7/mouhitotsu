@@ -101,7 +101,9 @@ GitHub Pages（`gh-pages` ブランチ）に置くページの元。`bash tools/
 
 ## 面の批評の表
 
-作者が面を遊んで、面ごとに ○× と判定とひとことを入れる表。`docs/design/面の批評シート.md` の右の6列と同じ項目。
+作者が面を遊んで書く表。総合・星・難しさを3段階で入れ、似てる面とひとことを書く。
+項目は `docs/design/面の批評シート.md` の右の5列と同じ。
+星は星のある面だけに出す。
 md の表に手で書くのは大変だと作者に言われて作った（2026-12-11）。
 
 - https://mouhitotsu.conei7-finance.workers.dev/review/ か、家のサーバーの `/review/` で開く。GitHub Pages では保存先が無いので使えない。
