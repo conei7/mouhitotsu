@@ -24,8 +24,10 @@
 //   {type:'catalog', catalog:{worlds:[...]}}      面の一覧をまるごと入れ替えてタイトルへ
 //   {type:'touch', on:true}                       画面上のボタンを出す
 //   {type:'mute', on:true}                        音を止める（エディタへ戻っている間）
+//   {type:'stage', number:55}                     面の一覧から入ったことにして、その面を始める（批評の表の「遊ぶ」）
 // エディタの中で開いたとき、タイトルの「マップエディタ」を押すと {type:'editor'} を返す。
 // ?live=1 を付けると、GitHub にある最新のマップを読んでから始める。
+// ?stage=55 を付けると、その面を一覧から入ったことにして始める。番号は面の一覧の通し番号。
 // 家のサーバー（tools/web/server）から開いたときは、いつもサーバーにあるマップで始める。
 var REPO = 'conei7/mouhitotsu', BRANCH = 'main', MAPS = 'Assets/Maps/';
 var canvas = document.getElementById('unity-canvas');
@@ -52,6 +54,7 @@ function handle(msg) {
   else if (msg.type === 'catalog' && msg.catalog) send('ApplyCatalogJson', JSON.stringify(msg.catalog));
   else if (msg.type === 'touch') send('SetTouchControls', msg.on ? 1 : 0);
   else if (msg.type === 'mute') { send('SetMuted', msg.on ? 1 : 0); return; }
+  else if (msg.type === 'stage' && msg.number > 0) send('StartStageFromList', msg.number | 0);
   canvas.focus();
 }
 window.addEventListener('message', function (e) {
@@ -124,8 +127,11 @@ script.onload = function () {
       queue.forEach(function (q) { u.SendMessage('GameManager', q[0], q[1]); });
       queue = [];
       if (window.parent !== window) window.parent.postMessage({ type: 'ready' }, location.origin);
-      if (params.get('embed') !== '1' && params.get('live') !== '1') loadServer().catch(function (e) { document.getElementById('note').textContent = 'サーバーのマップを読めませんでした: ' + e.message; });
-      if (params.get('live') === '1') loadLive().catch(function (e) { document.getElementById('note').textContent = '最新のマップを読めませんでした: ' + e.message; });
+      // 面を始めるのは、サーバーのマップを読んでタイトルへ移った後。移っている間はゲームの側で待つ
+      var startAsked = function () { var n = parseInt(params.get('stage'), 10); if (n > 0) handle({ type: 'stage', number: n }); };
+      if (params.get('embed') !== '1' && params.get('live') !== '1') loadServer().catch(function (e) { document.getElementById('note').textContent = 'サーバーのマップを読めませんでした: ' + e.message; }).then(startAsked);
+      else if (params.get('live') === '1') loadLive().catch(function (e) { document.getElementById('note').textContent = '最新のマップを読めませんでした: ' + e.message; }).then(startAsked);
+      else startAsked();
       canvas.focus();
     })
     .catch(function (e) { document.getElementById('note').textContent = String(e); });

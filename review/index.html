@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>G++ 面の批評</title>
+<style>
+  :root { --bg: #0d1020; --panel: #171c36; --line: #2a3158; --text: #e8ebff; --dim: #8891b8; --accent: #ffd166; --good: #7bd88f; --bad: #ff6b81; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, sans-serif; }
+  body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); -webkit-tap-highlight-color: transparent; }
+  button, input, textarea { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  button { cursor: pointer; padding: 6px 10px; white-space: nowrap; touch-action: manipulation; }
+  button.on { background: var(--accent); color: #1a1a1a; border-color: var(--accent); font-weight: 600; }
+  button.on.x { background: var(--bad); border-color: var(--bad); }
+  button.on.o { background: var(--good); border-color: var(--good); }
+  input, textarea { padding: 6px 8px; width: 100%; }
+  textarea { resize: vertical; min-height: 36px; }
+  a { color: var(--accent); }
+  #top { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  #top h1 { font-size: 16px; margin: 0 8px 0 0; }
+  #tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  #tabs small { color: var(--dim); margin-left: 4px; font-weight: normal; }
+  #tabs button.on small { color: #333; }
+  #status { color: var(--dim); font-size: 13px; margin-left: auto; }
+  #status.bad { color: var(--bad); }
+  #note { color: var(--dim); font-size: 13px; padding: 6px 10px; }
+  #rows { padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+  /* スマホ: 面ごとのカード。広い画面: 1面1行の表 */
+  .row { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: grid; gap: 8px;
+    grid-template-columns: auto 1fr; grid-template-areas: "name play" "theme theme" "marks marks" "verdict verdict" "similar similar" "say say"; }
+  .row.done { border-color: #3d4a85; }
+  .row.nodoor { opacity: .75; }
+  .name { grid-area: name; font-weight: 700; font-size: 18px; align-self: center; }
+  .name small { font-weight: normal; color: var(--dim); font-size: 12px; margin-left: 6px; }
+  .play { grid-area: play; justify-self: end; }
+  .theme { grid-area: theme; color: var(--dim); font-size: 13px; }
+  .marks { grid-area: marks; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .mark { display: flex; align-items: center; gap: 4px; }
+  .mark > span { font-size: 13px; color: var(--dim); min-width: 3.2em; }
+  .verdict { grid-area: verdict; display: flex; gap: 6px; }
+  .similar { grid-area: similar; }
+  .say { grid-area: say; }
+  .head { display: none; }
+  @media (min-width: 620px) and (max-width: 1099px) {
+    .row { grid-template-columns: 56px 1fr 1fr auto; grid-template-areas: "name theme theme play" "marks marks verdict verdict" "similar say say say"; align-items: center; }
+    .verdict { justify-content: flex-end; }
+  }
+  @media (min-width: 1100px) {
+    .row, .head { grid-template-columns: 56px minmax(180px, 1.4fr) 56px 270px 170px 100px minmax(160px, 1fr); grid-template-areas: "name theme play marks verdict similar say"; align-items: center; padding: 6px 10px; }
+    .head { display: grid; color: var(--dim); font-size: 12px; padding: 0 10px; position: sticky; top: 49px; background: var(--bg); z-index: 4; }
+    .name { font-size: 16px; }
+    .marks { flex-wrap: nowrap; gap: 10px; }
+    .mark { width: 82px; }
+    .mark > span { display: none; }
+    .head .marks span { width: 82px; }
+    textarea.say { min-height: 32px; height: 32px; }
+  }
+</style>
+</head>
+<body>
+<div id="top">
+  <h1>面の批評</h1>
+  <div id="tabs"></div>
+  <span id="status">読んでいます</span>
+</div>
+<div id="note" hidden></div>
+<div class="head" id="head"><span>面</span><span>テーマ</span><span></span><span class="marks"><span>気づく</span><span>選ぶ</span><span>素直</span></span><span>判定</span><span>似てる</span><span>ひとこと</span></div>
+<div id="rows"></div>
+<script>
+// 作者が面を遊んで、面ごとに ○×・判定・ひとことを入れる表。docs/design/面の批評シート.md の右の列と同じ項目。
+// 家のサーバー（tools/web/server）の review.json に入る。押したら2秒ほどで自動で送る。
+// こちらは python tools/web/review_sheet.py で読み、面の批評シート.md の表へ書き写す。
+// 「遊ぶ」はゲームを別のタブで開く。同じタブが開いていれば、読み直さずにその面へ移る。
+// 面は id で覚える。並べ替えても、入れた中身は同じ面に付いたまま。
+const FILE = 'review.json', DRAFT = 'gpp-review-draft-v1', KEY = 'gpp-editor-key';
+const MARKS = [['notice', '気づく', '遊んで「そういうことか」となる所があった'], ['choice', '選ぶ', '道や手順を選ぶ所があった'], ['naive', '素直', '思いついた手で一度やられた']];
+const VERDICTS = [['keep', '残す'], ['fix', '直す'], ['drop', '外す']];
+const $ = id => document.getElementById(id);
+let worlds = [], review = {}, dirty = new Set(), baseRev = 0, current = 1, timer = 0, saving = false;
+
+function status(text, bad) { $('status').textContent = text; $('status').classList.toggle('bad', !!bad); }
+function note(text) { $('note').hidden = !text; $('note').innerHTML = text || ''; }
+function entry(id) { return review[id] || (review[id] = {}); }
+function filled(e) { return !!(e && (e.notice || e.choice || e.naive || e.verdict || e.similar || e.say)); }
+
+async function loadMaps() {
+  const r = await fetch('../api/maps', { cache: 'no-store' });
+  if (!r.ok) throw new Error('サーバーが ' + r.status + ' を返した');
+  return r.json();
+}
+function parseReview(d) {
+  try { const j = JSON.parse(d.files[FILE] || '{}'); return j.stages || {}; } catch (e) { return {}; }
+}
+
+async function start() {
+  let d;
+  try { d = await loadMaps(); }
+  catch (e) {
+    status('保存先が無い', true);
+    note('この表は家のサーバーか <a href="https://mouhitotsu.conei7-finance.workers.dev/review/">公開の URL</a> で開いてください。');
+    return;
+  }
+  baseRev = d.rev;
+  const cat = JSON.parse(d.files['catalog.json']);
+  let number = 0;
+  worlds = cat.worlds.map((w, i) => {
+    const doors = w.hub && d.files[w.hub] ? (d.files[w.hub].match(/D/g) || []).length : w.stages.length;
+    return { index: i + 1, stages: w.stages.map((s, j) => ({ id: s.id, name: s.name, theme: s.theme || '', number: ++number, door: j < doors })) };
+  });
+  review = parseReview(d);
+  // 送れなかった分が端末に残っていれば戻す
+  try {
+    const draft = JSON.parse(localStorage.getItem(DRAFT) || '{}');
+    Object.keys(draft).forEach(id => { review[id] = draft[id]; dirty.add(id); });
+  } catch (e) { /* 下書きが壊れていたら捨てる */ }
+  current = Number(localStorage.getItem('gpp-review-world')) || 2;
+  if (!worlds[current - 1]) current = 1;
+  tabs(); rows();
+  status(dirty.size ? '送っていない分があります' : '保存済み');
+  if (dirty.size) schedule();
+}
+
+function tabs() {
+  $('tabs').innerHTML = '';
+  worlds.forEach(w => {
+    const b = document.createElement('button');
+    const done = w.stages.filter(s => filled(review[s.id])).length;
+    b.innerHTML = 'ワールド' + w.index + '<small>' + done + '/' + w.stages.length + '</small>';
+    b.classList.toggle('on', w.index === current);
+    b.onclick = () => { current = w.index; localStorage.setItem('gpp-review-world', current); tabs(); rows(); scrollTo(0, 0); };
+    $('tabs').appendChild(b);
+  });
+}
+
+function rows() {
+  const box = $('rows'); box.innerHTML = '';
+  worlds[current - 1].stages.forEach(s => box.appendChild(row(s)));
+}
+
+function row(s) {
+  const e = review[s.id] || {};
+  const div = document.createElement('div');
+  div.className = 'row' + (filled(e) ? ' done' : '') + (s.door ? '' : ' nodoor');
+  const name = document.createElement('div'); name.className = 'name';
+  name.innerHTML = s.name + (s.door ? '' : '<small>扉なし</small>');
+  const play = document.createElement('button'); play.className = 'play'; play.textContent = '遊ぶ';
+  play.title = 'ゲームを別のタブで開いて、この面から始める';
+  play.onclick = () => openGame(s.number);
+  const theme = document.createElement('div'); theme.className = 'theme'; theme.textContent = s.theme;
+  const marks = document.createElement('div'); marks.className = 'marks';
+  MARKS.forEach(([key, label, help]) => {
+    const m = document.createElement('div'); m.className = 'mark'; m.title = help;
+    const t = document.createElement('span'); t.textContent = label; m.appendChild(t);
+    ['o', 'x'].forEach(v => {
+      const b = document.createElement('button'); b.textContent = v === 'o' ? '○' : '×'; b.className = v;
+      b.classList.toggle('on', e[key] === v);
+      b.onclick = () => { set(s.id, key, entry(s.id)[key] === v ? '' : v); [...m.querySelectorAll('button')].forEach(x => x.classList.toggle('on', entry(s.id)[key] === (x.classList.contains('o') ? 'o' : 'x'))); mark(div, s.id); };
+      m.appendChild(b);
+    });
+    marks.appendChild(m);
+  });
+  const verdict = document.createElement('div'); verdict.className = 'verdict';
+  VERDICTS.forEach(([v, label]) => {
+    const b = document.createElement('button'); b.textContent = label; b.dataset.v = v;
+    b.classList.toggle('on', e.verdict === v);
+    b.onclick = () => { set(s.id, 'verdict', entry(s.id).verdict === v ? '' : v); [...verdict.children].forEach(x => x.classList.toggle('on', entry(s.id).verdict === x.dataset.v)); mark(div, s.id); };
+    verdict.appendChild(b);
+  });
+  const similar = document.createElement('input'); similar.className = 'similar'; similar.placeholder = '似てる面';
+  similar.value = e.similar || '';
+  similar.oninput = () => { set(s.id, 'similar', similar.value.trim()); mark(div, s.id); };
+  const say = document.createElement('textarea'); say.className = 'say'; say.placeholder = 'ひとこと'; say.rows = 1;
+  say.value = e.say || '';
+  say.oninput = () => { set(s.id, 'say', say.value); mark(div, s.id); };
+  [name, theme, play, marks, verdict, similar, say].forEach(x => div.appendChild(x));
+  return div;
+}
+
+function mark(div, id) { div.classList.toggle('done', filled(review[id])); }
+
+function set(id, key, value) {
+  const e = entry(id);
+  if (value) e[key] = value; else delete e[key];
+  e.at = new Date().toISOString();
+  dirty.add(id);
+  keepDraft();
+  status('送ります');
+  schedule();
+}
+function keepDraft() {
+  const draft = {}; dirty.forEach(id => { draft[id] = review[id]; });
+  localStorage.setItem(DRAFT, JSON.stringify(draft));
+}
+function schedule() { clearTimeout(timer); timer = setTimeout(save, 1500); }
+
+// サーバーの今の review.json に、手元で変えた面だけを重ねて送る。ほかの端末で入れた面は消さない
+async function save() {
+  if (saving) { schedule(); return; }
+  if (!dirty.size) return;
+  saving = true;
+  const sending = new Set(dirty);
+  try {
+    for (let tries = 0; ; tries++) {
+      const d = await loadMaps();
+      const merged = parseReview(d);
+      sending.forEach(id => { if (filled(review[id])) merged[id] = review[id]; else delete merged[id]; });
+      const headers = { 'Content-Type': 'application/json' };
+      if (localStorage.getItem(KEY)) headers['X-Gpp-Key'] = localStorage.getItem(KEY);
+      const body = JSON.stringify({ base: d.rev, note: 'review', files: [{ path: FILE, content: JSON.stringify({ version: 1, stages: merged }, null, 1) + '\n' }] });
+      const r = await fetch('../api/save', { method: 'POST', headers, body });
+      if (r.status === 409 && tries < 3) continue;
+      const out = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(out.error || r.status);
+      baseRev = out.rev;
+      // 送っている間に変えた面は、次にまた送る
+      sending.forEach(id => { if (JSON.stringify(review[id] || {}) === JSON.stringify(merged[id] || {})) dirty.delete(id); });
+      Object.keys(merged).forEach(id => { if (!dirty.has(id)) review[id] = merged[id]; });
+      keepDraft();
+      status(dirty.size ? '送ります' : '保存済み');
+      tabs();
+      break;
+    }
+  } catch (e) {
+    status('送れませんでした。入れた分は端末に残っています（' + e.message + '）', true);
+  } finally {
+    saving = false;
+    if (dirty.size) schedule();
+  }
+}
+
+// ゲームは別のタブ。同じ名前のタブが開いていて読み込み済みなら、読み直さずにその面へ移る
+function openGame(number) {
+  const w = window.open('', 'gpp-game');
+  if (!w) { location.href = '../?stage=' + number; return; }
+  let ready = false;
+  try { ready = !!w.unityInstance && w.location.pathname.replace(/index\.html$/, '') === new URL('../', location.href).pathname; } catch (e) { ready = false; }
+  if (ready) { w.postMessage({ type: 'stage', number }, location.origin); w.focus(); }
+  else w.location.href = new URL('../?stage=' + number, location.href).href;
+}
+
+window.addEventListener('pagehide', () => { if (dirty.size) keepDraft(); });
+start();
+</script>
+</body>
+</html>
