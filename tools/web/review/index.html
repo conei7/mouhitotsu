@@ -130,7 +130,7 @@ async function start() {
   worlds = cat.worlds.map((w, i) => {
     const doors = w.hub && d.files[w.hub] ? (d.files[w.hub].match(/D/g) || []).length : w.stages.length;
     return { index: i + 1, stages: w.stages.map((s, j) => ({ id: s.id, name: s.name, theme: s.theme || '', number: ++number, door: j < doors,
-      star: (d.files[s.file] || '').includes('*'), map: (d.files[s.file] || '').replace(/\r/g, '').replace(/\n+$/, '') })) };
+      file: s.file, star: (d.files[s.file] || '').includes('*') })) };
   });
   review = parseReview(d);
   // 送れなかった分が端末に残っていれば戻す
@@ -301,6 +301,8 @@ T U [ ] 一方通行の足場（T は上、U は下、[ は左、] は右の面�
 - 何にも使わない空間を残さない。同じ考えの面を2つ作らない。
 - 一画面の面は幅と高さの合計を36マスまでにする。超えるとカメラがプレイヤーを追う。`;
 
+const REPO = 'https://github.com/conei7/mouhitotsu';
+
 function aiText() {
   const w = worlds[current - 1];
   const star = v => ({ bad: '★', ok: '★★', good: '★★★' })[v] || '-';
@@ -310,6 +312,10 @@ function aiText() {
   out.push('答えは別の AI（Claude）に渡し、Claude が解けるかを計算で確かめてから面を作り直す。マップを丸ごと描き直さなくてよい。描くなら同じ記号で描く。');
   out.push('');
   out.push(GAME_RULES);
+  out.push('');
+  out.push('## マップの場所');
+  out.push(`マップは ${REPO} の Assets/Maps にある。面ごとのファイルは下の「マップ:」に書いた。`);
+  out.push('画面の番号（2-3 など）とファイルの名前は合っていない。必ず「マップ:」のファイルを読む。');
   out.push('');
   out.push(`## ワールド${w.index}で使えるもの`);
   out.push(WORLD_RULES[w.index] || '');
@@ -333,9 +339,7 @@ function aiText() {
     out.push(`テーマ: ${s.theme || '-'}`);
     out.push(`作者の評価: マップ ${star(e.overall)} / 星 ${s.star ? star(e.star) : '星なし'} / 難しさ ${level(e.difficulty)}` + (e.similar ? ` / 似てる面 ${e.similar}` : ''));
     if (e.say) out.push(`作者のひとこと: ${e.say.replace(/\s+/g, ' ')}`);
-    out.push('```');
-    out.push(s.map);
-    out.push('```');
+    out.push(`マップ: Assets/Maps/${s.file}`);
   });
   return out.join('\n') + '\n';
 }
