@@ -357,12 +357,14 @@ def _without_mechanics(start, jumps):
     return queue
 
 
-def steps(path, free=2, limit=300):
+def steps(path, free=2, limit=300, partial_ok=False):
     """扉は低い所から順に面へ割り当てる。次の扉へ行くのに、そのワールドの仕掛けを使わせたい（2026-12-09）。
     初めの場所と面から戻った先から行ける「扉と仕掛けの状態の組」を全部集めて、次の2つを確かめる。
     - 歩くだけ（跳ばない・仕掛けに触れない）では、後の扉へ行けない。前の扉へ歩いて戻るのはよい
     - 仕掛けが初めの状態（R を押した後）なら、跳ぶだけでは後の扉へ行けない。初めの free 個の扉は除く
-    傾けたまま跳ぶだけで次の扉へ行ける組は、数だけ出す（傾けたこと自体が仕掛けを使っている）"""
+    傾けたまま跳ぶだけで次の扉へ行ける組は、数だけ出す（傾けたこと自体が仕掛けを使っている）
+    partial_ok=True なら、limit で止まっても NG にしない。箱が多いと状態が増えすぎる部屋に使う。
+    初めの場所と、R の後に各扉の前に立つ状態は、先に確かめるので必ず入る"""
     lines = search.load(path).splitlines()
     names, spots = _places(lines)
     door_count = sum(1 for n in names if n.startswith('door '))
@@ -429,4 +431,4 @@ def steps(path, free=2, limit=300):
         'every later door needs walking off and a jump or a mechanic' if ok else 'NG'))
     if tilted:
         print('  reached by jumping while already tilted: ' + ' '.join(tilted))
-    return ok and not todo
+    return ok and (partial_ok or not todo)
