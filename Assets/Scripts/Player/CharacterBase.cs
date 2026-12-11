@@ -25,6 +25,7 @@ public class CharacterBase : MonoBehaviour
     private TrajectoryPreview[] previews;
     private GameTuning tuning;
     private SurfaceMotor motor;
+    private PhysicsSurfaceWorld surfaces;
     private float half;
 
     private float horizontalInput;
@@ -79,7 +80,8 @@ public class CharacterBase : MonoBehaviour
 
         tuning = GameTuning.Instance;
         half = boxCollider.size.x * Mathf.Abs(transform.lossyScale.x) * 0.5f;
-        motor = new SurfaceMotor(new PhysicsSurfaceWorld(groundLayer), half, tuning);
+        surfaces = new PhysicsSurfaceWorld(groundLayer);
+        motor = new SurfaceMotor(surfaces, half, tuning);
         motor.Reset(transform.position);
     }
 
@@ -275,7 +277,8 @@ public class CharacterBase : MonoBehaviour
         {
             Vector2 up = -gravity.normalized;
             float cos = Mathf.Max(0.3f, Vector2.Dot(motor.Normal, up));
-            target = -up * (half * (1f / cos - 1f));
+            float sink = half * (1f / cos - 1f);
+            target = -up * Mathf.Min(sink, WallRoom(up, rotation, sink));
         }
         visualOffset = Vector2.Lerp(visualOffset, target, 1f - Mathf.Exp(-20f * Time.deltaTime));
 
@@ -291,6 +294,25 @@ public class CharacterBase : MonoBehaviour
         visual.rotation = rotation;
         visual.localScale = scale;
         visual.position = transform.position + (Vector3)(visualOffset + squashOffset);
+    }
+
+    /// <summary>
+    /// 斜めの面では見た目を重力の向きへずらして面に付ける。下り側に壁があると、ずらした見た目が壁にめり込む（2-16 の隅）。
+    /// 下り側の壁にめり込まない所まで、重力の向きへずらせる長さを返す。負なら見た目を持ち上げる
+    /// </summary>
+    private float WallRoom(Vector2 up, Quaternion rotation, float sink)
+    {
+        Vector2 n = motor.Normal;
+        Vector2 downhill = -up - n * Vector2.Dot(-up, n);
+        if (downhill.sqrMagnitude < 0.0001f) return sink;
+        const float skin = 0.02f;
+        if (!surfaces.BoxCast(motor.Position, half - skin, downhill.normalized, sink + 1f, out float hit, out Vector2 wall)) return sink;
+        float cos = Vector2.Dot(wall, up);
+        if (cos < 0.01f) return sink;
+        // 画面に合わせて回した四角が、壁の向きにどれだけ張り出すか
+        Vector2 sx = rotation * Vector3.right, sy = rotation * Vector3.up;
+        float reach = half * (Mathf.Abs(Vector2.Dot(wall, sx)) + Mathf.Abs(Vector2.Dot(wall, sy)));
+        return (Mathf.Max(0f, hit - skin) + half - reach) / cos;
     }
 
     /// <summary>
