@@ -17,7 +17,7 @@ for id in "$@"; do
   u code execute -f tools/stage_check/editor/replay.cs > /tmp/rp_start.txt
   if grep -q "no replay\|no player" /tmp/rp_start.txt; then echo "$id $s: $(grep -o "no replay[^\"]*\|no player" /tmp/rp_start.txt | head -1)"; continue; fi
   r=""
-  for i in $(seq 1 30); do
+  for i in $(seq 1 ${LOOPS:-30}); do
     sleep 4; r=$(u code execute -f tools/stage_check/editor/read_log.cs)
     case "$r" in *GOAL*|*DEAD*|*TIMEOUT*|*"no replay"*) break;; esac
   done
