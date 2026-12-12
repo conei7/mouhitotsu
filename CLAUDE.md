@@ -107,6 +107,7 @@
 - TitleScene から再生する。`StageDatabase` と `GameManager` が TitleScene にあるため。
 - キーボードなしで操作するには `CharacterBase.SetAutomation(move)` を使う。ジャンプは `AutomationJump(diagonal)`。
 - 面を通しで確かめる自動操作は `tools/stage_check/editor` にある。使い方は `tools/stage_check/README.md`。
+- 新しい面をまとめて通すときは `sure_replay.py` で手順を書き、`stage_replay.sh` で再生する。手順が見つからない面は実機で通らないことが多い。
 - マップ部屋の全部の扉に入れるかは `bash tools/stage_check/hub_replay.sh <ワールド> <扉の番号...>` で確かめる。
 - 面に入った直後は、跳ぶ入力の通らないことがある。自動操作の側で、跳べなかったらやり直している。
 - 面をクリアするとマップ部屋へ移る。場面が切り替わっている間は `GoToStage` が効かないので、続けて試すときは2秒ほど待つ。

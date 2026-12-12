@@ -116,7 +116,8 @@ def sure_plan(text, jump_cost=30, limit=60000):
         while heap and len(best) < limit:
             cost, _, trio = heapq.heappop(heap)
             pk = search.key(trio[0])
-            if cost > best.get(pk, 1e18):
+            # ゴールした状態は立っている状態と同じ鍵になる。先に won を見ないと、見つけた手順を捨ててしまう
+            if not trio[0].won and cost > best.get(pk, 1e18):
                 continue
             if trio[0].won:
                 path = []
