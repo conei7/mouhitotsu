@@ -8,6 +8,8 @@ JUMP_H=3.3; T_APEX=0.36; JUMP_D=6.3
 GR=2*JUMP_H/(T_APEX*T_APEX); JUMP=2*JUMP_H/T_APEX; MOVE=JUMP_D/(2*T_APEX)
 ZJUMP=9.0; MINV=3.0; BOOST=1.1; MAXFALL=24.0; CORNER=0.3
 SPIKE_HALF=0.5
+LIP_DEATH=True     # 足場が全部トゲにおおわれた面ならやられる（P.on_covered）。2026-12-13 に足した
+LIP_EDGE=0.03      # 足場と体の重なりがこれより狭いマスは、足場に数えない
 FALL_HALF=0.5       # 落下（_）の当たり判定（FallZone.prefab のコライダー 1）。トゲと同じく触れたら終わり
 SLOW=0.25           # Shift を押している間の歩く速さの倍率（GameTuning.slowMultiplier）
 BOX_HALF=0.5        # 箱は1マスちょうど
@@ -107,6 +109,25 @@ class P:
         if g is None: return r
         t=max(0.0,g-SKIN)
         return (t,neg(d)) if r is None or t<r[0] else r
+    def on_covered(s):
+        """立っている足場が、全部トゲにおおわれた面だけか。トゲの下の床の角に乗ると、体がトゲのマスに入るのに当たらない（2026-12-13、3-5）。
+        CharacterBase.StandingOnSpikes と同じ。足の先のマスの列のうち、体と重なる壁（閉じた切り替え壁も）を見る。箱が1つでもあれば立てる"""
+        if not s.gr: return False
+        n=(int(round(s.n[0])),int(round(s.n[1]))); tg=(n[1],-n[0])
+        d=round(s.pos[0]*n[0]+s.pos[1]*n[1]-HALF-0.5)
+        along=s.pos[0]*tg[0]+s.pos[1]*tg[1]
+        lo,hi=along-HALF+LIP_EDGE,along+HALF-LIP_EDGE
+        closed={(r[0],r[1]) for r in s.wall_rects()}
+        boxes={(round(b[0]),round(b[1])) for b in s.boxes}
+        found=False
+        for k in range(math.floor(lo+0.5),math.floor(hi+0.5)+1):
+            if k+0.5<=lo or k-0.5>=hi: continue
+            c=(n[0]*d+tg[0]*k,n[1]*d+tg[1]*k)
+            if c in boxes: return False
+            if c in s.w.solid or c in closed:
+                if (c[0]+n[0],c[1]+n[1]) not in s.w.spikes: return False
+                found=True
+        return found
     def sup(s,pos,n):
         r=s.cast(pos,neg(n),PROBE); return r is not None and dot(r[1],n)>0.5
     def launch(s,n,walk,diag,g):
@@ -284,6 +305,7 @@ class P:
             for c in list(s.pend):
                 if not s.occupied(c): s.pend.discard(c)
         if any(abs(s.pos[0]-c[0])<HALF+SPIKE_HALF and abs(s.pos[1]-c[1])<HALF+SPIKE_HALF for c in s.w.spikes): s.dead=True
+        if LIP_DEATH and s.w.spikes and s.on_covered(): s.dead=True
         if any(abs(s.pos[0]-c[0])<HALF+FALL_HALF and abs(s.pos[1]-c[1])<HALF+FALL_HALF for c in s.w.falls): s.dead=True
         if s.w.goal and s.touch(s.w.goal): s.won=True
 def solve(name,text,plan,maxt=30,verbose=False):

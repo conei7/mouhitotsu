@@ -203,6 +203,12 @@ public class CharacterBase : MonoBehaviour
         SurfaceMotor.StepEvents events = motor.Step(horizontalInput, slowInput, gravity, dt);
         transform.position = new Vector3(motor.Position.x, motor.Position.y, transform.position.z);
 
+        if (StandingOnSpikes())
+        {
+            Die();
+            return;
+        }
+
         Color dust = VisualTheme.Instance.standableEdge;
         dust.a = 0.7f;
 
@@ -451,6 +457,54 @@ public class CharacterBase : MonoBehaviour
         celebrateTime = Time.time;
         Effects.Ring(goalPosition, VisualTheme.Instance.goal, 12, 6.5f, 0.45f, 0.18f);
         Effects.Ring(goalPosition, VisualTheme.Instance.goal, 20, 11f, 0.6f, 0.12f);
+    }
+
+    private readonly Collider2D[] footHits = new Collider2D[4];
+    private ContactFilter2D footFilter;
+    private bool footFilterReady;
+
+    /// <summary>
+    /// 立っている足場が、全部トゲにおおわれた面だけか。トゲの下の床の角に斜めの重力で乗ると、
+    /// 体がトゲのマスに入るのにトゲの当たりに届かず、止まってしまう（2026-12-13、3-5）。そのときはやられる。
+    /// 足の先のマスの列のうち、体と重なる壁を見る。箱が1つでもあれば立てる。tools/stage_check/stage.py の on_covered と同じ
+    /// </summary>
+    private bool StandingOnSpikes()
+    {
+        if (motor == null || !motor.Grounded) return false;
+        if (!footFilterReady)
+        {
+            footFilter = new ContactFilter2D();
+            footFilter.SetLayerMask(groundLayer);
+            footFilter.useTriggers = false;
+            footFilterReady = true;
+        }
+
+        Vector2Int n = Vector2Int.RoundToInt(motor.Normal);
+        Vector2Int t = new Vector2Int(n.y, -n.x);
+        Vector2 p = motor.Position;
+        int depth = Mathf.RoundToInt(p.x * n.x + p.y * n.y - half - 0.5f);
+        float along = p.x * t.x + p.y * t.y;
+        const float edge = 0.03f;
+        float lo = along - half + edge;
+        float hi = along + half - edge;
+        bool found = false;
+        for (int k = Mathf.FloorToInt(lo + 0.5f); k <= Mathf.FloorToInt(hi + 0.5f); k++)
+        {
+            if (k + 0.5f <= lo || k - 0.5f >= hi) continue;
+            Vector2Int c = n * depth + t * k;
+            int count = Physics2D.OverlapPoint(c, footFilter, footHits);
+            bool solid = false;
+            for (int i = 0; i < count; i++)
+            {
+                if (footHits[i] == null || footHits[i].transform == transform) continue;
+                if (footHits[i].GetComponentInParent<Box>() != null) return false;
+                solid = true;
+            }
+            if (!solid) continue;
+            if (!Spike.At(c + n)) return false;
+            found = true;
+        }
+        return found;
     }
 
     public void ExitGoal()
