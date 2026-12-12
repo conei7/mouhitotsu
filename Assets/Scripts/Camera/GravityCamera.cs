@@ -401,30 +401,33 @@ public class GravityCamera : MonoBehaviour
     }
 
     /// <summary>
-    /// 画面が面の外へはみ出さない位置に直す。面のほうが小さい向きは、まん中に合わせる
+    /// 画面が面の外へはみ出しすぎない位置に直す。画面の右と上の向きごとに、面の端が画面のふちより内に入らない所までにする。
+    /// 傾いていないときは、面の外を映さない。傾いているときは画面の四すみが面の外に出るが、プレイヤーを追える。
+    /// 面のほうが小さい向きは、まん中に合わせる
     /// </summary>
     private Vector2 ClampToRoom(Vector2 target)
     {
         if (cam == null) return target;
 
-        float rad = transform.eulerAngles.z * Mathf.Deg2Rad;
-        float sin = Mathf.Abs(Mathf.Sin(rad));
-        float cos = Mathf.Abs(Mathf.Cos(rad));
+        // 2026-12-13 まで: 傾いた画面を囲む軸に沿った四角で寄せていた。斜めではその四角が面より大きくなり、
+        // カメラが面のまん中へ引っぱられてプレイヤーを追わなかった
+        Vector2 right = GetScreenRight();
+        Vector2 up = GetScreenUp();
         float halfH = cam.orthographicSize;
         float halfW = halfH * cam.aspect;
-        float extentX = halfW * cos + halfH * sin;
-        float extentY = halfW * sin + halfH * cos;
-
         float roomX = roomSize.x * 0.5f + roomPadding;
         float roomY = roomSize.y * 0.5f + roomPadding;
 
-        target.x = roomX <= extentX
-            ? roomCenter.x
-            : Mathf.Clamp(target.x, roomCenter.x - roomX + extentX, roomCenter.x + roomX - extentX);
-        target.y = roomY <= extentY
-            ? roomCenter.y
-            : Mathf.Clamp(target.y, roomCenter.y - roomY + extentY, roomCenter.y + roomY - extentY);
-        return target;
+        // 面を画面の右と上の向きへ映したときの、まん中からの長さ
+        float reachX = roomX * Mathf.Abs(right.x) + roomY * Mathf.Abs(right.y);
+        float reachY = roomX * Mathf.Abs(up.x) + roomY * Mathf.Abs(up.y);
+
+        Vector2 offset = target - roomCenter;
+        float x = Vector2.Dot(offset, right);
+        float y = Vector2.Dot(offset, up);
+        x = reachX <= halfW ? 0f : Mathf.Clamp(x, halfW - reachX, reachX - halfW);
+        y = reachY <= halfH ? 0f : Mathf.Clamp(y, halfH - reachY, reachY - halfH);
+        return roomCenter + right * x + up * y;
     }
 
     /// <summary>
