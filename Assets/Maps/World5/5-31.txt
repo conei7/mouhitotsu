@@ -1,10 +1,10 @@
 ####################
-#  0  X        k   #
+#   0 X        k   #
 #     X        k   #
 #XX   X        k   #
 #*    X        X   #
-#XX a X        X   #
-#     X        X  X#
+#    aX        X   #
+#XX   X        X  X#
 #     X        X  X#
 #     X        X  X#
 #     X      0 X  X#
