@@ -1,0 +1,13 @@
+#############################
+#   XXXXXXaXXXXXlXXXXXkXXXXX#
+#        0a    1l    0k     #
+#         a     l     k     #
+#         a     l     k     #
+#  >      a     l    *k     #
+#         a     l    Xk    G#
+# S#      a     l    Xk     #
+####      a     l    Xk     #
+####      a     l    Xk     #
+####     1a     l    Xk     #
+####XXXXXXXXXXXXXXXXXXXXXXXX#
+#############################

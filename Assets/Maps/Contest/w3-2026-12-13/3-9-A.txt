@@ -1,0 +1,12 @@
+########################
+#                    aG#
+#         0>       *  kX
+#         ##          kX
+#         Xa          kX
+#         aa          XX
+#         aa          XX
+#> S0     aa          XX
+####      aa          XX
+####      aa          XX
+####XXXXXXXXXXXXXXXXXXXX
+########################

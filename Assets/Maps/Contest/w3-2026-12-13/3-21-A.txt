@@ -1,0 +1,17 @@
+#############################
+#   XXXXXXXXXXXXXXXXXXXXXXXX#
+#         k     b     a     #
+#         k     b     a     #
+# G       k  0  b     a     #
+#########################  ##
+#        1b    0k    1l     #
+#         b     k     l     #
+#         b     k     l *   #
+#  >      b     k     l     #
+#         b     k    Xl     #
+# S#      b     k    Xl    1#
+####      b     k    Xl     #
+####      b     k    Xl    0#
+####     0b     k    Xl     #
+####XXXXXXXXXXXXXXXXXXXXXXXX#
+#############################
