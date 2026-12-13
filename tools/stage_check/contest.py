@@ -161,6 +161,13 @@ def cmd_place(rnd):
     by_stage = {}
     for model, stages in result.items():
         for stage_file, r in stages.items():
+            # 今の面をそのまま残した案は並べない。比べても元の面と同じになる
+            mine = os.path.join(LIB, rnd, model, stage_file + '.txt')
+            now = os.path.join(MAPS, 'World%s' % stage_file[0], stage_file + '.txt')
+            if passed(r) and os.path.exists(now) and io.open(mine, encoding='utf-8').read().replace('\r', '').strip() == \
+                    io.open(now, encoding='utf-8').read().replace('\r', '').strip():
+                print('%s  %s は今の面のまま。並べない' % (model, stage_file))
+                continue
             if passed(r):
                 by_stage.setdefault(stage_file, []).append(model)
     key, maps = {}, {}
