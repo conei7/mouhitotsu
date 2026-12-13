@@ -17,7 +17,7 @@ public static class UiText
     public static string Icon(string name) => $"<sprite=\"UiIcons\" name=\"{name}\" tint=1>";
 
     /// <summary>キーの絵を1つ。四角は文字の外へはみ出して描かれるので、前後に同じだけ空ける</summary>
-    public static string Key(string label) => $"<space=0.3em><mark=#FFFFFF38 padding=\"25,25,4,4\">{label}</mark><space=0.3em>";
+    public static string Key(string label) => $"<space=0.3em><mark=#A9B4FF33 padding=\"22,22,6,6\">{label}</mark><space=0.3em>";
 
     /// <summary>マップ部屋とワールドの扉に出す名前</summary>
     public static string World(int number) => $"World {number}";
