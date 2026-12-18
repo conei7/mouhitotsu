@@ -29,6 +29,9 @@ def one(py, out):
     sys.argv = [world, out]
     g = {'__file__': world, '__name__': '__main__'}
     exec(compile(prefix, world, 'exec'), g)
+    # stars.py の星は今の面の座標なので、作り直した案には足さない。星は案のマップに書いたものだけ（2026-12-19 からは置かない）
+    import stars
+    stars.STARS.clear()
     exec(compile(io.open(py, encoding='utf-8-sig').read(), py, 'exec'), g)
     import stagekit
     allok = all(stagekit.results)
