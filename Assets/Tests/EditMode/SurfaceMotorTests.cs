@@ -207,6 +207,32 @@ public class SurfaceMotorTests
     }
 
     [Test]
+    public void Shiftを押したままのEはゆっくり歩きながら跳ぶのと同じ距離だけ進む()
+    {
+        Steps(50, 0f, Down);
+
+        // Shift を押して E: 左右は押していない
+        float startX = motor.Position.x;
+        motor.QueueJump(1f);
+        bool landed = false;
+        for (int i = 0; i < 500 && !landed; i++) landed = motor.Step(0f, true, Down, Dt).Landed;
+        Assert.IsTrue(landed);
+        float diagonal = motor.Position.x - startX;
+
+        // Shift を押して右を押しながら跳ぶ
+        for (int i = 0; i < 50; i++) motor.Step(0f, true, Down, Dt);
+        startX = motor.Position.x;
+        motor.QueueJump(0f);
+        landed = false;
+        for (int i = 0; i < 500 && !landed; i++) landed = motor.Step(1f, true, Down, Dt).Landed;
+        Assert.IsTrue(landed);
+        float walking = motor.Position.x - startX;
+
+        Assert.AreEqual(walking, diagonal, 0.05f);
+        Assert.Less(diagonal, tuning.jumpDistance * 0.5f, "Shift を押しているのに普通の距離を跳んだ");
+    }
+
+    [Test]
     public void 空中では左右入力が効かない()
     {
         Steps(50, 0f, Down);

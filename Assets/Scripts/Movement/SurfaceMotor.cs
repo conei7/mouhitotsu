@@ -36,6 +36,8 @@ public sealed class SurfaceMotor
     private bool jumpQueued;
     private int jumpTicks;
     private float jumpDiagonal;
+    // このコマで Shift を押しているか。Q / E の跳びもゆっくり歩きながら跳ぶのと同じにする
+    private bool slowNow;
     private int steerTicks;        // その場跳びの直後、左右の入力を受け付ける残りコマ
     private int steerElapsed;      // 跳んでから過ぎたコマ
     private Vector2 steerSide;     // 跳んだときの「横」の向き
@@ -98,6 +100,7 @@ public sealed class SurfaceMotor
         events = default;
         gravity = CleanGravity(gravity);
         float walk = WalkVelocity(move, slow);
+        slowNow = slow;
 
         if (jumpQueued)
         {
@@ -236,7 +239,8 @@ public sealed class SurfaceMotor
     {
         // 重力があるときの Q / E は、その向きへ歩きながら跳ぶのと同じ軌道にする（2026-12-06）。
         // 立ち止まっているときの予告線（向いている側の線）と同じになり、歩きながら跳べる所より遠くへは行かない
-        if (jumpDiagonal != 0f && gravity != Vector2.zero) walk = Mathf.Sign(jumpDiagonal) * tuning.WalkSpeed;
+        // Shift を押していればゆっくり歩きながら跳ぶのと同じ。立ち止まって Shift を押したときの予告線と合わせる（2026-12-18）
+        if (jumpDiagonal != 0f && gravity != Vector2.zero) walk = WalkVelocity(Mathf.Sign(jumpDiagonal), slowNow);
 
         velocity = LaunchVelocity(fromNormal, walk, jumpDiagonal, gravity);
         grounded = false;
