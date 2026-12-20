@@ -175,18 +175,29 @@ def cmd_place(rnd):
                 by_stage.setdefault(stage_file, []).append(model)
     key, maps = {}, {}
     rng = random.Random()
-    for stage_file in sorted(by_stage):
+    # 作り直す前の面の遊ぶ順の名前。一度並べて外した回は、そのときの名前を使う。
+    # 外した後に今の面を別のファイルに入れ替えると、一覧から引けなくなるため（2026-12-21）
+    first = {v['stage']: v['original'] for v in (load(rnd, 'key-first.json') or {}).values()}
+
+    def original_of(stage_file):
+        return first.get(stage_file) or shown.get('World%s/%s.txt' % (stage_file[0], stage_file), stage_file)
+
+    def play_order(stage_file):
+        # ファイルの番号ではなく、今の面の遊ぶ順に並べる（3-27 は遊ぶ順で 3-3 など）
+        return [int(x) for x in original_of(stage_file).split('-')]
+    for stage_file in sorted(by_stage, key=play_order):
         models = by_stage[stage_file]
         rng.shuffle(models)
         w = cat['worlds'][int(stage_file[0]) - 1]
-        original = shown.get('World%s/%s.txt' % (stage_file[0], stage_file), stage_file)
+        original = original_of(stage_file)
         for i, model in enumerate(models):
             letter = 'ABCDEFGH'[i]
             rel = 'Contest/%s/%s-%s.txt' % (rnd, stage_file, letter)
             text = io.open(os.path.join(LIB, rnd, model, stage_file + '.txt'), encoding='utf-8').read()
             if not os.environ.get('DRY'):
                 os.makedirs(os.path.dirname(os.path.join(MAPS, rel)), exist_ok=True)
-                io.open(os.path.join(MAPS, rel), 'w', encoding='utf-8', newline='\n').write(text.replace('\r', '').rstrip('\n') + '\n')
+                # 終わりに改行を付けない。付けるとゲームが空の行を1行足し、面が1マス上にずれる（2026-12-21）
+                io.open(os.path.join(MAPS, rel), 'w', encoding='utf-8', newline='\n').write(text.replace('\r', '').rstrip('\n'))
             maps[rel] = text
             sid = 'cx_%s_%s_%s' % (rnd.replace('-', ''), stage_file.replace('-', '_'), letter)
             name = '%s-%d' % (stage_file[0], len(w['stages']) + 1)
@@ -196,6 +207,8 @@ def cmd_place(rnd):
             print('%s  %s の案%s' % (name, original, letter))
     if not os.environ.get('DRY'):
         save(rnd, 'key.json', key)
+        if not load(rnd, 'key-first.json'):
+            save(rnd, 'key-first.json', key)
     send(sbc_sync, cat, maps)
     print('Editor の「Mouhitotsu/面の一覧を JSON から取り込む」を実行する。作者はエディタの「遊ぶ」か批評の表から遊ぶ')
 
