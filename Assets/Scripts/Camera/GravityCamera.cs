@@ -104,6 +104,19 @@ public class GravityCamera : MonoBehaviour
         current.shakeTime = duration;
     }
 
+    private float punch;
+    private float appliedPunch;
+    private const float PunchDecay = 10f;
+
+    /// <summary>
+    /// 画面を一瞬だけ寄せて、すぐ戻す。amount は寄る割合（0.04 で4%）
+    /// </summary>
+    public static void Punch(float amount)
+    {
+        if (current == null || amount <= 0f) return;
+        current.punch = Mathf.Max(current.punch, amount);
+    }
+
     private void Awake()
     {
         cam = GetComponent<Camera>();
@@ -219,6 +232,10 @@ public class GravityCamera : MonoBehaviour
 
     private void LateUpdate()
     {
+        // 前のコマで寄せた分を外してから、いつもの大きさの計算をする
+        if (cam != null && appliedPunch != 0f) cam.orthographicSize /= 1f - appliedPunch;
+        appliedPunch = 0f;
+
         if (player == null) FindPlayer();
 
         // 外から位置を変えられた分は、追う位置に取り込む
@@ -254,6 +271,14 @@ public class GravityCamera : MonoBehaviour
         }
 
         ApplyShake();
+
+        punch = Mathf.Lerp(punch, 0f, 1f - Mathf.Exp(-PunchDecay * Time.deltaTime));
+        if (punch < 0.001f) punch = 0f;
+        if (cam != null && punch > 0f)
+        {
+            appliedPunch = punch;
+            cam.orthographicSize *= 1f - appliedPunch;
+        }
     }
 
     private void ApplyShake()

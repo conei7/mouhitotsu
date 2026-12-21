@@ -344,6 +344,16 @@ public class RuntimeMapLoader : MonoBehaviour
             }
         }
 
+        // 奥で漂う粒・画面の端の暗がり・一瞬の光（2026-12-22）
+        var atmospherePrefab = Resources.Load<Atmosphere>("Atmosphere");
+        if (atmospherePrefab != null)
+        {
+            Atmosphere atmosphere = Instantiate(atmospherePrefab, objectsContainer);
+            atmosphere.transform.position = Vector3.zero;
+            var room = new Rect(-0.5f * gridSize, -0.5f * gridSize, width * gridSize, height * gridSize);
+            atmosphere.Init(room, Color.Lerp(VisualTheme.Instance.CurrentWall, Color.white, 0.55f));
+        }
+
         // 切替壁グループを一括初期化
         foreach (var container in toggleWallContainers.Values)
         {

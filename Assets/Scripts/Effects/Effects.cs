@@ -19,10 +19,12 @@ public class Effects : MonoBehaviour
         public float size;
         public Color color;
         public bool active;
+        public bool converge;   // 外から中へ寄ってくる粒。遅くならず、出てくるときも薄い
     }
 
     private const string PiecePrefabPath = "EffectPiece";
     private const float Drag = 4f;
+    private const float HitStopScale = 0.02f;
 
     private static Effects instance;
 
@@ -88,6 +90,56 @@ public class Effects : MonoBehaviour
         Instance.StartCoroutine(Instance.PopRoutine(target, amount, time));
     }
 
+    /// <summary>
+    /// 輪の外から中心へ粒を寄せる。ゴールが吸い込んでいるように見せる
+    /// </summary>
+    public static void Converge(Vector2 center, Color color, int count, float radius, float life, float size)
+    {
+        Instance.SpawnConverge(center, color, count, radius, life, size);
+    }
+
+    /// <summary>
+    /// 一瞬だけ時間をほぼ止める。やられた・クリアした瞬間の手応えに使う。
+    /// ポーズ（timeScale 0）や、ほかの止め中には何もしない
+    /// </summary>
+    public static void HitStop(float seconds)
+    {
+        if (seconds <= 0f || Time.timeScale != 1f) return;
+        Instance.StartCoroutine(Instance.HitStopRoutine(seconds));
+    }
+
+    private IEnumerator HitStopRoutine(float seconds)
+    {
+        Time.timeScale = HitStopScale;
+        yield return new WaitForSecondsRealtime(seconds);
+        if (Time.timeScale == HitStopScale) Time.timeScale = 1f;
+    }
+
+    private void SpawnConverge(Vector2 center, Color color, int count, float radius, float life, float size)
+    {
+        if (piecePrefab == null) return;
+        for (int i = 0; i < count; i++)
+        {
+            Piece piece = GetPiece();
+            float angle = Random.Range(0f, Mathf.PI * 2f);
+            Vector2 dir = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+            float r = radius * Random.Range(0.75f, 1.1f);
+            float pieceLife = life * Random.Range(0.8f, 1.1f);
+            piece.velocity = -dir * (r / pieceLife);
+            piece.maxLife = pieceLife;
+            piece.life = pieceLife;
+            piece.size = size * Random.Range(0.6f, 1f);
+            piece.color = color;
+            piece.active = true;
+            piece.converge = true;
+            piece.transform.position = center + dir * r;
+            piece.transform.rotation = Quaternion.Euler(0f, 0f, angle * Mathf.Rad2Deg);
+            piece.transform.localScale = Vector3.one * piece.size;
+            piece.renderer.color = new Color(color.r, color.g, color.b, 0f);
+            piece.transform.gameObject.SetActive(true);
+        }
+    }
+
     private void Spawn(Vector2 position, Color color, int count, float speed, float life, float size,
         Vector2 direction, float spreadDegrees)
     {
@@ -110,6 +162,7 @@ public class Effects : MonoBehaviour
             piece.size = size * Random.Range(0.6f, 1f);
             piece.color = color;
             piece.active = true;
+            piece.converge = false;
 
             piece.transform.position = position;
             piece.transform.rotation = Quaternion.Euler(0f, 0f, Random.Range(0f, 90f));
@@ -134,6 +187,7 @@ public class Effects : MonoBehaviour
             piece.size = size;
             piece.color = color;
             piece.active = true;
+            piece.converge = false;
 
             piece.transform.position = position;
             piece.transform.rotation = Quaternion.Euler(0f, 0f, angle * Mathf.Rad2Deg);
@@ -176,13 +230,22 @@ public class Effects : MonoBehaviour
                 continue;
             }
 
-            piece.velocity *= damping;
-            piece.transform.position += (Vector3)(piece.velocity * dt);
-
             float k = piece.life / piece.maxLife;
-            piece.transform.localScale = Vector3.one * (piece.size * k);
             Color c = piece.color;
-            c.a *= k;
+            if (piece.converge)
+            {
+                // 寄ってくる粒は速さを保ち、出てくるときと着くときに薄くする
+                piece.transform.position += (Vector3)(piece.velocity * dt);
+                piece.transform.localScale = Vector3.one * (piece.size * (0.4f + 0.6f * k));
+                c.a *= Mathf.Sin(Mathf.PI * (1f - k));
+            }
+            else
+            {
+                piece.velocity *= damping;
+                piece.transform.position += (Vector3)(piece.velocity * dt);
+                piece.transform.localScale = Vector3.one * (piece.size * k);
+                c.a *= k;
+            }
             piece.renderer.color = c;
         }
     }

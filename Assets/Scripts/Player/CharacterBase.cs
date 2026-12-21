@@ -93,6 +93,22 @@ public class CharacterBase : MonoBehaviour
     private void Start()
     {
         ApplySkin();
+        // 面に入ったときとやり直したとき、その場でぽんと出てくる（2026-12-22）
+        appearStart = Time.time;
+        Effects.Ring(transform.position, BodyColor, 12, 5f, 0.35f, 0.13f);
+    }
+
+    private float appearStart = -10f;
+    private const float AppearTime = 0.3f;
+
+    /// <summary>出てくるときの大きさ。0 から少し行き過ぎて 1 に戻る</summary>
+    private float AppearScale()
+    {
+        float a = Mathf.Clamp01((Time.time - appearStart) / AppearTime);
+        if (a >= 1f) return 1f;
+        const float c1 = 1.9f, c3 = c1 + 1f;
+        float x = a - 1f;
+        return 1f + c3 * x * x * x + c1 * x * x;
     }
 
     /// <summary>
@@ -291,7 +307,7 @@ public class CharacterBase : MonoBehaviour
         // つぶれ・伸び。つぶれたぶん足元へ寄せて、浮いて見えないようにする
         squash = Mathf.Lerp(squash, 0f, 1f - Mathf.Exp(-12f * Time.deltaTime));
         float stretch = 0.25f * squash;
-        Vector3 scale = visualBaseScale;
+        Vector3 scale = visualBaseScale * AppearScale();
         scale.x *= 1f + stretch;
         scale.y *= 1f - stretch;
         Vector2 screenUp = rotation * Vector3.up;
@@ -520,8 +536,12 @@ public class CharacterBase : MonoBehaviour
         PlayerStats.Add(PlayerStats.Kind.Deaths);
         PlayerStats.Save();
         AudioManager.Instance?.PlayDeath();
-        Effects.Burst(transform.position, BodyColor, 14, 8f, 0.45f, 0.22f);
-        GravityCamera.Shake(0.22f, 0.28f);
+        Effects.Burst(transform.position, BodyColor, 18, 9f, 0.5f, 0.24f);
+        Effects.Ring(transform.position, VisualTheme.Instance.hazard, 14, 7f, 0.4f, 0.14f);
+        GravityCamera.Shake(0.26f, 0.3f);
+        // 当たった瞬間を一瞬止め、赤く光らせる（2026-12-22）
+        Effects.HitStop(GameTuning.Instance.deathHitStop);
+        Atmosphere.Flash(VisualTheme.Instance.hazard, 0.28f, 0.3f);
 
         // テストプレイ中は EditorManager が死亡を検知してリトライする
         if (EditorManager.Instance != null && EditorManager.Instance.IsPlayMode)

@@ -123,6 +123,9 @@ public class GravitySwitch : MonoBehaviour
             AudioManager.Instance?.PlaySwitch(isActive);
             Effects.Pop(transform);
             Effects.Burst(transform.position, VisualTheme.Instance.switchOn, 8, 5f, 0.35f, 0.14f);
+            // 新しい重力の向きへ画面を横切る線を流し、画面を少し寄せる（2026-12-22）
+            if (GravityController.Instance != null) Atmosphere.GravityShift(GravityController.Instance.CombinedGravity);
+            GravityCamera.Punch(GameTuning.Instance.gravityPunch);
         }
     }
 

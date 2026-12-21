@@ -54,6 +54,12 @@ public class GameTuning : ScriptableObject
     public float goalHopHeight = 0.9f;
     [Tooltip("ゴールではねている時間（秒）")]
     public float goalHopTime = 0.34f;
+    [Tooltip("やられた瞬間に時間をほぼ止める長さ（実時間の秒）")]
+    public float deathHitStop = 0.09f;
+    [Tooltip("ゴールに入った瞬間に時間をほぼ止める長さ（実時間の秒）")]
+    public float goalHitStop = 0.06f;
+    [Tooltip("重力が変わったときに画面を寄せる量。0.04 で4%寄る")]
+    [Range(0f, 0.15f)] public float gravityPunch = 0.04f;
 
     [Header("判定")]
     [Tooltip("面との判定に使うすき間")]
