@@ -2,7 +2,8 @@
 # 使い方（プロジェクトのフォルダで）:
 #   python tools/stage_check/contest.py try <節.py>...                  1つずつ確かめる。AI に渡す確かめもこれ
 #   python tools/stage_check/contest.py check <回> <名前>=<フォルダ>...  AI ごとのフォルダの節を全部確かめ、Library/contest/<回> に写す
-#   python tools/stage_check/contest.py place <回>                      通った案を、名前を伏せて扉の無い面に並べ、家のサーバーへ送る
+#   python tools/stage_check/contest.py place <回> [--world <番号>]     通った案を、名前を伏せて扉の無い面に並べ、家のサーバーへ送る
+#                                                                      --world を付けると、案だけの別のワールドに分けて並べる（2026-12-21）
 #   python tools/stage_check/contest.py reveal <回>                     批評の表の点を、どの AI の案かと並べて出す
 #   python tools/stage_check/contest.py remove <回>                     並べた案を面の一覧から外し、家のサーバーへ送る
 # place と remove は DRY=1 を付けると、何も書かずに並べ方だけを出す。
@@ -153,7 +154,7 @@ def send(sbc_sync, cat, maps):
     print('家のサーバーへ送った: %d ファイル、版 %d' % (len(files), out['rev']))
 
 
-def cmd_place(rnd):
+def cmd_place(rnd, world=None):
     result = load(rnd, 'result.json')
     if not result:
         sys.exit('先に check をする')
@@ -188,7 +189,11 @@ def cmd_place(rnd):
     for stage_file in sorted(by_stage, key=play_order):
         models = by_stage[stage_file]
         rng.shuffle(models)
-        w = cat['worlds'][int(stage_file[0]) - 1]
+        # 作者は案を今のワールドに混ぜたくない。--world のときは案だけのワールドに並べる（2026-12-21）
+        wn = world or int(stage_file[0])
+        while len(cat['worlds']) < wn:
+            cat['worlds'].append({'name': 'ワールド%d' % (len(cat['worlds']) + 1), 'hub': '', 'hubMap': '', 'stages': []})
+        w = cat['worlds'][wn - 1]
         original = original_of(stage_file)
         for i, model in enumerate(models):
             letter = 'ABCDEFGH'[i]
@@ -200,7 +205,7 @@ def cmd_place(rnd):
                 io.open(os.path.join(MAPS, rel), 'w', encoding='utf-8', newline='\n').write(text.replace('\r', '').rstrip('\n'))
             maps[rel] = text
             sid = 'cx_%s_%s_%s' % (rnd.replace('-', ''), stage_file.replace('-', '_'), letter)
-            name = '%s-%d' % (stage_file[0], len(w['stages']) + 1)
+            name = '%d-%d' % (wn, len(w['stages']) + 1)
             w['stages'].append({'id': sid, 'name': name, 'file': rel, 'map': '', 'hint': '', 'hintAfterSwitch': False,
                                 'hintUntilOverview': False, 'theme': '%s の作り直し 案%s' % (original, letter), 'edited': False})
             key[sid] = {'model': model, 'stage': stage_file, 'original': original, 'name': name, 'letter': letter}
@@ -235,6 +240,9 @@ def cmd_remove(rnd):
     sbc_sync, rev, cat = server_catalog()
     for w in cat['worlds']:
         w['stages'] = [s for s in w['stages'] if s['id'] not in key]
+    # 案だけのワールドが空になったら、後ろから外す
+    while cat['worlds'] and not cat['worlds'][-1]['stages'] and not cat['worlds'][-1].get('hub'):
+        cat['worlds'].pop()
     send(sbc_sync, cat, {})
     os.replace(os.path.join(LIB, rnd, 'key.json'), os.path.join(LIB, rnd, 'key-removed.json'))
     print('面の一覧から外した。マップは Assets/Maps/Contest/%s に残した。Editor でもう一度取り込む' % rnd)
@@ -251,7 +259,7 @@ if __name__ == '__main__':
     elif a[0] == 'check':
         cmd_check(a[1], a[2:])
     elif a[0] == 'place':
-        cmd_place(a[1])
+        cmd_place(a[1], int(a[a.index('--world') + 1]) if '--world' in a else None)
     elif a[0] == 'reveal':
         cmd_reveal(a[1])
     elif a[0] == 'remove':

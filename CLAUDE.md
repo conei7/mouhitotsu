@@ -38,6 +38,8 @@
   ワールド3は 2026-12-21 に、AI の比べで勝った5案をファイル 3-31〜3-35 として入れた。遊ぶ順の 3-1・3-4・3-6・3-16・3-17。
   AI が作った面の候補は `tools/stage_check/candidates` にある。判定は `docs/design/面の候補.md`。
   同じ面の作り直しをいくつかの AI に頼んで比べる流れは `docs/design/作り直しを比べる.md`。道具は `tools/stage_check/contest.py`。
+  AI の案は今のワールドに混ぜない。案だけのワールドに分ける（2026-12-21 に作者から言われた）。
+  ワールド6は Neon のワールド3の案（作者が置いた）。ワールド4の案は `contest.py place <回> --world 7` でワールド7に並べる。
   外したワールド4の面は `unused_world4.py` と `unused_hub_world4.py` が書く。
 - 画面に言葉を出さない。番号・記号・キーの絵で見せ、記号にしにくい所だけ英語の1語にする。共通の「UI は日本語」より優先する。
 - 書き方は `Assets/Scripts/UI/UiText.cs`。理由と置き換えの表は `docs/decisions/2026-12-02-画面に言葉を出さない.md`。
@@ -162,11 +164,11 @@
 - ビルドが終わったかどうかは `Build` の中のファイルの時刻で見る。コードを変えていないと10秒ほどで終わり、`.data` だけが新しくなる。
 - ブラウザで面を直接開くには、下の呼び出しをコンソールから使う。`window.unityInstance` はページが用意する。
 - キーを読む所は `GameInput` を通す。画面上のボタン（`TouchButton`）も同じ入口に入る。`Input.GetKey` を直接足さない。
-- 使える呼び出しは下のとおり。面の番号はカタログの並び順。ワールド1が 1〜10、2が 11〜32、3が 33〜67、4が 68〜89、5が 90〜111（2026-12-21）。
+- 使える呼び出しは下のとおり。面の番号はカタログの並び順。ワールド1が 1〜10、2が 11〜32、3が 33〜51、4が 52〜73、5が 74〜95、6が 96〜110（2026-12-21）。
 - ブラウザで付いたクリアの記録は IndexedDB に入る。同じ場所の別のページへ移ってから消す。
 
 ```js
-unityInstance.SendMessage('GameManager', 'StartStage', 74);  // 4-7 を開く
+unityInstance.SendMessage('GameManager', 'StartStage', 58);  // 4-7 を開く
 unityInstance.SendMessage('PauseMenu', 'OnHubClick');        // 面からマップ部屋へ
 indexedDB.deleteDatabase('/idbfs');                          // クリアの記録を消す
 ```

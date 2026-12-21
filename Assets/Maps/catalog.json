@@ -579,182 +579,6 @@
                     "hintUntilOverview": false,
                     "theme": "扉を開けて足場も出す双子の塔",
                     "edited": false
-                },
-                {
-                    "id": "cx_w320261219_3_1_A",
-                    "name": "3-20",
-                    "file": "Contest/w3-2026-12-19/3-1-A.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "3-1 の作り直し 案A",
-                    "edited": false
-                },
-                {
-                    "id": "cx_w320261219_3_2_A",
-                    "name": "3-21",
-                    "file": "Contest/w3-2026-12-19/3-2-A.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "3-2 の作り直し 案A",
-                    "edited": false
-                },
-                {
-                    "id": "cx_w320261219_3_27_A",
-                    "name": "3-22",
-                    "file": "Contest/w3-2026-12-19/3-27-A.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "3-3 の作り直し 案A",
-                    "edited": false
-                },
-                {
-                    "id": "cx_w320261219_3_11_A",
-                    "name": "3-23",
-                    "file": "Contest/w3-2026-12-19/3-11-A.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "3-4 の作り直し 案A",
-                    "edited": false
-                },
-                {
-                    "id": "cx_w320261219_3_28_A",
-                    "name": "3-24",
-                    "file": "Contest/w3-2026-12-19/3-28-A.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "3-5 の作り直し 案A",
-                    "edited": false
-                },
-                {
-                    "id": "cx_w320261219_3_12_A",
-                    "name": "3-25",
-                    "file": "Contest/w3-2026-12-19/3-12-A.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "3-6 の作り直し 案A",
-                    "edited": false
-                },
-                {
-                    "id": "cx_w320261219_3_14_A",
-                    "name": "3-26",
-                    "file": "Contest/w3-2026-12-19/3-14-A.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "3-7 の作り直し 案A",
-                    "edited": false
-                },
-                {
-                    "id": "cx_w320261219_3_18_A",
-                    "name": "3-27",
-                    "file": "Contest/w3-2026-12-19/3-18-A.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "3-8 の作り直し 案A",
-                    "edited": false
-                },
-                {
-                    "id": "cx_w320261219_3_4_A",
-                    "name": "3-28",
-                    "file": "Contest/w3-2026-12-19/3-4-A.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "3-9 の作り直し 案A",
-                    "edited": false
-                },
-                {
-                    "id": "cx_w320261219_3_15_A",
-                    "name": "3-29",
-                    "file": "Contest/w3-2026-12-19/3-15-A.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "3-11 の作り直し 案A",
-                    "edited": false
-                },
-                {
-                    "id": "cx_w320261219_3_19_A",
-                    "name": "3-30",
-                    "file": "Contest/w3-2026-12-19/3-19-A.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "3-12 の作り直し 案A",
-                    "edited": false
-                },
-                {
-                    "id": "cx_w320261219_3_16_A",
-                    "name": "3-31",
-                    "file": "Contest/w3-2026-12-19/3-16-A.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "3-13 の作り直し 案A",
-                    "edited": false
-                },
-                {
-                    "id": "cx_w320261219_3_17_A",
-                    "name": "3-32",
-                    "file": "Contest/w3-2026-12-19/3-17-A.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "3-14 の作り直し 案A",
-                    "edited": false
-                },
-                {
-                    "id": "cx_w320261219_3_30_A",
-                    "name": "3-33",
-                    "file": "Contest/w3-2026-12-19/3-30-A.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "3-16 の作り直し 案A",
-                    "edited": false
-                },
-                {
-                    "id": "cx_w320261219_3_21_A",
-                    "name": "3-34",
-                    "file": "Contest/w3-2026-12-19/3-21-A.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "3-18 の作り直し 案A",
-                    "edited": false
-                },
-                {
-                    "id": "cx_w320261219_3_20_A",
-                    "name": "3-35",
-                    "file": "Contest/w3-2026-12-19/3-20-A.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "3-19 の作り直し 案A",
-                    "edited": false
                 }
             ]
         },
@@ -1252,6 +1076,178 @@
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "上を重ねて天井を歩き、下で浮き直す",
+                    "edited": false
+                }
+            ]
+        },
+        {
+            "name": "ワールド6",
+            "hub": "",
+            "hubMap": "",
+            "stages": [
+                {
+                    "id": "w6_6_1",
+                    "name": "6-1",
+                    "file": "World6/6-1.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "[3-1(3-1)] 最初はGの扉aを開けるため先に左の0を押そうと思うが、実は0で閉じる壁kが右の>を塞いでしまうため先に>を取ってから0を押し、邪魔だった壁kを逆に登り壁に変えてGへ上る",
+                    "edited": false
+                },
+                {
+                    "id": "w6_6_2",
+                    "name": "6-2",
+                    "file": "World6/6-2.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "[3-2(3-2)] 最初は上段の0でゴールの扉aを開けてから右の>を取りに行こうと思うが、実はaを開けると空中受け止め壁aも消えて下の安全床を飛び越してトゲに落ちるため、あえて0を押さずに壁aにぶつかって真下へ落ち、底の>で同じ壁aを上って戻ってから最後に0で扉aを開けてGへ上る",
+                    "edited": false
+                },
+                {
+                    "id": "w6_6_3",
+                    "name": "6-3",
+                    "file": "World6/6-3.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "[3-3(3-27)] 最初は0で出る低い天井kは跳びを邪魔する罠だと思うが、実は通常跳びでも>でも中間の小島(1)を飛び越してしまうため、先に0で天井kを出してわざと頭をぶつけて小島へ着地して1で扉bを開け、戻って0で天井kを消してから>の大跳躍で奥のGへ飛ぶ",
+                    "edited": false
+                },
+                {
+                    "id": "w6_6_4",
+                    "name": "6-4",
+                    "file": "World6/6-4.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "[3-4(3-11)] 最初は左の低いトゲ天井(高さ2マス)もvで重くしてくぐればよいと思うが、実はvの跳び高さ(2.27)では高さ2マスのトゲ天井に当たって死ぬため、右の3マス天井はvで1段上へ跳んで0で扉aを開け、左の2マス天井はvを切って>の逆向き跳び(JL、高さ1.19)でさらに低くくぐり抜ける",
+                    "edited": false
+                },
+                {
+                    "id": "w6_6_5",
+                    "name": "6-5",
+                    "file": "World6/6-5.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "[3-5(3-28)] 最初は中央の壁aを開けて右側で<を取ったら左の0で壁を戻そうと思うが、実は壁の左側でaを閉じると右面しか登れない<では上段右のGへ行けないため、まず左面を>で登って1で扉bを開け、aを開けて右側へ渡ってから右側の0でaを閉め直し右面を<で登る",
+                    "edited": false
+                },
+                {
+                    "id": "w6_6_6",
+                    "name": "6-6",
+                    "file": "World6/6-6.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "[3-6(3-12)] 最初は1つめの0で扉aを開けてそのまま右の穴へ降りればよいと思うが、実は下の全面トゲを覆う床も同じaで開いてしまい落ちると死ぬため、扉を抜けた直後の2つめの0で床aを閉め直してから降り、下で1と>を取って右壁を上り、安全な上段で再び0を押して扉aを開けてGへ入る",
+                    "edited": false
+                },
+                {
+                    "id": "w6_6_7",
+                    "name": "6-7",
+                    "file": "World6/6-7.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "[3-7(3-14)] 最初は縦に並ぶ壁aとlをただの仕切り壁だと思うが、実は>で登った先で^を踏んで重力を真右へ変えると縦の壁aとlが床と落とし戸に変わり、先に壁aの下の1で奥の受け止め床lを閉じてから中段の0で足元の床aを開けて真右へ落ち、さらに壁lを上端まで歩いて1で5マスの横トゲ通路を真横に抜けてGへ落ちる",
+                    "edited": false
+                },
+                {
+                    "id": "w6_6_8",
+                    "name": "6-8",
+                    "file": "World6/6-8.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "[3-8(3-18)] 最初は1を押して扉bを開けて>を取ったらそのまま左の0を押してGへ登ろうと思うが、実は1がオンのままだとG前の扉lが閉じており、しかも0を押すと1の部屋への入口kまで閉じてしまうため、>を取った直後に「先に1を押し直してオフにしてから」左へ戻って0を押してGへ登る",
+                    "edited": false
+                },
+                {
+                    "id": "w6_6_9",
+                    "name": "6-9",
+                    "file": "World6/6-9.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "[3-9(3-4)] 最初は0を押して上段のG前の扉aを開けてから登ろうと思うが、実は0を押すと上段の1へ登る壁a自体が消えてしまい、もう一方の登り壁kの前も扉bで塞がれているため、まず0を押さずに壁aを登って1で扉bを開け、降りてから0で扉aを開けると同時に現れた壁kをbの奥から登ってGへ入る",
+                    "edited": false
+                },
+                {
+                    "id": "w6_6_10",
+                    "name": "6-10",
+                    "file": "World6/6-10.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "[3-11(3-15)] 最初は2つのvを両方踏んで全部の低い天井をくぐればよいと思うが、実は上の棚の1は通常重力(v0個)でしか届かず、右の2マス天井の0はv2個でしかくぐれず、左のGの3マス天井+3マス穴はv2個では届かず通常重力では頭に当たるためv1個ちょうどに調整して抜ける",
+                    "edited": false
+                },
+                {
+                    "id": "w6_6_11",
+                    "name": "6-11",
+                    "file": "World6/6-11.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "[3-12(3-19)] 最初は開いている左の部屋で<を取って進めばよいと思うが、実は左の部屋の1は右壁の上(>が必要)にあり、右の部屋のGは左壁の上(<が必要)にあるため、まず右の部屋で>を取り、左の部屋へ戻って>で1を押しつつ<を拾って通常重力に戻り、右の部屋で>だけ切って<を発動させてGへ登る",
+                    "edited": false
+                },
+                {
+                    "id": "w6_6_12",
+                    "name": "6-12",
+                    "file": "World6/6-12.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "[3-13(3-16)] 最初は3階で0を押して床aを抜いて2階へ落ちたらすぐ左の1で床bを抜いて1階のGへ降りればよいと思うが、実は3階で0を押したせいで1階の谷の上の低い天井kが閉じており>の大跳躍で頭を打って落ちるため、2階に降りたら1を押す前に右の0を押し直して天井kを消してから、左の1で床bを抜いて1階へ落ちる",
+                    "edited": false
+                },
+                {
+                    "id": "w6_6_13",
+                    "name": "6-13",
+                    "file": "World6/6-13.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "[3-14(3-17)] 最初は>だけで下段の0へ進もうと思うが、実は>単独だと低いトゲ天井に当たりv単独だと4マスのトゲ穴を越せないため、vと>を重ねて4マス穴を低く抜けて右壁から中段の0で扉aを開け、戻ってvだけ切って>単独で上段の谷を越えてGへ入る",
+                    "edited": false
+                },
+                {
+                    "id": "w6_6_14",
+                    "name": "6-14",
+                    "file": "World6/6-14.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "[3-16(3-30)] 最初は1を押すとGの箱の外蓋lが閉じて邪魔だと思うが、実は1を押さないと右上の0へ登る壁lが出ないため、まず1で壁lを出して右上の0で内蓋aを開け、下に降りて1を押し直し外蓋lを開けてから、壁lを使わず箱自身の左壁を登ってGへ落ちる",
+                    "edited": false
+                },
+                {
+                    "id": "w6_6_15",
+                    "name": "6-15",
+                    "file": "World6/6-15.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "[3-18(3-21)] 最初は0で橋kを出して1を押しに行けばそのままゴールできると思うが、実はゴールへ落ちる穴も同じkで塞がってしまうため、1でbを開けたあと上段へ戻って0を押し直し、橋kを消して穴から落ちる",
                     "edited": false
                 }
             ]
