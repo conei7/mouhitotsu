@@ -1251,6 +1251,112 @@
                     "edited": false
                 }
             ]
+        },
+        {
+            "name": "ワールド7",
+            "hub": "",
+            "hubMap": "",
+            "stages": [
+                {
+                    "id": "cx_w420261221_4_1_A",
+                    "name": "7-1",
+                    "file": "Contest/w4-2026-12-21/4-1-A.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "4-1 の作り直し 案A",
+                    "edited": false
+                },
+                {
+                    "id": "cx_w420261221_4_5_A",
+                    "name": "7-2",
+                    "file": "Contest/w4-2026-12-21/4-5-A.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "4-6 の作り直し 案A",
+                    "edited": false
+                },
+                {
+                    "id": "cx_w420261221_4_8_A",
+                    "name": "7-3",
+                    "file": "Contest/w4-2026-12-21/4-8-A.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "4-7 の作り直し 案A",
+                    "edited": false
+                },
+                {
+                    "id": "cx_w420261221_4_13_A",
+                    "name": "7-4",
+                    "file": "Contest/w4-2026-12-21/4-13-A.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "4-8 の作り直し 案A",
+                    "edited": false
+                },
+                {
+                    "id": "cx_w420261221_4_16_A",
+                    "name": "7-5",
+                    "file": "Contest/w4-2026-12-21/4-16-A.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "4-9 の作り直し 案A",
+                    "edited": false
+                },
+                {
+                    "id": "cx_w420261221_4_12_A",
+                    "name": "7-6",
+                    "file": "Contest/w4-2026-12-21/4-12-A.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "4-11 の作り直し 案A",
+                    "edited": false
+                },
+                {
+                    "id": "cx_w420261221_4_7_A",
+                    "name": "7-7",
+                    "file": "Contest/w4-2026-12-21/4-7-A.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "4-12 の作り直し 案A",
+                    "edited": false
+                },
+                {
+                    "id": "cx_w420261221_4_20_A",
+                    "name": "7-8",
+                    "file": "Contest/w4-2026-12-21/4-20-A.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "4-14 の作り直し 案A",
+                    "edited": false
+                },
+                {
+                    "id": "cx_w420261221_4_10_A",
+                    "name": "7-9",
+                    "file": "Contest/w4-2026-12-21/4-10-A.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "4-15 の作り直し 案A",
+                    "edited": false
+                }
+            ]
         }
     ]
 }
