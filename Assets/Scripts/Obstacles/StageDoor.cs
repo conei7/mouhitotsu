@@ -19,6 +19,10 @@ public class StageDoor : MonoBehaviour
     [SerializeField] private GameObject prompt;
     [Tooltip("画面に対してまっすぐに保つもの（文字など）の親")]
     [SerializeField] private Transform upright;
+    [Tooltip("扉の内側を塗る。閉じた扉は暗く、クリアした扉はゴールの色にする")]
+    [SerializeField] private SpriteRenderer fill;
+    [Tooltip("まだクリアしていない開いた扉の後ろで、ゆっくり明滅する光")]
+    [SerializeField] private SpriteRenderer glow;
 
     private const float LabelDistance = 0.95f;
     private const float CornerLabelDistance = 1.35f;
@@ -208,6 +212,16 @@ public class StageDoor : MonoBehaviour
 
     private void LateUpdate()
     {
+        // まだクリアしていない開いた扉は、後ろの光で次に入る扉だと見せる（2026-12-22）
+        if (glow != null)
+        {
+            bool beckon = !locked && stage != null && (clearMark == null || !clearMark.activeSelf);
+            float k = 0.5f + 0.5f * Mathf.Sin(Time.time * 2.4f + transform.position.x * 0.7f);
+            Color c = VisualTheme.Instance.standableEdge;
+            c.a = beckon ? Mathf.Lerp(0.06f, 0.2f, k) : 0f;
+            glow.color = c;
+        }
+
         // 文字は壁のない側へ出し、画面に対してまっすぐに保つ。「Space」は面の名前のすぐ上に重ねて置く
         Camera cam = Camera.main;
         float angle = cam != null ? cam.transform.eulerAngles.z : 0f;
@@ -268,6 +282,17 @@ public class StageDoor : MonoBehaviour
             Color color = locked ? theme.switchOff : cleared ? theme.goal : theme.standableEdge;
             color.a = locked ? LockedAlpha + 0.2f : chosen ? 1f : 0.6f;
             frame.color = color;
+        }
+
+        if (fill != null)
+        {
+            VisualTheme theme = VisualTheme.Instance;
+            bool cleared = clearMark != null && clearMark.activeSelf;
+            Color inside = locked ? new Color(0f, 0f, 0f, 0.45f)
+                : cleared ? new Color(theme.goal.r, theme.goal.g, theme.goal.b, 0.3f)
+                : new Color(theme.standableEdge.r, theme.standableEdge.g, theme.standableEdge.b, 0.12f);
+            if (chosen && !locked) inside.a += 0.18f;
+            fill.color = inside;
         }
     }
 }

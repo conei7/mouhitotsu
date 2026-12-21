@@ -329,6 +329,7 @@ public class RuntimeMapLoader : MonoBehaviour
         currentSolidCells = solidCells;
         if (currentGate != null) currentGate.Initialize();
         SurfaceHighlighter.Create(objectsContainer, solidCells, gridSize, Vector2.zero);
+        WallShade.Create(objectsContainer, solidCells, width, height, gridSize);
 
         // 背景のマス目。距離をマスで数えられるようにする
         GameObject backdropPrefab = Resources.Load<GameObject>("RoomBackdrop");

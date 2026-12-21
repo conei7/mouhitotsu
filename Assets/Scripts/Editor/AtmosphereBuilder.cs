@@ -1,10 +1,13 @@
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 /// <summary>
 /// 面の演出の部品を組む（2026-12-22）。何度実行しても同じになる。
 ///   Resources/Atmosphere.prefab: 漂う粒・画面の端の暗がり・一瞬の光・重力の線。RuntimeMapLoader が面ごとに置く
 ///   Goal.prefab: 後ろの光（Glow）と、粒を吸い込む GoalAura
+///   StageDoor.prefab: 扉の内側の塗り（Fill）と、まだクリアしていない扉の後ろの光（Glow）
+///   TitleScene: 枠の中で落ちる顔を TitleMotif に渡す
 /// 絵は Assets/Sprites/Effects にある（Python の PIL で作った）。白い四角は Assets/Sprites/WhiteSquare.png
 /// </summary>
 public static class AtmosphereBuilder
@@ -12,6 +15,8 @@ public static class AtmosphereBuilder
     private const string Dir = "Assets/Sprites/Effects/";
     private const string AtmospherePath = "Assets/Resources/Atmosphere.prefab";
     private const string GoalPath = "Assets/Prefabs/Goal.prefab";
+    private const string DoorPath = "Assets/Prefabs/StageDoor.prefab";
+    private const string TitleScenePath = "Assets/Scenes/TitleScene.unity";
 
     // 部屋の地（RoomBackdrop）は -10、壁は 0。粒は地の上・壁の下に出す
     private const int MoteOrder = -5;
@@ -29,6 +34,8 @@ public static class AtmosphereBuilder
 
         BuildAtmosphere(dot, vig, white);
         BuildGoal(dot);
+        BuildDoor(dot, ImportSprite(Dir + "DoorFill.png", 256));
+        WireTitle();
         AssetDatabase.SaveAssets();
         Debug.Log("演出の部品を作った: " + AtmospherePath + " と " + GoalPath);
     }
@@ -98,6 +105,69 @@ public static class AtmosphereBuilder
             dst.CopyFromSerializedProperty(p);
         }
         dst.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static void BuildDoor(Sprite dot, Sprite doorFill)
+    {
+        GameObject door = PrefabUtility.LoadPrefabContents(DoorPath);
+        try
+        {
+            Transform frameT = door.transform.Find("Frame");
+            SpriteRenderer fill = FindOrAdd(door.transform, "Fill", doorFill, 1);
+            SpriteRenderer glow = FindOrAdd(door.transform, "Glow", dot, 1);
+            if (frameT != null)
+            {
+                // 塗りは枠と同じ位置・大きさ・向き
+                fill.transform.localPosition = frameT.localPosition;
+                fill.transform.localRotation = frameT.localRotation;
+                fill.transform.localScale = frameT.localScale;
+            }
+            fill.transform.SetSiblingIndex(frameT != null ? frameT.GetSiblingIndex() : 0);
+            glow.transform.localPosition = frameT != null ? frameT.localPosition : Vector3.zero;
+            glow.transform.localScale = new Vector3(2.4f, 2.4f, 1f);
+            glow.transform.SetAsFirstSibling();
+            glow.sortingOrder = -4;   // 壁（0）の後ろ。部屋の中だけに光が見える
+            glow.color = Color.clear;
+
+            var so = new SerializedObject(door.GetComponent<StageDoor>());
+            so.FindProperty("fill").objectReferenceValue = fill;
+            so.FindProperty("glow").objectReferenceValue = glow;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            PrefabUtility.SaveAsPrefabAsset(door, DoorPath);
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(door);
+        }
+    }
+
+    private static SpriteRenderer FindOrAdd(Transform parent, string name, Sprite sprite, int order)
+    {
+        Transform t = parent.Find(name);
+        SpriteRenderer r = t != null ? t.GetComponent<SpriteRenderer>() : null;
+        if (r == null) r = Child(parent, name, sprite, order, Color.clear);
+        r.sprite = sprite;
+        r.sortingOrder = order;
+        return r;
+    }
+
+    private static void WireTitle()
+    {
+        var scene = EditorSceneManager.GetActiveScene();
+        bool opened = scene.path != TitleScenePath;
+        if (opened)
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            scene = EditorSceneManager.OpenScene(TitleScenePath);
+        }
+        TitleMotif motif = Object.FindObjectOfType<TitleMotif>();
+        GameObject face = GameObject.Find("Canvas/MotifFace");
+        if (motif == null || face == null) return;
+        var so = new SerializedObject(motif);
+        so.FindProperty("face").objectReferenceValue = face.GetComponent<RectTransform>();
+        so.ApplyModifiedPropertiesWithoutUndo();
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
     }
 
     private static void BuildGoal(Sprite dot)

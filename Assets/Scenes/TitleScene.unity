@@ -2926,6 +2926,10 @@ MonoBehaviour:
   interval: 2.2
   turnTime: 0.55
   step: 45
+  face: {fileID: 1620907461}
+  innerHalf: 64
+  fallGravity: 2600
+  landSquash: 0.28
 --- !u!114 &989754027
 MonoBehaviour:
   m_ObjectHideFlags: 0
