@@ -43,6 +43,9 @@ public sealed class SurfaceMotor
     private Vector2 steerSide;     // 跳んだときの「横」の向き
     private int coyoteTicks;
     private Vector2 coyoteNormal = Vector2.up;
+    // 面を離れてから少しの間、その面の向きを覚えておく（MoveAxis で降り直さないため）
+    private Vector2 leftNormal = Vector2.up;
+    private int leftTicks;
     private StepEvents events;
 
     /// <summary>箱の中心。外から書き換えてよい（リトライなど）</summary>
@@ -75,6 +78,7 @@ public sealed class SurfaceMotor
         jumpDiagonal = 0f;
         steerTicks = 0;
         coyoteTicks = 0;
+        leftTicks = 0;
     }
 
     /// <summary>
@@ -119,6 +123,7 @@ public sealed class SurfaceMotor
 
         if (jumpTicks > 0) jumpTicks--;
         if (coyoteTicks > 0) coyoteTicks--;
+        if (leftTicks > 0) leftTicks--;
         return events;
     }
 
@@ -386,11 +391,23 @@ public sealed class SurfaceMotor
             return false;
         }
 
-        if (Standable(hitNormal, gravity))
+        // 離れたばかりの面に、動かないまま当たったときは降りない。面の端ちょうどで離れると、
+        // 実機の当たり（Physics2D）は角を0.01ほど太く見るので、重力が押しつける向きにまだ元の面が当たる。
+        // そこで降りると、次のコマでまた支えが無くて離れ、同じ所で止まり続ける（2026-12-22、7-2 の縦穴の下をゆっくり歩いたとき）。
+        // 計算（stage.py）は角を太く見ないので、ここへは来ない
+        bool regrab = leftTicks > 0 && travel < RegrabTravel && Vector2.Dot(hitNormal, leftNormal) > 0.5f;
+
+        if (Standable(hitNormal, gravity) && !regrab)
         {
             pos += dir * travel;
             landNormal = hitNormal;
             return true;
+        }
+
+        if (regrab)
+        {
+            pos += dir * travel;
+            return false;
         }
 
         // 立てない面の角に少しだけ引っかかった場合は、横へずらして通す
@@ -445,11 +462,17 @@ public sealed class SurfaceMotor
         events.LandingSpeed = speed;
     }
 
+    // 離れたばかりの面へ降り直さないと見る、動いた長さの上限と、離れてからのコマ数
+    private const float RegrabTravel = 0.005f;
+    private const int RegrabTicks = 3;
+
     private void LeaveSurface(Vector2 leaveVelocity, bool allowCoyote, float dt)
     {
         grounded = false;
         velocity = leaveVelocity;
         events.LeftSurface = true;
+        leftNormal = normal;
+        leftTicks = RegrabTicks + 1;   // このコマの終わりに1つ減る
         if (allowCoyote)
         {
             // このコマの終わりに1つ減るので、1つ多く入れておく

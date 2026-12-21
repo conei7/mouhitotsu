@@ -44,7 +44,33 @@ public class Box : MonoBehaviour
         Vector2 current = transform.position;
         if ((current - body.Position).sqrMagnitude > 1e-6f) body.Reset(current);
 
+        // 当たって止められた速さ。重力で増えるはずだった分も入れる
+        Vector2 expected = body.Velocity + gravity * Time.fixedDeltaTime;
         body.Step(gravity, Time.fixedDeltaTime);
         transform.position = new Vector3(body.Position.x, body.Position.y, transform.position.z);
+
+        Vector2 stopped = expected - body.Velocity;
+        if (stopped.magnitude > ImpactSpeed) ShowImpact(stopped);
+    }
+
+    // これより速く当たったときだけ粒と音を出す。斜めの重力で壁に押しつけられているだけのときは出さない
+    private const float ImpactSpeed = 6f;
+
+    /// <summary>
+    /// 勢いよく壁に当たった。当たった面から粒を出し、強いときは画面も少し揺らす（2026-12-22）
+    /// </summary>
+    private void ShowImpact(Vector2 stopped)
+    {
+        float speed = stopped.magnitude;
+        Vector2 into = stopped / speed;
+        float half = boxCollider.size.x * Mathf.Abs(transform.lossyScale.x) * 0.5f;
+        Vector2 contact = body.Position + into * half;
+
+        Color dust = VisualTheme.Instance.standableEdge;
+        dust.a = 0.7f;
+        int count = speed > 14f ? 6 : 4;
+        Effects.Burst(contact, dust, count, 4f, 0.3f, 0.15f, -into, 150f);
+        AudioManager.Instance?.PlayLand(Mathf.Clamp(speed / 24f, 0.2f, 0.7f));
+        if (speed > 18f) GravityCamera.Shake(0.05f, 0.1f);
     }
 }

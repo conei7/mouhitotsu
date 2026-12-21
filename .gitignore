@@ -59,3 +59,7 @@ crashlytics-build.properties
 # 相談用のセッションが作った調査の報告。公開のリポジトリなので入れない
 /reports/
 /research_notes/
+
+# Python が作るキャッシュ（tools の確かめのスクリプト）
+__pycache__/
+*.pyc

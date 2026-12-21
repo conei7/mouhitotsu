@@ -120,6 +120,19 @@ public class ToggleableWall : MonoBehaviour
         isEnabled = !isEnabled;
         waitingToClose = isEnabled && IsOccupied();
         UpdateVisual();
+        ShowToggle();
+    }
+
+    /// <summary>
+    /// ボタンで切り替わった壁から粒を出す。離れた所のボタンや箱が押しても、どの壁が変わったかが目に入る（2026-12-22）。
+    /// 開くときはほどけて散り、閉まるときはまわりから寄って固まる。当たり判定は変えない
+    /// </summary>
+    private void ShowToggle()
+    {
+        Color color = ChannelColors.GetColor(channelId);
+        color.a = 0.85f;
+        if (isEnabled) Effects.Converge(transform.position, color, 4, 0.9f, 0.22f, 0.13f);
+        else Effects.Burst(transform.position, color, 5, 3.5f, 0.32f, 0.14f);
     }
 
     private void FixedUpdate()
