@@ -66,6 +66,7 @@
     textarea.say { min-height: 32px; height: 32px; }
   }
   #btnAi { margin-left: 4px; }
+  #toPlay { background: var(--accent); color: #1a1a1a; border-radius: 8px; padding: 7px 12px; font-weight: 600; text-decoration: none; }
   #ai { position: fixed; inset: 0; background: rgba(5, 7, 16, .85); z-index: 20; display: flex; align-items: center; justify-content: center; padding: 12px; }
   #ai > div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; width: min(900px, 100%); height: min(86vh, 900px); display: flex; flex-direction: column; gap: 8px; padding: 12px; }
   #ai textarea { flex: 1; font: 12px/1.4 ui-monospace, Consolas, monospace; resize: none; }
@@ -78,6 +79,7 @@
   <h1>面の批評</h1>
   <div id="tabs"></div>
   <span id="status">読んでいます</span>
+  <a id="toPlay" href="play.html" title="点の無い面を順に遊んで、その場で点を付ける">遊びながら付ける</a>
   <button id="btnAi" title="このワールドの面と批評を、ほかの AI に貼る文にしてコピーする">AI に渡す</button>
 </div>
 <div id="note" hidden></div>
@@ -87,62 +89,36 @@
   <div class="bar"><small>Gemini などに貼る文。出てきた案は Claude に貼って渡す。</small><button id="btnAiCopy">コピー</button><button id="btnAiClose">閉じる</button></div>
   <textarea id="aiText" readonly></textarea>
 </div></div>
+<script src="store.js"></script>
 <script>
 // 作者が面を遊んで、面ごとにマップ・星の置き方・難しさの3段階と、似てる面・ひとことを入れる表。docs/design/面の批評シート.md の右の列と同じ項目。
 // 家のサーバー（tools/web/server）の review.json に入る。押したら2秒ほどで自動で送る。
 // こちらは python tools/web/review_sheet.py で読み、面の批評シート.md の表へ書き写す。
 // 「遊ぶ」はゲームを別のタブで開く。同じタブが開いていれば、読み直さずにその面へ移る。
 // 面は id で覚える。並べ替えても、入れた中身は同じ面に付いたまま。
-const FILE = 'review.json', DRAFT = 'gpp-review-draft-v1', KEY = 'gpp-editor-key';
-// 3段階で入れる項目。2026-12-11 に作者が決めた。星は星のある面だけ
-// マップ（星を除いた面の出来）と星の置き方は★1〜3（わるい・ふつう・いい）。キーの overall は前の名前「総合」のまま。難しさは高さの違う棒3本（やさしい・ちょうど・むずかしい）
-const GRADE = ['bad', 'ok', 'good'], LEVEL = ['easy', 'just', 'hard'];
+// 読み書きは store.js。遊びながら付けるページ（play.html）と同じものを使う
+const { GRADE, LEVEL, TIPS } = Review;
 const SCALES = [['overall', 'マップ', GRADE, 'star'], ['star', '星の置き方', GRADE, 'star'], ['difficulty', '難しさ', LEVEL, 'bar']];
-const TIPS = { bad: 'わるい', ok: 'ふつう', good: 'いい', easy: 'やさしい', just: 'ちょうど', hard: 'むずかしい' };
 const $ = id => document.getElementById(id);
-let worlds = [], review = {}, dirty = new Set(), baseRev = 0, current = 1, timer = 0, saving = false;
+let worlds = [], review = {}, current = 1;
 
 function status(text, bad) { $('status').textContent = text; $('status').classList.toggle('bad', !!bad); }
 function note(text) { $('note').hidden = !text; $('note').innerHTML = text || ''; }
-function entry(id) { return review[id] || (review[id] = {}); }
-function filled(e) { return !!(e && (e.overall || e.star || e.difficulty || e.similar || e.say)); }
-
-async function loadMaps() {
-  const r = await fetch('../api/maps', { cache: 'no-store' });
-  if (!r.ok) throw new Error('サーバーが ' + r.status + ' を返した');
-  return r.json();
-}
-function parseReview(d) {
-  try { const j = JSON.parse(d.files[FILE] || '{}'); return j.stages || {}; } catch (e) { return {}; }
-}
+const filled = Review.filled, set = Review.set;
 
 async function start() {
-  let d;
-  try { d = await loadMaps(); }
+  Review.onStatus = status;
+  Review.onSaved = () => { review = Review.data; tabs(); };
+  try { await Review.start(); }
   catch (e) {
     status('保存先が無い', true);
     note('この表は家のサーバーか <a href="https://mouhitotsu.conei7-finance.workers.dev/review/">公開の URL</a> で開いてください。');
     return;
   }
-  baseRev = d.rev;
-  const cat = JSON.parse(d.files['catalog.json']);
-  let number = 0;
-  worlds = cat.worlds.map((w, i) => {
-    const doors = w.hub && d.files[w.hub] ? (d.files[w.hub].match(/D/g) || []).length : w.stages.length;
-    return { index: i + 1, stages: w.stages.map((s, j) => ({ id: s.id, name: s.name, theme: s.theme || '', number: ++number, door: j < doors,
-      file: s.file, star: (d.files[s.file] || '').includes('*') })) };
-  });
-  review = parseReview(d);
-  // 送れなかった分が端末に残っていれば戻す
-  try {
-    const draft = JSON.parse(localStorage.getItem(DRAFT) || '{}');
-    Object.keys(draft).forEach(id => { review[id] = draft[id]; dirty.add(id); });
-  } catch (e) { /* 下書きが壊れていたら捨てる */ }
+  worlds = Review.worlds; review = Review.data;
   current = Number(localStorage.getItem('gpp-review-world')) || 2;
   if (!worlds[current - 1]) current = 1;
   tabs(); rows();
-  status(dirty.size ? '送っていない分があります' : '保存済み');
-  if (dirty.size) schedule();
 }
 
 function tabs() {
@@ -187,7 +163,7 @@ function row(s) {
       const b = document.createElement('button'); b.className = 'pick ' + kind; b.title = TIPS[v];
       if (kind === 'star') b.textContent = '★';
       else { const bar = document.createElement('i'); bar.style.height = (8 + i * 9) + 'px'; b.appendChild(bar); }
-      b.onclick = () => { set(s.id, key, entry(s.id)[key] === v ? '' : v); paint(); mark(div, s.id); };
+      b.onclick = () => { set(s.id, key, Review.get(s.id)[key] === v ? '' : v); paint(); mark(div, s.id); };
       g.appendChild(b);
     });
     paint();
@@ -205,56 +181,6 @@ function row(s) {
 
 function mark(div, id) { div.classList.toggle('done', filled(review[id])); }
 
-function set(id, key, value) {
-  const e = entry(id);
-  if (value) e[key] = value; else delete e[key];
-  e.at = new Date().toISOString();
-  dirty.add(id);
-  keepDraft();
-  status('送ります');
-  schedule();
-}
-function keepDraft() {
-  const draft = {}; dirty.forEach(id => { draft[id] = review[id]; });
-  localStorage.setItem(DRAFT, JSON.stringify(draft));
-}
-function schedule() { clearTimeout(timer); timer = setTimeout(save, 1500); }
-
-// サーバーの今の review.json に、手元で変えた面だけを重ねて送る。ほかの端末で入れた面は消さない
-async function save() {
-  if (saving) { schedule(); return; }
-  if (!dirty.size) return;
-  saving = true;
-  const sending = new Set(dirty);
-  try {
-    for (let tries = 0; ; tries++) {
-      const d = await loadMaps();
-      const merged = parseReview(d);
-      sending.forEach(id => { if (filled(review[id])) merged[id] = review[id]; else delete merged[id]; });
-      const headers = { 'Content-Type': 'application/json' };
-      if (localStorage.getItem(KEY)) headers['X-Gpp-Key'] = localStorage.getItem(KEY);
-      const body = JSON.stringify({ base: d.rev, note: 'review', files: [{ path: FILE, content: JSON.stringify({ version: 1, stages: merged }, null, 1) + '\n' }] });
-      const r = await fetch('../api/save', { method: 'POST', headers, body });
-      if (r.status === 409 && tries < 3) continue;
-      const out = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(out.error || r.status);
-      baseRev = out.rev;
-      // 送っている間に変えた面は、次にまた送る
-      sending.forEach(id => { if (JSON.stringify(review[id] || {}) === JSON.stringify(merged[id] || {})) dirty.delete(id); });
-      Object.keys(merged).forEach(id => { if (!dirty.has(id)) review[id] = merged[id]; });
-      keepDraft();
-      status(dirty.size ? '送ります' : '保存済み');
-      tabs();
-      break;
-    }
-  } catch (e) {
-    status('送れませんでした。入れた分は端末に残っています（' + e.message + '）', true);
-  } finally {
-    saving = false;
-    if (dirty.size) schedule();
-  }
-}
-
 // ゲームは別のタブ。同じ名前のタブが開いていて読み込み済みなら、読み直さずにその面へ移る
 function openGame(number) {
   const w = window.open('', 'gpp-game');
@@ -264,8 +190,6 @@ function openGame(number) {
   if (ready) { w.postMessage({ type: 'stage', number }, location.origin); w.focus(); }
   else w.location.href = new URL('../?stage=' + number, location.href).href;
 }
-
-window.addEventListener('pagehide', () => { if (dirty.size) keepDraft(); });
 
 // ---------------------------------------------------------------- ほかの AI に渡す文
 // 開いているワールドの面と批評を、1つの文にまとめる。ゲームの決まりは SPECIFICATION.md の要約
