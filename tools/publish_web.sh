@@ -8,11 +8,12 @@ git worktree remove --force "$OUT" 2>/dev/null || true
 git fetch -q origin gh-pages
 git worktree add -q -f "$OUT" origin/gh-pages --detach
 cd "$OUT"
-rm -rf Build TemplateData index.html editor review
+rm -rf Build TemplateData index.html editor review img
 # ゲームのページとエディタは tools/web にある。ビルドが出す index.html は使わない
 cp "$ROOT/tools/web/index.html" .
 cp -r "$ROOT/tools/web/editor" .
 cp -r "$ROOT/tools/web/review" .
+cp -r "$ROOT/tools/web/img" .
 mkdir Build
 cp "$ROOT"/Builds/WebGL/Build/*.unityweb "$ROOT/Builds/WebGL/Build/WebGL.loader.js" Build/
 touch .nojekyll

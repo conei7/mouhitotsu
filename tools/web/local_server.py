@@ -21,7 +21,7 @@ def copy_pages():
     os.makedirs(PAGES)
     web = os.path.join(ROOT, 'tools', 'web')
     shutil.copy(os.path.join(web, 'index.html'), PAGES)
-    for d in ('editor', 'review'):
+    for d in ('editor', 'review', 'img'):
         shutil.copytree(os.path.join(web, d), os.path.join(PAGES, d))
     shutil.copytree(os.path.join(ROOT, 'Builds', 'WebGL', 'Build'), os.path.join(PAGES, 'Build'),
                     ignore=shutil.ignore_patterns('*.gz'))
