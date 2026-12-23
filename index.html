@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>G++</title>
+<title>G(ravity)++</title>
+<meta name="description" content="重力をもう1本足して進む2Dアクションパズル。ブラウザで遊べます。">
+<meta property="og:title" content="G(ravity)++">
+<meta property="og:description" content="重力をもう1本足して進む2Dアクションパズル。ブラウザで遊べます。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://conei7.github.io/mouhitotsu/img/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
 <style>
   html, body { margin: 0; height: 100%; background: #0d1020; overflow: hidden; touch-action: none; }
   #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
@@ -117,6 +125,43 @@ async function loadLive() {
   handle({ type: 'catalog', catalog: catalog });
 }
 
+// 記録の保存場所をこのゲームだけのものにする（2026-12-23）。
+// Unity の WebGL 版は、同じサイトのゲームどうしで IndexedDB の「/idbfs」を共用する。
+// 2つ同時に開くと、後から保存した側がもう一方の記録を消すことがある。
+// 前の場所にある記録は、初めの1回だけ写す。
+var SAVE_OLD = '/idbfs', SAVE_NEW = '/idbfs-mouhitotsu', SAVE_MOVED = 'gpp-saves-moved';
+var idbOpen = indexedDB.open.bind(indexedDB), idbDelete = indexedDB.deleteDatabase.bind(indexedDB);
+function openSaves(name) {
+  return new Promise(function (done, fail) {
+    var q = idbOpen(name, 21);   // 版と入れ物の名前は Unity（Emscripten の IDBFS）と同じ
+    q.onupgradeneeded = function () {
+      var db = q.result, store = db.objectStoreNames.contains('FILE_DATA') ? q.transaction.objectStore('FILE_DATA') : db.createObjectStore('FILE_DATA');
+      if (!store.indexNames.contains('timestamp')) store.createIndex('timestamp', 'timestamp', { unique: false });
+    };
+    q.onsuccess = function () { done(q.result); };
+    q.onerror = q.onblocked = function () { fail(q.error || new Error('blocked')); };
+  });
+}
+function finished(tx) { return new Promise(function (done, fail) { tx.oncomplete = done; tx.onerror = tx.onabort = function () { fail(tx.error); }; }); }
+async function moveSaves() {
+  if (localStorage.getItem(SAVE_MOVED)) return;
+  var from = await openSaves(SAVE_OLD), to = await openSaves(SAVE_NEW);
+  try {
+    var read = from.transaction('FILE_DATA', 'readonly'), s = read.objectStore('FILE_DATA');
+    var keys = s.getAllKeys(), values = s.getAll();
+    await finished(read);
+    var write = to.transaction('FILE_DATA', 'readwrite'), w = write.objectStore('FILE_DATA');
+    keys.result.forEach(function (k, i) { w.put(values.result[i], k); });
+    await finished(write);
+    localStorage.setItem(SAVE_MOVED, '1');
+  } finally { from.close(); to.close(); }
+}
+// 写せなかったときは前の場所のまま動かし、次に開いたときにやり直す
+var savesReady = moveSaves().then(function () {
+  indexedDB.open = function (name, version) { return version === undefined ? idbOpen(name === SAVE_OLD ? SAVE_NEW : name) : idbOpen(name === SAVE_OLD ? SAVE_NEW : name, version); };
+  indexedDB.deleteDatabase = function (name) { return idbDelete(name === SAVE_OLD ? SAVE_NEW : name); };
+}).catch(function (e) { console.warn('記録を写せなかった', e); });
+
 var config = {
   dataUrl: 'Build/WebGL.data.unityweb',
   frameworkUrl: 'Build/WebGL.framework.js.unityweb',
@@ -128,7 +173,7 @@ var config = {
 var script = document.createElement('script');
 script.src = 'Build/WebGL.loader.js';
 script.onload = function () {
-  createUnityInstance(canvas, config, function (p) { document.getElementById('fill').style.width = (100 * p) + '%'; })
+  savesReady.then(function () { return createUnityInstance(canvas, config, function (p) { document.getElementById('fill').style.width = (100 * p) + '%'; }); })
     .then(function (u) {
       window.unityInstance = u;
       document.getElementById('bar').style.display = 'none';
