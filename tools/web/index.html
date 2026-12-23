@@ -25,6 +25,10 @@
 //   {type:'touch', on:true}                       画面上のボタンを出す
 //   {type:'mute', on:true}                        音を止める（エディタへ戻っている間）
 //   {type:'stage', number:55}                     面の一覧から入ったことにして、その面を始める（批評の表の「遊ぶ」）
+// 枠の中で開いたとき、外のページへ次を知らせる。
+//   {type:'ready'}            ゲームが動き出した
+//   {type:'started'}          マップを読み終え、頼まれた面を始めた。これより後なら stage を送ってよい
+//   {type:'cleared', id, star} 面をクリアした（ゲームの PageEvents から来る）
 // エディタの中で開いたとき、タイトルの「マップエディタ」を押すと {type:'editor'} を返す。
 // ?live=1 を付けると、GitHub にある最新のマップを読んでから始める。
 // ?stage=55 を付けると、その面を一覧から入ったことにして始める。番号は面の一覧の通し番号。
@@ -62,6 +66,13 @@ window.addEventListener('message', function (e) {
   handle(e.data);
 });
 
+function tell(msg) { if (window.parent !== window) window.parent.postMessage(msg, location.origin); }
+// ゲームの側の知らせ（Assets/Plugins/WebGL/PageEvents.jslib）。外のページへそのまま渡す
+window.gppEvent = function (json) { try { tell(JSON.parse(json)); } catch (e) { console.warn('gppEvent', e); } };
+
+// マップの終わりの改行は取る。残すとゲームが空の行を1行と数え、面が1マス上にずれて映る
+function mapText(t) { return t.replace(/\r/g, '').replace(/\n+$/, ''); }
+
 async function loadServer() {
   // 同じ場所に保存用のサーバーがあれば、そこのマップを使う。無ければ何もしない
   var h = await fetch('api/health', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
@@ -69,7 +80,7 @@ async function loadServer() {
   var d = await (await fetch('api/maps', { cache: 'no-store' })).json();
   if (!d.files || !d.files['catalog.json']) return false;
   var catalog = JSON.parse(d.files['catalog.json']);
-  var text = function (f) { if (!(f in d.files)) throw new Error(f); return d.files[f].replace(/\r/g, ''); };
+  var text = function (f) { if (!(f in d.files)) throw new Error(f); return mapText(d.files[f]); };
   catalog.worlds.forEach(function (w) {
     if (w.hub) w.hubMap = text(w.hub);
     w.stages.forEach(function (s) { s.map = text(s.file); });
@@ -94,7 +105,7 @@ async function loadLive() {
   note.textContent = '最新のマップを読んでいます';
   var head = await (await fetch('https://api.github.com/repos/' + REPO + '/branches/' + encodeURIComponent(BRANCH))).json();
   var base = 'https://raw.githubusercontent.com/' + REPO + '/' + head.commit.sha + '/' + MAPS;
-  var text = async function (file) { var r = await fetch(base + file); if (!r.ok) throw new Error(file); return (await r.text()).replace(/\r/g, ''); };
+  var text = async function (file) { var r = await fetch(base + file); if (!r.ok) throw new Error(file); return mapText(await r.text()); };
   var catalog = JSON.parse(await text('catalog.json'));
   var jobs = [];
   catalog.worlds.forEach(function (w) {
@@ -126,9 +137,9 @@ script.onload = function () {
       if (coarse || params.get('touch') === '1') u.SendMessage('GameManager', 'SetTouchControls', 1);
       queue.forEach(function (q) { u.SendMessage('GameManager', q[0], q[1]); });
       queue = [];
-      if (window.parent !== window) window.parent.postMessage({ type: 'ready' }, location.origin);
+      tell({ type: 'ready' });
       // 面を始めるのは、サーバーのマップを読んでタイトルへ移った後。移っている間はゲームの側で待つ
-      var startAsked = function () { var n = parseInt(params.get('stage'), 10); if (n > 0) handle({ type: 'stage', number: n }); };
+      var startAsked = function () { var n = parseInt(params.get('stage'), 10); if (n > 0) handle({ type: 'stage', number: n }); tell({ type: 'started' }); };
       if (params.get('embed') !== '1' && params.get('live') !== '1') loadServer().catch(function (e) { document.getElementById('note').textContent = 'サーバーのマップを読めませんでした: ' + e.message; }).then(startAsked);
       else if (params.get('live') === '1') loadLive().catch(function (e) { document.getElementById('note').textContent = '最新のマップを読めませんでした: ' + e.message; }).then(startAsked);
       else startAsked();

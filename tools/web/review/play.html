@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>G++ 遊びながら点を付ける</title>
+<style>
+  :root { --bg: #0d1020; --panel: #171c36; --line: #2a3158; --text: #e8ebff; --dim: #8891b8; --accent: #ffd166; --good: #7bd88f; --bad: #ff6b81; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { display: flex; flex-direction: column; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  button, input { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  button { cursor: pointer; padding: 7px 12px; white-space: nowrap; touch-action: manipulation; }
+  button:disabled { opacity: .35; cursor: default; }
+  a { color: var(--accent); }
+  #game { flex: 1; min-height: 0; min-width: 0; position: relative; }
+  #game iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  #panel { flex: none; display: flex; align-items: center; gap: 8px 14px; padding: 8px 12px; background: var(--panel); border-top: 1px solid var(--line); flex-wrap: wrap; }
+  #where { min-width: 118px; }
+  #where b { font-size: 19px; }
+  #where small { display: block; color: var(--dim); font-size: 12px; }
+  #dots { display: flex; gap: 5px; margin-top: 4px; }
+  #dots i { width: 9px; height: 9px; border-radius: 50%; background: #2f3763; }
+  #dots i.done { background: var(--accent); }
+  #dots i.now { box-shadow: 0 0 0 2px var(--text); }
+  .group { display: flex; align-items: flex-end; }
+  .group > span { color: var(--dim); font-size: 12px; align-self: center; margin-right: 4px; }
+  .pick { background: none; border: 0; padding: 2px 5px; line-height: 1; color: #465086; }
+  .pick.star { font-size: 34px; }
+  .pick.star.small { font-size: 22px; }
+  .pick.star.lit { color: var(--accent); }
+  .pick.bar { display: flex; align-items: flex-end; height: 34px; padding: 3px 5px; }
+  .pick.bar i { display: block; width: 13px; border-radius: 3px; background: #465086; }
+  .group[data-level="1"] .bar.lit i { background: var(--good); }
+  .group[data-level="2"] .bar.lit i { background: var(--accent); }
+  .group[data-level="3"] .bar.lit i { background: var(--bad); }
+  #say { flex: 1; min-width: 140px; padding: 7px 10px; background: var(--bg); }
+  #moves { display: flex; gap: 6px; }
+  #next.go { background: var(--accent); color: #1a1a1a; border-color: var(--accent); font-weight: 700; }
+  #status { color: var(--dim); font-size: 12px; min-width: 5em; }
+  #status.bad { color: var(--bad); }
+  /* 面をクリアしたのに点がまだ無いとき、★を目立たせる */
+  #panel.ask #overall .pick { animation: ask 1s ease-in-out infinite; }
+  #panel.ask #overall .pick:nth-child(3) { animation-delay: .12s; }
+  #panel.ask #overall .pick:nth-child(4) { animation-delay: .24s; }
+  @keyframes ask { 50% { color: var(--accent); transform: scale(1.18); } }
+  @media (prefers-reduced-motion: reduce) { #panel.ask #overall .pick { animation: none; color: #a68f55; } }
+  /* 横に持ったスマホは縦が足りない。点の欄をゲームの右に置く */
+  @media (max-height: 520px) and (min-aspect-ratio: 3/2) {
+    body { flex-direction: row; }
+    #panel { width: 148px; flex-direction: column; flex-wrap: nowrap; justify-content: space-between; align-items: stretch; border-top: 0; border-left: 1px solid var(--line); padding: 6px 8px; gap: 4px; overflow-y: auto; }
+    #where { min-width: 0; }
+    .group > span { display: none; }
+    .group { justify-content: center; }
+    .pick.star { font-size: 32px; }
+    #say { flex: none; min-width: 0; width: 100%; font-size: 16px; }
+    #moves { flex-wrap: wrap; }
+    #moves button { padding: 7px 8px; }
+    #stuck { order: -1; width: 100%; }
+    #next { flex: 1; }
+    #status { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  }
+  #cover { position: fixed; inset: 0; background: rgba(5, 7, 16, .88); z-index: 10; display: flex; align-items: center; justify-content: center; padding: 14px; }
+  #cover > div { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; width: min(460px, 100%); max-height: 100%; overflow-y: auto; }
+  #cover h1 { font-size: 18px; margin: 0 0 8px; }
+  #cover p { margin: 6px 0; }
+  #cover ul { list-style: none; margin: 10px 0; padding: 0; }
+  #cover li { display: flex; gap: 12px; padding: 3px 0; }
+  #cover li b { min-width: 3.2em; }
+  #cover li span { color: var(--accent); min-width: 3.6em; }
+  #cover li small { color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #cover .row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; align-items: center; }
+  #cover button.main { background: var(--accent); color: #1a1a1a; border-color: var(--accent); font-weight: 700; padding: 10px 18px; }
+  kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; font: 12px ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="panel" hidden>
+  <div id="where"><b id="code"></b><small id="from"></small><div id="dots"></div></div>
+  <div class="group" id="overall"><span>マップ</span></div>
+  <div class="group" id="star"><span>星</span></div>
+  <div class="group" id="difficulty"><span>難しさ</span></div>
+  <input id="say" placeholder="ひとこと（無くてよい）" autocomplete="off">
+  <div id="moves"><button id="prev" title="前の面">◀</button><button id="stuck" title="ひとことに「解けなかった」と入れる">解けない</button><button id="next" title="次の面">次 ▶</button></div>
+  <span id="status"></span>
+</div>
+<div id="cover"><div id="card">読んでいます</div></div>
+<script src="store.js"></script>
+<script>
+// 点の無い面を8面ずつ遊び、ゲームのすぐ下で点を付けるページ（2026-12-23）。
+// 表（index.html）と同じ中身を読み書きする（store.js）。ゲームは枠の中に開き、面を切り替えるときも読み直さない。
+// 点は面を解く前でも後でも付けられる。クリアの知らせ（cleared）が届いたら★を光らせる。
+//   キー: 1・2・3 でマップの★、N で次の面。ゲームを操作しているときも効く
+//   ?n=5 で1回に出す面の数、?world=6 で出すワールドを変える
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const PER_TURN = Math.max(1, parseInt(params.get('n'), 10) || 8);
+const ONLY = parseInt(params.get('world'), 10) || 0;
+const { GRADE, LEVEL, TIPS } = Review;
+let list = [], at = 0, frame = null, ready = false, wanted = 0;
+
+const rated = s => !!Review.get(s.id).overall;
+const stars = e => '★'.repeat(GRADE.indexOf(e.overall) + 1);
+
+// 付ける順。まず AI の案のワールド（マップ部屋の無いワールド）を後ろから、次に本体のワールドを後ろから。
+// ワールド1は作者が作った面なので出さない。扉の無い候補の面も後回しにして、ここには出さない
+function waiting() {
+  const worlds = Review.worlds.filter(w => ONLY ? w.index === ONLY : w.index > 1);
+  worlds.sort((a, b) => (a.hub - b.hub) || (b.index - a.index));
+  return worlds.flatMap(w => w.stages.filter(s => s.door && !rated(s)));
+}
+
+// 「4-1 の作り直し」か「[3-1(3-1)] …」から、元の面の番号を取る。答えが書いてあるので、テーマそのものは出さない
+function origin(s) {
+  const m = /^\[?(\d+-\d+)(?:\(|\s*の作り直し)/.exec(s.theme);
+  if (!m) return '';
+  const now = Review.worlds.flatMap(w => w.stages).find(x => x.name === m[1]);
+  const mark = now ? stars(Review.get(now.id)) : '';
+  return m[1] + ' の案' + (mark ? '（今は' + mark + '）' : '');
+}
+
+function status(text, bad) { $('status').textContent = text; $('status').classList.toggle('bad', !!bad); }
+
+function cover(html) { $('card').innerHTML = html; $('cover').hidden = false; }
+
+async function boot() {
+  Review.onStatus = status;
+  try { await Review.start(); }
+  catch (e) {
+    cover('<h1>保存先につながりません</h1><p><a href="https://mouhitotsu.conei7-finance.workers.dev/review/play.html">公開の URL</a> で開いてください。</p>');
+    return;
+  }
+  const left = waiting();
+  if (!left.length) { cover('<h1>点の無い面はもうありません</h1><p><a href="./">表を見る</a></p>'); return; }
+  const n = Math.min(PER_TURN, left.length);
+  cover('<h1>面を遊んで★を付ける</h1><p>' + n + '面だけ出します。点の無い面は全部で' + left.length + '面です。</p>'
+    + '<p>途中でやめても、付けた分は残ります。</p>'
+    + '<p style="color:var(--dim)"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> ★の数　<kbd>N</kbd> 次の面</p>'
+    + '<div class="row"><button class="main" id="go">はじめる</button><a href="./">表を見る</a></div>');
+  $('go').onclick = begin;
+  $('go').focus();
+}
+
+function begin() {
+  list = waiting().slice(0, PER_TURN);
+  if (!list.length) { location.href = './'; return; }
+  $('cover').hidden = true;
+  $('panel').hidden = false;
+  show(0);
+}
+
+function show(i) {
+  at = i;
+  const s = list[at];
+  $('code').textContent = s.name;
+  $('from').textContent = origin(s);
+  $('say').value = Review.get(s.id).say || '';
+  $('panel').classList.remove('ask');
+  $('star').hidden = !s.star;
+  paint();
+  playStage(s.number);
+}
+
+function paint() {
+  const s = list[at], e = Review.get(s.id);
+  [['overall', GRADE], ['star', GRADE], ['difficulty', LEVEL]].forEach(([key, values]) => {
+    const level = values.indexOf(e[key]) + 1, g = $(key);
+    g.dataset.level = level;
+    g.querySelectorAll('.pick').forEach((b, k) => b.classList.toggle('lit', k < level));
+  });
+  $('dots').innerHTML = list.map((x, k) => '<i class="' + (rated(x) ? 'done ' : '') + (k === at ? 'now' : '') + '"></i>').join('');
+  $('prev').disabled = at === 0;
+  $('next').classList.toggle('go', rated(s));
+  $('next').textContent = at === list.length - 1 ? 'おわる' : rated(s) ? '次 ▶' : 'とばす ▶';
+}
+
+function rate(key, values, k) {
+  const s = list[at];
+  Review.set(s.id, key, Review.get(s.id)[key] === values[k] ? '' : values[k]);
+  if (key === 'overall') $('panel').classList.remove('ask');
+  paint();
+}
+
+[['overall', GRADE, 'star'], ['star', GRADE, 'star small'], ['difficulty', LEVEL, 'bar']].forEach(([key, values, kind]) => {
+  values.forEach((v, k) => {
+    const b = document.createElement('button'); b.className = 'pick ' + kind; b.title = TIPS[v]; b.setAttribute('aria-label', TIPS[v]);
+    if (kind === 'bar') { const bar = document.createElement('i'); bar.style.height = (9 + k * 9) + 'px'; b.appendChild(bar); }
+    else b.textContent = '★';
+    b.onclick = () => { rate(key, values, k); focusGame(); };
+    $(key).appendChild(b);
+  });
+});
+$('say').oninput = () => Review.set(list[at].id, 'say', $('say').value);
+$('say').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); focusGame(); } };
+$('stuck').onclick = () => {
+  const v = $('say').value;
+  if (!v.includes('解けなかった')) { $('say').value = (v ? v + ' ' : '') + '解けなかった'; Review.set(list[at].id, 'say', $('say').value); }
+  $('say').focus();
+};
+$('prev').onclick = () => { if (at > 0) show(at - 1); };
+$('next').onclick = next;
+function next() { if (at < list.length - 1) show(at + 1); else finish(); }
+
+function finish() {
+  const left = waiting().length;
+  const row = s => '<li><b>' + s.name + '</b><span>' + (stars(Review.get(s.id)) || '-') + '</span><small></small></li>';
+  cover('<h1>今回の分はおわりです</h1><ul>' + list.map(row).join('') + '</ul><p>' + (left ? '点の無い面はあと' + left + '面です。' : '全部の面に点が付きました。') + '</p>'
+    + '<div class="row">' + (left ? '<button class="main" id="more">続ける</button>' : '') + '<button id="back">戻って直す</button><a href="./">表を見る</a></div>');
+  $('card').querySelectorAll('li small').forEach((el, i) => { el.textContent = Review.get(list[i].id).say || ''; });
+  if (left) $('more').onclick = begin;
+  $('back').onclick = () => { $('cover').hidden = true; focusGame(); };
+}
+
+// ---------------------------------------------------------------- 枠の中のゲーム
+// 初めの面は ?stage= で開く。ゲームがその面へ移り終えると started が届くので、それからは postMessage で移る
+function playStage(number) {
+  wanted = number;
+  if (!frame) {
+    frame = document.createElement('iframe');
+    frame.allow = 'autoplay; fullscreen';
+    frame.src = '../?stage=' + number;
+    frame.dataset.first = number;
+    frame.onload = () => { try { frame.contentWindow.addEventListener('keydown', onKey, true); } catch (e) { /* 別の場所のページなら、キーは点の欄だけで効く */ } };
+    $('game').appendChild(frame);
+    return;
+  }
+  if (ready) frame.contentWindow.postMessage({ type: 'stage', number }, location.origin);
+  focusGame();
+}
+function focusGame() {
+  if (!frame) return;
+  frame.focus();
+  try { frame.contentWindow.focus(); frame.contentDocument.getElementById('unity-canvas').focus(); } catch (e) { /* 読み込み中 */ }
+}
+
+window.addEventListener('message', e => {
+  if (e.origin !== location.origin || !frame || e.source !== frame.contentWindow || !e.data) return;
+  if (e.data.type === 'started') {
+    ready = true;
+    // 読み込んでいる間に次の面へ進んでいたら、その面へ移る
+    if (Number(frame.dataset.first) !== wanted) playStage(wanted);
+    focusGame();
+  } else if (e.data.type === 'cleared') {
+    if (list[at] && e.data.id === list[at].id && !rated(list[at])) $('panel').classList.add('ask');
+  }
+});
+
+function onKey(e) {
+  if (!$('cover').hidden || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+  if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (/^[123]$/.test(e.key)) rate('overall', GRADE, Number(e.key) - 1);
+  else if (e.key === 'n' || e.key === 'N') next();
+  else return;
+  e.preventDefault();
+  e.stopPropagation();
+}
+window.addEventListener('keydown', onKey);
+boot();
+</script>
+</body>
+</html>

@@ -7,6 +7,7 @@ GitHub Pages（`gh-pages` ブランチ）に置くページの元。`bash tools/
 | `index.html` | https://conei7.github.io/mouhitotsu/ | ゲームのページ |
 | `editor/index.html` | https://conei7.github.io/mouhitotsu/editor/ | マップのエディタ |
 | `review/index.html` | https://mouhitotsu.conei7-finance.workers.dev/review/ | 面の批評の表 |
+| `review/play.html` | https://mouhitotsu.conei7-finance.workers.dev/review/play.html | 遊びながら点を付けるページ |
 
 ## エディタ
 
@@ -117,6 +118,17 @@ md の表に手で書くのは大変だと作者に言われて作った（2026-
 - 上の「AI に渡す」を押すと、開いているワールドの面と批評が1つの文になる。Gemini などに貼る。ゲームの決まりと記号の説明も入る。
   マップの中身は入れず、GitHub のファイルの場所を書く。Gemini は自分で読みに行く。
   出てきた案は Claude に貼って渡す。
+
+### 遊びながら点を付ける
+
+点の無い面を8面ずつ出すページ（`review/play.html`、2026-12-23）。ゲームのすぐ下に点の欄がある。
+
+- AI の案のワールドを先に出し、次に本体のワールドを後ろから出す。ワールド1と扉の無い面は出さない。
+- 点は解く前でも後でも付けられる。面をクリアすると、まだ点の無い★が光る。
+- キーは `1` `2` `3` が★の数で、`N` が次の面。ゲームを操作しているときも効く。
+- 「解けない」を押すと、ひとことに「解けなかった」と入る。
+- `?n=5` で1回に出す面の数、`?world=6` で出すワールドを変える。
+- 入れた中身は表と同じ `review.json` に入る。読み書きは `review/store.js` にまとめてある。
 
 ## ゲームのページ
 
