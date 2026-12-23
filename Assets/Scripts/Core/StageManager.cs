@@ -129,6 +129,24 @@ public static class StageManager
 
     public const string STAGE_LIST_SCENE = "StageSelectScene";
 
+    /// <summary>終わりの場面（EndingScreen）</summary>
+    public const string ENDING_SCENE = "EndingScene";
+
+    /// <summary>
+    /// 本体の最後の面か。マップ部屋のあるいちばん後ろのワールドの、扉のある最後の面。
+    /// マップ部屋の無いワールド（AI の案を並べた所）は数えない。面を足しても外しても、並びから決まる
+    /// </summary>
+    public static bool IsFinalStage(StageData stage)
+    {
+        StageDatabase database = StageDatabase.Instance;
+        if (stage == null || stage.isHub || database == null) return false;
+        int last = database.WorldCount;
+        while (last > 0 && database.GetHubStage(last) == null) last--;
+        if (last < 1 || stage.world != last) return false;
+        System.Collections.Generic.List<StageData> stages = database.GetDoorStages(last);
+        return stages.Count > 0 && stages[stages.Count - 1].id == stage.id;
+    }
+
     private const string LAST_WORLD_KEY = "LastWorld";
 
     /// <summary>

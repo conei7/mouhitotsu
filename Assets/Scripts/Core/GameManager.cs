@@ -65,7 +65,8 @@ public class GameManager : MonoBehaviour
         currentPlayer = null; // リセット
         
         // ステージシーンの場合、リトライ用に保存
-        if (scene.name != clearSceneName && scene.name != gameOverSceneName && scene.name != titleSceneName && scene.name != editorSceneName)
+        if (scene.name != clearSceneName && scene.name != gameOverSceneName && scene.name != titleSceneName && scene.name != editorSceneName
+            && scene.name != StageManager.ENDING_SCENE)
         {
             StageManager.LastPlayedScene = scene.name;
         }
@@ -141,6 +142,7 @@ public class GameManager : MonoBehaviour
         isGameOver = true;
 
         StageManager.ClearCurrentStage();
+        PageEvents.Cleared(StageManager.CurrentStageData, StarPickup.AllCollected);
         // ゴールの瞬間に文字や印は出さない。ゴールへ寄ってはねる動きと粒の輪で見せる（2026-12-03 に★を外した）
         StartCoroutine(ClearAfterCelebration());
     }
@@ -157,6 +159,8 @@ public class GameManager : MonoBehaviour
         if (StageManager.IsWebTestPlay) StageManager.RetryCurrentStage();
         else if (StageManager.IsEditorTestPlay) SceneFlow.Load(editorSceneName);
         else if (StageManager.FromList) StageManager.GoBack();
+        // 本体の最後の面をクリアしたら、終わりの場面を通ってから部屋へ戻る（2026-12-23）
+        else if (StageManager.IsFinalStage(StageManager.CurrentStageData)) SceneFlow.Load(StageManager.ENDING_SCENE);
         else if (StageManager.ReturnsToHubOnClear) StageManager.GoToHub();
         else SceneFlow.Load(clearSceneName);
     }

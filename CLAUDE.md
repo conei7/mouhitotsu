@@ -25,6 +25,9 @@
 - 面ごとのテーマ: `docs/design/面ごとのテーマ.md`。面を直すときの基準。`tools/stage_check/themes.py` が書く。
 - 作者の面の批評は、ブラウザの表（`tools/web/review`）で家のサーバーに入る。公開の URL の `/review/` で開く。
   `python tools/web/review_sheet.py` で `docs/design/面の批評シート.md` へ写す。理由は `docs/decisions/2026-12-11-面の一覧と批評の表.md`。
+- 完成までの道筋と、作者に頼むこと: `docs/完成まで.md`。
+- 点付けのページ: `tools/web/review/play.html`。公開の URL の `/review/play.html` で開く。クリアの知らせはゲームの `PageEvents` から届く。
+- 終わりの場面: `EndingScene`。メニュー「Mouhitotsu/終わりの場面を作る」で TitleScene から組み直す。どの面で出るかは並びから決まる。
 - 取らなくてもよい星（マップの `*`）: `docs/decisions/2026-12-02-取らなくてもよい星.md`。
 - 面の一覧: `Assets/Maps/catalog.json`。ブラウザのエディタ（`tools/web/editor`）が読み書きする。使い方は `tools/web/README.md`。
 - マップを作るスクリプトは `tools/stage_check` にあり、名前がワールドの番号で始まる。

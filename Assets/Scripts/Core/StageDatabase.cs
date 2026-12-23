@@ -220,6 +220,16 @@ public class StageDatabase : MonoBehaviour
     }
 
     /// <summary>
+    /// 本体の面か。クリアや星の数はこの面だけで数える。
+    /// マップ部屋の無いワールド（AI の案を並べた所）は、一覧からしか入れないので数えない
+    /// </summary>
+    public bool IsMainStage(StageData stage)
+    {
+        return stage != null && !stage.isHub && stage.world >= 1
+            && GetHubStage(stage.world) != null && HasDoor(stage);
+    }
+
+    /// <summary>
     /// ワールドの名前。無ければ空
     /// </summary>
     public string GetWorldName(int world)
