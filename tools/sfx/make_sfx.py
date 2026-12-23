@@ -44,13 +44,27 @@ def mix(length, parts):
     return out
 
 
-def save(folder, name, y, peak):
-    y = fade(y)
+def rumble(rng, seconds, bands):
+    """雑音を高さの帯に分けて重ねる。bands は (下の Hz, 上の Hz, 大きさ, 減る速さ)。高い帯を速く消すと、遠ざかる爆発になる"""
+    x = t(seconds)
+    spec = np.fft.rfft(rng.standard_normal(len(x)))
+    f = np.fft.rfftfreq(len(x), 1 / RATE)
+    out = np.zeros(len(x))
+    for low, high, level, decay in bands:
+        # 帯のふちをなだらかにする。切り立てると笛のような音が混じる
+        y = np.fft.irfft(spec / (1 + (low / np.maximum(f, 1)) ** 4) / (1 + (f / high) ** 4), len(x))
+        out += y / np.sqrt(np.mean(y ** 2)) * level * np.exp(-x / decay)
+    return out
+
+
+def save(folder, name, y, peak, channels=1, release=0.01):
+    """channels=2 は左右に同じ音を入れる。ブラウザはモノラルを measure.py の値より3dB 大きく鳴らすので、大きさを合わせたい音に使う"""
+    y = fade(y, release=release)
     y = y / np.max(np.abs(y)) * peak
     path = os.path.join(folder, name + '.wav')
     with wave.open(path, 'wb') as w:
-        w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE)
-        w.writeframes((y * 32767).astype('<i2').tobytes())
+        w.setnchannels(channels); w.setsampwidth(2); w.setframerate(RATE)
+        w.writeframes(np.repeat((y * 32767).astype('<i2'), channels).tobytes())
     print('%-12s %4d ms  peak %.2f' % (name, len(y) * 1000 // RATE, np.max(np.abs(y))))
 
 
@@ -79,6 +93,23 @@ def main(folder):
     # メニューの決定: ごく短い1音
     # ほかの音より5dBほど小さく測れたので、山を 0.4 から 0.6 に上げた（2026-12-23。tools/sfx/measure.py）
     save(folder, 'select', tone(880, 0.07, 0.025), 0.6)
+
+    # ジャンプ: 丸い音が「ポワッ」と上がって消える。何度も鳴るので短くし、700Hz より上へは行かせない
+    x = t(0.24)
+    pitch = 300 + 340 * (1 - np.exp(-x / 0.07))
+    hop = tone(pitch, 0.24, 0.16, (1.0, 0.18, 0.04)) * np.minimum(1, x / 0.012)
+    save(folder, 'jump', hop, 0.34, channels=2, release=0.09)
+
+    # やられた: 短い破裂のすぐ後に、低い爆発がふくらんで遠ざかる
+    # 種を分けてあるので、ここを変えてもほかの音は変わらない
+    rng = np.random.default_rng(7)
+    x = t(2.8)
+    swell = 0.12 + 0.88 * np.clip((x - 0.05) / 0.09, 0, 1) ** 2
+    boom = tone(35 + 75 * np.exp(-x / 0.22), 2.8, 0.42, (1.0, 0.45, 0.2)) * swell * 0.9
+    blast = rumble(rng, 2.8, [(30, 180, 0.42, 0.75), (180, 600, 0.17, 0.5), (600, 2200, 0.05, 0.22)]) * swell
+    crack = rumble(rng, 0.09, [(500, 4000, 0.5, 0.018)])
+    # 大きい所をなだらかにつぶす。山だけが飛び出さず、小さいスピーカーでも低い音が聞こえる
+    save(folder, 'death', np.tanh(1.3 * mix(2.8, [(0, boom), (0, blast), (0, crack)])), 0.33, channels=2, release=0.5)
 
 
 if __name__ == '__main__':

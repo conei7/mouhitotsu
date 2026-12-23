@@ -12,10 +12,10 @@ import numpy as np
 from scipy.signal import lfilter
 
 RATE = 48000
-SOUNDS = [('ジャンプ', 'jump_se_kaihen.wav', 'jumpVolume'), ('着地', 'Sfx/land.wav', None),
+SOUNDS = [('ジャンプ', 'Sfx/jump.wav', 'jumpVolume'), ('着地', 'Sfx/land.wav', None),
           ('スイッチ入', 'Sfx/switch_on.wav', None), ('スイッチ切', 'Sfx/switch_off.wav', None),
           ('扉', 'Sfx/door.wav', 'doorVolume'), ('決定', 'Sfx/select.wav', None),
-          ('ゴール', 'Sfx/goal.wav', None), ('やられた', '爆発1.mp3', None), ('BGM', 'mouhitotsu.wav', 'bgmVolume')]
+          ('ゴール', 'Sfx/goal.wav', None), ('やられた', 'Sfx/death.wav', None), ('BGM', 'mouhitotsu.wav', 'bgmVolume')]
 
 
 def load(path):
