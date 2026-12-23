@@ -45,9 +45,11 @@ var REPO = 'conei7/mouhitotsu', BRANCH = 'main', MAPS = 'Assets/Maps/';
 var canvas = document.getElementById('unity-canvas');
 var params = new URLSearchParams(location.search);
 var instance = null, queue = [];
+var touchScreen = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || params.get('touch') === '1';
 
 function fit() {
-  var w = window.innerWidth, h = window.innerHeight, r = 16 / 9;
+  // 指で操作する画面では、いっぱいに広げる。16:9 のままだと縦持ちでボタンが小さく、横持ちでは面に重なる
+  var w = window.innerWidth, h = window.innerHeight, r = touchScreen ? w / h : 16 / 9;
   var cw = Math.min(w, h * r), ch = cw / r;
   canvas.style.width = Math.floor(cw) + 'px';
   canvas.style.height = Math.floor(ch) + 'px';
@@ -171,15 +173,15 @@ var config = {
   showBanner: function (msg, type) { if (type === 'error') document.getElementById('note').textContent = msg; },
 };
 var script = document.createElement('script');
-script.src = 'Build/WebGL.loader.js';
+// 圧縮の形を変えたら数字を増やす。ブラウザに残った前の loader は、新しい形のデータを開けない
+script.src = 'Build/WebGL.loader.js?v=2';
 script.onload = function () {
   savesReady.then(function () { return createUnityInstance(canvas, config, function (p) { document.getElementById('fill').style.width = (100 * p) + '%'; }); })
     .then(function (u) {
       window.unityInstance = u;
       document.getElementById('bar').style.display = 'none';
       instance = u;
-      var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-      if (coarse || params.get('touch') === '1') u.SendMessage('GameManager', 'SetTouchControls', 1);
+      if (touchScreen) u.SendMessage('GameManager', 'SetTouchControls', 1);
       queue.forEach(function (q) { u.SendMessage('GameManager', q[0], q[1]); });
       queue = [];
       tell({ type: 'ready' });

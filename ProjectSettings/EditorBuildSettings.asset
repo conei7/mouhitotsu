@@ -14,10 +14,10 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/ClearScene.unity
     guid: d0c647f3d5e889442b26964f7eabde79
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/GameOverScene.unity
     guid: 424a7a5a12c092a4892eebef3c5087e5
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/EditorScene.unity
     guid: 51cde3fe38297e146a85a62821e7a1df
   - enabled: 1

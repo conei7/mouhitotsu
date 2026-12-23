@@ -9,8 +9,6 @@ public class TouchControls : MonoBehaviour
     [Tooltip("マップ部屋でだけ出すボタン（扉に入る）")]
     [SerializeField] private GameObject hubOnly;
 
-    private static bool touched;
-
     private void OnEnable()
     {
         GameInput.ReleaseAll();
@@ -19,13 +17,13 @@ public class TouchControls : MonoBehaviour
 
     private void Update()
     {
-        if (!touched && Input.touchCount > 0) touched = true;
+        if (!GameInput.Touched && Input.touchCount > 0) GameInput.Touched = true;
         Apply();
     }
 
     private void Apply()
     {
-        bool show = GameInput.TouchWanted || touched || (Input.touchSupported && Application.isMobilePlatform);
+        bool show = GameInput.TouchMode;
         if (panel != null && panel.activeSelf != show) panel.SetActive(show);
         bool hub = StageManager.IsInHub;
         if (hubOnly != null && hubOnly.activeSelf != hub) hubOnly.SetActive(hub);

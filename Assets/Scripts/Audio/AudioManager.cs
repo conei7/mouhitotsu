@@ -24,6 +24,11 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private AudioClip goalSound;
     [SerializeField] private AudioClip deathSound;
 
+    [Header("音ごとの倍率")]
+    [Tooltip("音の大きさをそろえるための倍率。1 で素材のまま。測り方は tools/sfx/measure.py")]
+    [SerializeField, Range(0f, 1f)] private float jumpVolume = 0.6f;
+    [SerializeField, Range(0f, 1f)] private float doorVolume = 0.8f;
+
     [Header("BGM")]
     [SerializeField] private AudioClip mainBGM;
 
@@ -181,7 +186,7 @@ public class AudioManager : MonoBehaviour
     // 便利メソッド
     public void PlayJump()
     {
-        PlaySFX(jumpSound);
+        PlaySFX(jumpSound, jumpVolume);
     }
 
     /// <summary>strength は着地の強さ（0〜1）。弱い着地ほど小さく鳴らす</summary>
@@ -197,7 +202,7 @@ public class AudioManager : MonoBehaviour
 
     public void PlayDoor()
     {
-        PlaySFX(doorSound != null ? doorSound : switchSound);
+        PlaySFX(doorSound != null ? doorSound : switchSound, doorVolume);
     }
 
     public void PlaySelect()

@@ -158,8 +158,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -445, y: -55}
-  m_SizeDelta: {x: 170, y: 76}
+  m_AnchoredPosition: {x: -445, y: -72}
+  m_SizeDelta: {x: 170, y: 110}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &30954531
 MonoBehaviour:
@@ -1661,8 +1661,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -265, y: -55}
-  m_SizeDelta: {x: 170, y: 76}
+  m_AnchoredPosition: {x: -265, y: -72}
+  m_SizeDelta: {x: 170, y: 110}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &690680250
 MonoBehaviour:
@@ -2707,6 +2707,7 @@ GameObject:
   - component: {fileID: 1101050202}
   - component: {fileID: 1101050204}
   - component: {fileID: 1101050203}
+  - component: {fileID: 1101050205}
   m_Layer: 5
   m_Name: Controls
   m_TagString: Untagged
@@ -2835,6 +2836,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1101050201}
   m_CullTransparentMesh: 1
+--- !u!114 &1101050205
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1101050201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04a0aaadfa4dbc34fb4ccfe57ff0ea9b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  touchText: 
 --- !u!1 &1137233038
 GameObject:
   m_ObjectHideFlags: 0
@@ -3632,6 +3646,7 @@ GameObject:
   - component: {fileID: 1618465388}
   - component: {fileID: 1618465390}
   - component: {fileID: 1618465389}
+  - component: {fileID: 1618465391}
   m_Layer: 5
   m_Name: RetryHint
   m_TagString: Untagged
@@ -3756,6 +3771,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1618465387}
   m_CullTransparentMesh: 1
+--- !u!114 &1618465391
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1618465387}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04a0aaadfa4dbc34fb4ccfe57ff0ea9b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  touchText: '{restart}'
 --- !u!1 &1620907460
 GameObject:
   m_ObjectHideFlags: 0
@@ -4797,8 +4825,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -95, y: -55}
-  m_SizeDelta: {x: 150, y: 76}
+  m_AnchoredPosition: {x: -95, y: -72}
+  m_SizeDelta: {x: 150, y: 110}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2069224240
 MonoBehaviour:
@@ -4973,6 +5001,7 @@ MonoBehaviour:
   fallLookMinSpeed: 6
   softMargin: 1.5
   hardMargin: 6
+  minHalfWidth: 9
   overviewTime: 1.1
   player: {fileID: 0}
 --- !u!1001 &7149226684852298166

@@ -266,7 +266,7 @@ public class StageDoor : MonoBehaviour
     private void Refresh()
     {
         bool chosen = playerInside && Active == this;
-        if (prompt != null) prompt.SetActive(chosen && !locked);
+        if (prompt != null) prompt.SetActive(chosen && !locked && !GameInput.TouchMode);
 
         if (label != null)
         {

@@ -1613,6 +1613,8 @@ MonoBehaviour:
   fallLookMinSpeed: 6
   softMargin: 1.5
   hardMargin: 6
+  minHalfWidth: 9
+  touchButtonHeight: 250
   overviewTime: 1.1
   player: {fileID: 0}
 --- !u!1 &674194406
@@ -4103,6 +4105,8 @@ MonoBehaviour:
   selectSound: {fileID: 8300000, guid: 4b8af7bfcda8bde44866fa3eb5b9ad52, type: 3}
   goalSound: {fileID: 8300000, guid: 585c0eaebe36ba7478c4c9d3c00d467d, type: 3}
   deathSound: {fileID: 8300000, guid: 7cde7d9fcd1c181489e6db0cca4d39cc, type: 3}
+  jumpVolume: 0.6
+  doorVolume: 0.8
   mainBGM: {fileID: 8300000, guid: ce68b4f9647832044a07c826e8f6c36e, type: 3}
 --- !u!4 &1307726276
 Transform:
@@ -4314,6 +4318,7 @@ GameObject:
   - component: {fileID: 1453164991}
   - component: {fileID: 1453164993}
   - component: {fileID: 1453164992}
+  - component: {fileID: 1453164994}
   m_Layer: 5
   m_Name: ControlsText
   m_TagString: Untagged
@@ -4441,6 +4446,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1453164990}
   m_CullTransparentMesh: 1
+--- !u!114 &1453164994
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1453164990}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04a0aaadfa4dbc34fb4ccfe57ff0ea9b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  touchText: 
 --- !u!1 &1481279978
 GameObject:
   m_ObjectHideFlags: 0

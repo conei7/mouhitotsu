@@ -62,7 +62,7 @@ public class TitleButton : MonoBehaviour
 
     /// <summary>
     /// マップエディタへ。ブラウザのマップエディタを開く（保存が家のサーバーに入る）。
-    /// 以前のゲーム内のエディタ（EditorScene）はビルドに残してあるが、タイトルからは入らない。
+    /// 以前のゲーム内のエディタ（EditorScene）はプロジェクトに残してあるが、ビルドには入れない。
     /// </summary>
     public void OnMapEditorClick()
     {

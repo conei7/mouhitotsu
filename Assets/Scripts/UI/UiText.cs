@@ -29,6 +29,18 @@ public static class UiText
     public static string StarMark(StageData stage) =>
         StageManager.HasStar(stage) ? Star(StageManager.IsStarCollected(stage)) : "";
 
+    /// <summary>
+    /// 指で操作するときのヒント。キーの代わりに、画面上のボタンに描いてある印を出す。
+    /// 「[Space] ↑」は ↑、「[Shift] Slow」は Slow、「[Tab] {overview}」は全体を見る絵になる
+    /// </summary>
+    public static string FormatTouch(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return text;
+        string rest = KeyPattern.Replace(text, "").Trim();
+        if (rest.Length == 0) return text.Contains("[Space]") ? Key("↑") : Format(text);
+        return IconPattern.IsMatch(rest) ? Format(rest) : Key(rest);
+    }
+
     /// <summary>[R] と {restart} の書き方を、画面に出す形へ直す</summary>
     public static string Format(string text)
     {

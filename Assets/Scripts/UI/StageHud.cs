@@ -64,6 +64,15 @@ public class StageHud : MonoBehaviour
         }
     }
 
+    private bool hintForTouch;
+
+    /// <summary>指で操作しているときは、キーでなくボタンの印で書く</summary>
+    private void WriteHint()
+    {
+        hintForTouch = GameInput.TouchMode;
+        hintText.text = hintForTouch ? UiText.FormatTouch(stage.hint) : UiText.Format(stage.hint);
+    }
+
     private void HideHint()
     {
         hintText.gameObject.SetActive(false);
@@ -103,7 +112,7 @@ public class StageHud : MonoBehaviour
         {
             bool hasHint = stage != null && !string.IsNullOrEmpty(stage.hint);
             hintText.gameObject.SetActive(hasHint);
-            if (hasHint) hintText.text = UiText.Format(stage.hint);
+            if (hasHint) WriteHint();
         }
 
         if (retryHintText != null)
@@ -165,6 +174,7 @@ public class StageHud : MonoBehaviour
         UpdateHintAgain();
 
         if (hintText == null || !hintText.gameObject.activeSelf) return;
+        if (stage != null && hintForTouch != GameInput.TouchMode) WriteHint();
 
         // ポーズ中は隠す。ポーズ画面の下の操作説明と同じ場所に出ているため
         bool paused = Time.timeScale == 0f;

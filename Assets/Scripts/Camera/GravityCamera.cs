@@ -39,6 +39,10 @@ public class GravityCamera : MonoBehaviour
     [SerializeField] private float softMargin = 1.5f;
     [Tooltip("追う動きが遅れても、プレイヤーを画面のふちからこれだけ離す（マス）")]
     [SerializeField] private float hardMargin = 6f;
+    [Tooltip("縦長の画面でも、プレイヤーの左右にこれだけは映す（マス）")]
+    [SerializeField] private float minHalfWidth = 9f;
+    [Tooltip("指で操作するとき、画面の下のボタンがおおう高さ（Canvas の単位）。広い面の下の端で、プレイヤーがボタンの裏に入らないようにする")]
+    [SerializeField] private float touchButtonHeight = 250f;
     [Tooltip("広い面の初めに全体を映しておく秒数")]
     [SerializeField] private float overviewTime = 1.1f;
 
@@ -80,7 +84,7 @@ public class GravityCamera : MonoBehaviour
         get
         {
             if (current == null || current.cam == null || !current.wideMode || current.followSize <= 0f) return 1f;
-            return Mathf.Max(1f, current.cam.orthographicSize / current.followSize);
+            return Mathf.Max(1f, current.cam.orthographicSize / current.WideEnough(current.followSize));
         }
     }
 
@@ -204,6 +208,14 @@ public class GravityCamera : MonoBehaviour
         return Mathf.Max(halfHeight, halfWidth / aspect);
     }
 
+    /// <summary>
+    /// 縦長の画面では、同じ大きさだと左右が狭くなる。minHalfWidth が入る所まで引く。16:9 では変わらない
+    /// </summary>
+    private float WideEnough(float size)
+    {
+        return cam != null && cam.aspect > 0f ? Mathf.Max(size, minHalfWidth / cam.aspect) : size;
+    }
+
     private void Start()
     {
         FindPlayer();
@@ -304,7 +316,7 @@ public class GravityCamera : MonoBehaviour
         if (cam != null)
         {
             float z = 1f - Mathf.Exp(-zoomSpeed * Time.deltaTime);
-            cam.orthographicSize = Mathf.Lerp(cam.orthographicSize, focusSize, z);
+            cam.orthographicSize = Mathf.Lerp(cam.orthographicSize, cam.aspect < 1f ? WideEnough(focusSize) : focusSize, z);
         }
     }
 
@@ -374,7 +386,7 @@ public class GravityCamera : MonoBehaviour
         if (cam != null)
         {
             float z = 1f - Mathf.Exp(-zoomSpeed * Time.deltaTime);
-            cam.orthographicSize = Mathf.Lerp(cam.orthographicSize, Mathf.Min(followSize, RequiredSize(targetRotation)), z);
+            cam.orthographicSize = Mathf.Lerp(cam.orthographicSize, Mathf.Min(WideEnough(followSize), RequiredSize(targetRotation)), z);
         }
 
         // 向いている側を少し先に映す
@@ -451,8 +463,19 @@ public class GravityCamera : MonoBehaviour
         float x = Vector2.Dot(offset, right);
         float y = Vector2.Dot(offset, up);
         x = reachX <= halfW ? 0f : Mathf.Clamp(x, halfW - reachX, reachX - halfW);
-        y = reachY <= halfH ? 0f : Mathf.Clamp(y, halfH - reachY, reachY - halfH);
+        y = reachY <= halfH ? 0f : Mathf.Clamp(y, halfH - reachY - ButtonBand(), reachY - halfH);
         return roomCenter + right * x + up * y;
+    }
+
+    /// <summary>
+    /// 画面の下のボタンがおおう高さ（マス）。指で操作していなければ0。
+    /// Canvas は 1920x1080 を基準に、幅と高さを半分ずつ見て大きさを決めている
+    /// </summary>
+    private float ButtonBand()
+    {
+        if (!GameInput.TouchMode || Screen.height <= 0) return 0f;
+        float scale = Mathf.Sqrt(Screen.width / 1920f * (Screen.height / 1080f));
+        return cam.orthographicSize * 2f * touchButtonHeight * scale / Screen.height;
     }
 
     /// <summary>

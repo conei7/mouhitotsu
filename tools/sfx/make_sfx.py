@@ -77,7 +77,8 @@ def main(folder):
     save(folder, 'door', rise * np.minimum(1, t(0.22) / 0.03), 0.45)
 
     # メニューの決定: ごく短い1音
-    save(folder, 'select', tone(880, 0.07, 0.025), 0.4)
+    # ほかの音より5dBほど小さく測れたので、山を 0.4 から 0.6 に上げた（2026-12-23。tools/sfx/measure.py）
+    save(folder, 'select', tone(880, 0.07, 0.025), 0.6)
 
 
 if __name__ == '__main__':

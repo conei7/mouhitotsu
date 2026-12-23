@@ -18,6 +18,12 @@ public static class GameInput
     /// <summary>画面上のボタンを出すかどうか。ブラウザのページやスマホの判定から入れる</summary>
     public static bool TouchWanted { get; set; }
 
+    /// <summary>一度でも画面に触れたか。TouchControls が入れる</summary>
+    public static bool Touched { get; set; }
+
+    /// <summary>指で操作しているか。画面上のボタンを出し、キーの案内を出さない</summary>
+    public static bool TouchMode => TouchWanted || Touched || (Input.touchSupported && Application.isMobilePlatform);
+
     public static void SetHeld(Action action, bool value) { held[(int)action] = value; }
     public static bool IsHeld(Action action) { return held[(int)action]; }
     public static void Press(Action action) { pressFrame[(int)action] = Time.frameCount + 1; }
