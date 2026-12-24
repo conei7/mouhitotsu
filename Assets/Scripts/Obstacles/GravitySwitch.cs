@@ -129,6 +129,11 @@ public class GravitySwitch : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// 今から seconds 秒後にプレイヤーが触れたら切り替わるか。続けて踏んだときの待ち時間を見る。予告線が使う
+    /// </summary>
+    public bool CanToggleIn(float seconds) => Time.time + seconds - lastToggleTime >= COOLDOWN;
+
     private Vector2 GetDirectionVector()
     {
         if (gravityDirection == GravityDirection.Custom)

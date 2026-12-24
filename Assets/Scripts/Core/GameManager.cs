@@ -82,6 +82,9 @@ public class GameManager : MonoBehaviour
             if (StageManager.IsInHub) StageManager.GoToHub();
         }
 
+        // 試し中。F4 で、プレイヤーをコマの間もつないで描くかどうかを切り替える（CharacterBase.SmoothMotion）
+        if (Input.GetKeyDown(KeyCode.F4)) CharacterBase.SmoothMotion = !CharacterBase.SmoothMotion;
+
         if (Input.GetKeyDown(KeyCode.Escape) && !StageManager.IsEditorTestPlay && PauseMenu.Instance == null)
         {
             string active = SceneManager.GetActiveScene().name;

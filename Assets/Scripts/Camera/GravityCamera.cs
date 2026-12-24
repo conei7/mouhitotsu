@@ -357,9 +357,13 @@ public class GravityCamera : MonoBehaviour
         transform.rotation = Quaternion.Euler(0, 0, newRotation);
     }
 
+    // プレイヤーを描く位置。体と画面を同じ位置に合わせて動かす
+    private Vector2 PlayerView => character != null ? character.ViewPosition : (Vector2)player.position;
+
     private void UpdatePosition()
     {
-        Vector3 targetPos = new Vector3(player.position.x, player.position.y, basePosition.z);
+        Vector2 view = PlayerView;
+        Vector3 targetPos = new Vector3(view.x, view.y, basePosition.z);
         float t = 1f - Mathf.Exp(-followSpeed * Time.deltaTime);
         basePosition = Vector3.Lerp(basePosition, targetPos, t);
     }
@@ -394,7 +398,7 @@ public class GravityCamera : MonoBehaviour
         look = Mathf.MoveTowards(look, wanted, lookAhead * lookAheadSpeed * Time.deltaTime);
 
         // 落ちている間は下を先に映す。着地する場所が、着く前に見える
-        Vector2 playerPos = player.position;
+        Vector2 playerPos = PlayerView;
         float dt = Mathf.Max(Time.deltaTime, 0.0001f);
         float falling = hasLastPlayer ? Vector2.Dot(lastPlayer - playerPos, GetScreenUp()) / dt : 0f;
         lastPlayer = playerPos;
@@ -426,7 +430,7 @@ public class GravityCamera : MonoBehaviour
 
         Vector2 right = GetScreenRight();
         Vector2 up = GetScreenUp();
-        Vector2 offset = (Vector2)player.position - target;
+        Vector2 offset = PlayerView - target;
         float limitX = Mathf.Max(0f, cam.orthographicSize * cam.aspect - playerMargin);
         float limitY = Mathf.Max(0f, cam.orthographicSize - playerMargin * 0.6f);
 

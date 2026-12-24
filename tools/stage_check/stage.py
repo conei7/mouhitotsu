@@ -12,6 +12,7 @@ LIP_DEATH=True     # 足場が全部トゲにおおわれた面ならやられ�
 LIP_EDGE=0.03      # 足場と体の重なりがこれより狭いマスは、足場に数えない
 FALL_HALF=0.5       # 落下（_）の当たり判定（FallZone.prefab のコライダー 1）。トゲと同じく触れたら終わり
 REGRAB_TRAVEL=0.005; REGRAB_TICKS=3   # SurfaceMotor.RegrabTravel / RegrabTicks
+NUDGE_TICKS=3       # 角をよけた後、よけ返さないコマ数（SurfaceMotor.NudgeTicks）。2026-12-24 に足した
 SLOW=0.25           # Shift を押している間の歩く速さの倍率（GameTuning.slowMultiplier）
 BOX_HALF=0.5        # 箱は1マスちょうど
 BTN_HALF=0.4        # ボタンの当たり判定（WallButton.prefab のコライダー 0.8）
@@ -94,6 +95,7 @@ class P:
         s.w=w; s.pos=(float(w.start[0]),float(w.start[1])); s.gr=False; s.n=(0,1); s.v=(0.0,0.0)
         s.sec=[0.0,0.0]; s.on={}; s.cool={}; s.inside=set(); s.t=0.0; s.h=0; s.jq=None; s.dead=False; s.won=False; s.log=[]; s.coy=0; s.coyn=(0,1)
         s.leftn=(0,1); s.leftt=0   # 離れたばかりの面とその残りコマ（SurfaceMotor.leftNormal / leftTicks）
+        s.nudge=(0,0); s.nudt=0    # 角をよけてずらした向きとその残りコマ（SurfaceMotor.AirMemory）
         s.boxes=list(w.boxes); s.bv=[(0.0,0.0)]*len(w.boxes); s.binside=set()
         s.tog={}          # チャンネル → 切り替わっているか
         s.pend=set()      # 閉まりたいが、中に誰かいて待っている壁のマス
@@ -200,7 +202,7 @@ class P:
             s.pause-=DT; s.t+=DT; s.triggers(); return
         if s.gr: s.grounded(walk,g)
         else: s.air(walk,g)
-        s.jq=None; s.coy=max(0,s.coy-DT); s.leftt=max(0,s.leftt-1); s.t+=DT; s.triggers()
+        s.jq=None; s.coy=max(0,s.coy-DT); s.leftt=max(0,s.leftt-1); s.nudt=max(0,s.nudt-1); s.t+=DT; s.triggers()
     def grounded(s,walk,g):
         n=s.n; t=(n[1],-n[0])
         if not s.st(n,g) or not s.sup(s.pos,n): s.gr=False; s.v=(0.0,0.0); s.leftn=n; s.leftt=REGRAB_TICKS+1; s.log.append(('lost',round(s.t,2))); return
@@ -255,7 +257,9 @@ class P:
         regrab=s.leftt>0 and r[0]<REGRAB_TRAVEL and dot(r[1],s.leftn)>0.5
         if s.st(r[1],g) and not regrab: s.pos=add(s.pos,mul(d,r[0])); s.land(r[1]); return True
         if regrab: s.pos=add(s.pos,mul(d,r[0])); return False
-        if s.corner(d,dist): return False
+        # よけたばかりの角へ戻る向きの動きでは、ずらさない。縦と横のよけが引っぱり合って震えるのを防ぐ（SurfaceMotor.MoveAxis）
+        if s.nudt>0 and dot(d,s.nudge)<-0.5: s.nudt=NUDGE_TICKS+1
+        elif s.corner(d,dist): return False
         s.pos=add(s.pos,mul(d,r[0]))
         # 重力と平行な面（ふつうの重力での壁）は、上がっている間だけ横の速さを残す。段を越えたらそのまま進む
         # 落ちている間に壁へ当たったら、横の速さを消す
@@ -270,7 +274,7 @@ class P:
                 if s.cast(s.pos,sh,off): continue
                 c=add(s.pos,mul(sh,off))
                 if s.cast(c,d,dist): continue
-                s.pos=add(c,mul(d,dist)); return True
+                s.pos=add(c,mul(d,dist)); s.nudge=sh; s.nudt=NUDGE_TICKS+1; return True
             off+=0.1
         return False
     def land(s,n): s.gr=True; s.n=n; s.v=(0.0,0.0); s.log.append(('land',round(s.t,2),n,tuple(round(c,2) for c in s.pos)))

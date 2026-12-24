@@ -20,6 +20,27 @@ public sealed class SurfaceMotor
         public bool LeftSurface;
         /// <summary>着地したときの、面に向かう速さ</summary>
         public float LandingSpeed;
+        /// <summary>このコマで角をよけるために横へずらした分。見た目をなめらかにつなぐのに使う</summary>
+        public Vector2 Nudge;
+    }
+
+    /// <summary>
+    /// 空中を進むときに、前のコマから引きつぐこと。予告線も同じものを写して使うので、実際の跳びと同じ結果になる
+    /// </summary>
+    private struct AirMemory
+    {
+        // 面を離れてから少しの間、その面の向きを覚えておく（MoveAxis で降り直さないため）
+        public Vector2 LeftNormal;
+        public int LeftTicks;
+        // 角をよけてずらした向き。少しの間、逆へずらし返さない（MoveAxis）
+        public Vector2 NudgeSide;
+        public int NudgeTicks;
+
+        public void Tick()
+        {
+            if (LeftTicks > 0) LeftTicks--;
+            if (NudgeTicks > 0) NudgeTicks--;
+        }
     }
 
     private static readonly Vector2[] FourDirections = { Vector2.down, Vector2.up, Vector2.left, Vector2.right };
@@ -43,9 +64,7 @@ public sealed class SurfaceMotor
     private Vector2 steerSide;     // 跳んだときの「横」の向き
     private int coyoteTicks;
     private Vector2 coyoteNormal = Vector2.up;
-    // 面を離れてから少しの間、その面の向きを覚えておく（MoveAxis で降り直さないため）
-    private Vector2 leftNormal = Vector2.up;
-    private int leftTicks;
+    private AirMemory air;
     private StepEvents events;
 
     /// <summary>箱の中心。外から書き換えてよい（リトライなど）</summary>
@@ -78,7 +97,7 @@ public sealed class SurfaceMotor
         jumpDiagonal = 0f;
         steerTicks = 0;
         coyoteTicks = 0;
-        leftTicks = 0;
+        air = default;
     }
 
     /// <summary>
@@ -123,7 +142,7 @@ public sealed class SurfaceMotor
 
         if (jumpTicks > 0) jumpTicks--;
         if (coyoteTicks > 0) coyoteTicks--;
-        if (leftTicks > 0) leftTicks--;
+        air.Tick();
         return events;
     }
 
@@ -142,11 +161,15 @@ public sealed class SurfaceMotor
         Vector2 pos = Position;
         Vector2 vel = LaunchVelocity(normal, WalkVelocity(move, slow), diagonal, gravity);
 
+        AirMemory memory = air;
+        memory.Tick();      // 跳ぶコマの分
+
         points.Add(pos);
         for (int i = 0; i < maxSteps; i++)
         {
             if (gravity == Vector2.zero) vel = ApplyMinSpeed(vel);
-            bool landed = AirMove(ref pos, ref vel, gravity, dt, out landNormal);
+            bool landed = AirMove(ref pos, ref vel, ref memory, gravity, dt, out landNormal, out _);
+            memory.Tick();
             points.Add(pos);
             if (landed) return true;
         }
@@ -330,7 +353,7 @@ public sealed class SurfaceMotor
                 // 速さを足し、跳んでから今までに進んでいたはずのぶんも横へ動かす
                 velocity += steerSide * walk;
                 Vector2 scratch = velocity;
-                MoveAxis(ref Position, ref scratch, steerSide * (walk * steerElapsed * dt), gravity, out _);
+                MoveAxis(ref Position, ref scratch, ref air, steerSide * (walk * steerElapsed * dt), gravity, out _, out _);
                 steerTicks = 0;
             }
             else
@@ -341,7 +364,7 @@ public sealed class SurfaceMotor
         }
 
         Vector2 before = velocity;
-        if (AirMove(ref Position, ref velocity, gravity, dt, out Vector2 landNormal))
+        if (AirMove(ref Position, ref velocity, ref air, gravity, dt, out Vector2 landNormal, out events.Nudge))
         {
             Land(landNormal, Mathf.Abs(Vector2.Dot(before + gravity * dt, landNormal)));
         }
@@ -360,7 +383,8 @@ public sealed class SurfaceMotor
     /// <summary>
     /// 空中の1ステップ。立てる面に当たったら true を返し、landNormal にその面を入れる
     /// </summary>
-    private bool AirMove(ref Vector2 pos, ref Vector2 vel, Vector2 gravity, float dt, out Vector2 landNormal)
+    private bool AirMove(ref Vector2 pos, ref Vector2 vel, ref AirMemory memory, Vector2 gravity, float dt,
+        out Vector2 landNormal, out Vector2 nudge)
     {
         vel += gravity * dt;
 
@@ -374,12 +398,16 @@ public sealed class SurfaceMotor
 
         Vector2 delta = vel * dt;
 
-        if (MoveAxis(ref pos, ref vel, new Vector2(delta.x, 0f), gravity, out landNormal)) return true;
-        return MoveAxis(ref pos, ref vel, new Vector2(0f, delta.y), gravity, out landNormal);
+        if (MoveAxis(ref pos, ref vel, ref memory, new Vector2(delta.x, 0f), gravity, out landNormal, out nudge)) return true;
+        bool landed = MoveAxis(ref pos, ref vel, ref memory, new Vector2(0f, delta.y), gravity, out landNormal, out Vector2 second);
+        nudge += second;
+        return landed;
     }
 
-    private bool MoveAxis(ref Vector2 pos, ref Vector2 vel, Vector2 delta, Vector2 gravity, out Vector2 landNormal)
+    private bool MoveAxis(ref Vector2 pos, ref Vector2 vel, ref AirMemory memory, Vector2 delta, Vector2 gravity,
+        out Vector2 landNormal, out Vector2 nudge)
     {
+        nudge = Vector2.zero;
         landNormal = Vector2.zero;
         float dist = delta.magnitude;
         if (dist < 1e-6f) return false;
@@ -395,7 +423,7 @@ public sealed class SurfaceMotor
         // 実機の当たり（Physics2D）は角を0.01ほど太く見るので、重力が押しつける向きにまだ元の面が当たる。
         // そこで降りると、次のコマでまた支えが無くて離れ、同じ所で止まり続ける（2026-12-22、7-2 の縦穴の下をゆっくり歩いたとき）。
         // 計算（stage.py）は角を太く見ないので、ここへは来ない
-        bool regrab = leftTicks > 0 && travel < RegrabTravel && Vector2.Dot(hitNormal, leftNormal) > 0.5f;
+        bool regrab = memory.LeftTicks > 0 && travel < RegrabTravel && Vector2.Dot(hitNormal, memory.LeftNormal) > 0.5f;
 
         if (Standable(hitNormal, gravity) && !regrab)
         {
@@ -410,9 +438,17 @@ public sealed class SurfaceMotor
             return false;
         }
 
-        // 立てない面の角に少しだけ引っかかった場合は、横へずらして通す
-        if (TryCornerCorrection(ref pos, dir, dist))
+        // 立てない面の角に少しだけ引っかかった場合は、横へずらして通す。
+        // よけたばかりの角へ戻る向きの動きでは、ずらさない。縦の動きで横へよけた体を、次の横の動きが縦へよけ返すと、
+        // 2つが引っぱり合って角の前で細かく震える（2026-12-24）。先によけたほうを通し、もう片方は面に沿って進める
+        if (memory.NudgeTicks > 0 && Vector2.Dot(dir, memory.NudgeSide) < -0.5f)
         {
+            memory.NudgeTicks = NudgeTicks + 1;
+        }
+        else if (TryCornerCorrection(ref pos, dir, dist, out nudge))
+        {
+            memory.NudgeSide = nudge.normalized;
+            memory.NudgeTicks = NudgeTicks + 1;   // このコマの終わりに1つ減る
             return false;
         }
 
@@ -431,8 +467,9 @@ public sealed class SurfaceMotor
     /// <summary>
     /// 進む向きに対して横へ少しずらせば通れるなら、ずらして進める
     /// </summary>
-    private bool TryCornerCorrection(ref Vector2 pos, Vector2 dir, float dist)
+    private bool TryCornerCorrection(ref Vector2 pos, Vector2 dir, float dist, out Vector2 nudge)
     {
+        nudge = Vector2.zero;
         float max = tuning.cornerCorrection;
         if (max <= 0f) return false;
 
@@ -446,6 +483,7 @@ public sealed class SurfaceMotor
                 Vector2 candidate = pos + shift * offset;
                 if (Cast(candidate, dir, dist, out _, out _)) continue;        // ずらしても通れない
                 pos = candidate + dir * dist;
+                nudge = shift * offset;
                 return true;
             }
         }
@@ -466,13 +504,16 @@ public sealed class SurfaceMotor
     private const float RegrabTravel = 0.005f;
     private const int RegrabTicks = 3;
 
+    // 角をよけた後、よけ返さないコマ数。角に触れている間は数え直す
+    private const int NudgeTicks = 3;
+
     private void LeaveSurface(Vector2 leaveVelocity, bool allowCoyote, float dt)
     {
         grounded = false;
         velocity = leaveVelocity;
         events.LeftSurface = true;
-        leftNormal = normal;
-        leftTicks = RegrabTicks + 1;   // このコマの終わりに1つ減る
+        air.LeftNormal = normal;
+        air.LeftTicks = RegrabTicks + 1;   // このコマの終わりに1つ減る
         if (allowCoyote)
         {
             // このコマの終わりに1つ減るので、1つ多く入れておく

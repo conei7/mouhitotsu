@@ -245,6 +245,25 @@ public class ToggleableWall : MonoBehaviour
     }
 
     /// <summary>
+    /// path の from 番目から先で、半分の大きさ half の箱がこのチャンネルの壁のマスに触れるか。
+    /// 触れるなら、ボタンで壁が切り替わると飛び方が変わる。予告線が使う
+    /// </summary>
+    public static bool AnyNear(int channelId, List<Vector2> path, int from, float half)
+    {
+        if (!allWalls.TryGetValue(channelId, out List<ToggleableWall> walls)) return false;
+        float reach = half + 0.5f + 0.06f;
+        foreach (var wall in walls)
+        {
+            Vector2 cell = wall.transform.position;
+            for (int i = from; i < path.Count; i++)
+            {
+                if (Mathf.Abs(path[i].x - cell.x) < reach && Mathf.Abs(path[i].y - cell.y) < reach) return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>
     /// 指定チャンネルの全ての壁の状態を設定
     /// </summary>
     public static void SetChannelEnabled(int channelId, bool enabled)

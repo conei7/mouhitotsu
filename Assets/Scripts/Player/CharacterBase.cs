@@ -68,6 +68,26 @@ public class CharacterBase : MonoBehaviour
     /// <summary>向いている側（-1 / 1）。最後に歩いた向き</summary>
     public float Facing => spriteRenderer != null && spriteRenderer.flipX ? -1f : 1f;
 
+    // 動きは1秒に50コマで計算する。画面は60コマ以上で描くので、そのまま描くと同じ位置が2回続くコマが混じる。
+    // 入れると、前のコマと今のコマの間をつないで描く。当たりと計算は変わらない。見た目は最大0.02秒遅れる。
+    // 試し中なので、ふだんは切ってある。F4 で切り替える（2026-12-24）
+    public static bool SmoothMotion { get; set; }
+
+    private Vector2 tickFrom;
+    private Vector2 tickTo;
+
+    /// <summary>描く位置。計算の位置は transform.position</summary>
+    public Vector2 ViewPosition
+    {
+        get
+        {
+            Vector2 now = transform.position;
+            // リトライなど外から動かされたときは、つながずにその場所へ出す
+            if (!SmoothMotion || !IsAlive || celebrating || (now - tickTo).sqrMagnitude > 1e-6f) return now;
+            return Vector2.Lerp(tickFrom, tickTo, Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime));
+        }
+    }
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -151,6 +171,7 @@ public class CharacterBase : MonoBehaviour
     {
         if (motor == null) return;
         motor.Reset(transform.position);
+        tickFrom = tickTo = transform.position;
         horizontalInput = 0f;
         hasLastGravity = false;
         pauseTimer = 0f;
@@ -196,6 +217,7 @@ public class CharacterBase : MonoBehaviour
     {
         if (!IsAlive || celebrating) return;
 
+        tickFrom = tickTo = transform.position;
         float dt = Time.fixedDeltaTime;
         Vector2 gravity = GetCurrentGravity();
         IsZeroGravity = gravity.sqrMagnitude < 0.01f;
@@ -218,6 +240,11 @@ public class CharacterBase : MonoBehaviour
         motor.Position = transform.position;
         SurfaceMotor.StepEvents events = motor.Step(horizontalInput, slowInput, gravity, dt);
         transform.position = new Vector3(motor.Position.x, motor.Position.y, transform.position.z);
+        tickTo = transform.position;
+
+        // 角をよけて横へずれた分は、見た目だけ元の所から短い時間で寄せる。体が一瞬で飛んで見えるのを防ぐ（2026-12-24）
+        visualOffset -= events.Nudge;
+        tickFrom += events.Nudge;
 
         if (StandingOnSpikes())
         {
@@ -315,7 +342,10 @@ public class CharacterBase : MonoBehaviour
 
         visual.rotation = rotation;
         visual.localScale = scale;
-        visual.position = transform.position + (Vector3)(visualOffset + squashOffset);
+        Vector3 view = ViewPosition;
+        view.z = transform.position.z;
+        visual.position = view + (Vector3)(visualOffset + squashOffset);
+        if (trail != null && trail.transform != transform) trail.transform.position = view;
     }
 
     /// <summary>
@@ -486,7 +516,14 @@ public class CharacterBase : MonoBehaviour
     /// </summary>
     private bool StandingOnSpikes()
     {
-        if (motor == null || !motor.Grounded) return false;
+        return motor != null && motor.Grounded && CoveredBySpikes(motor.Position, motor.Normal);
+    }
+
+    /// <summary>
+    /// p に立ち、立っている面の法線が normal のとき、足場が全部トゲにおおわれているか。予告線も着地点で使う
+    /// </summary>
+    public bool CoveredBySpikes(Vector2 p, Vector2 normal)
+    {
         if (!footFilterReady)
         {
             footFilter = new ContactFilter2D();
@@ -495,9 +532,8 @@ public class CharacterBase : MonoBehaviour
             footFilterReady = true;
         }
 
-        Vector2Int n = Vector2Int.RoundToInt(motor.Normal);
+        Vector2Int n = Vector2Int.RoundToInt(normal);
         Vector2Int t = new Vector2Int(n.y, -n.x);
-        Vector2 p = motor.Position;
         int depth = Mathf.RoundToInt(p.x * n.x + p.y * n.y - half - 0.5f);
         float along = p.x * t.x + p.y * t.y;
         const float edge = 0.03f;

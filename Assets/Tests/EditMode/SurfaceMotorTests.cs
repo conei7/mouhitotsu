@@ -662,4 +662,86 @@ public class SurfaceMotorTests
             Assert.Greater(Mathf.Abs(motor.Position.x - 12f), 5f, "横へ跳んでいない");
         }
     }
+
+    // 宙に浮いた1マスの角へ、床から跳んで当てる
+    private const string CornerMap =
+        "###############\n" +
+        "#             #\n" +
+        "#             #\n" +
+        "#             #\n" +
+        "#      #      #\n" +
+        "#             #\n" +
+        "#             #\n" +
+        "#             #\n" +
+        "###############";
+
+    /// <summary>1コマで、速さの向きと逆へ動いたか（横と縦のどちらか）</summary>
+    private static bool MovedBack(Vector2 moved, Vector2 speed)
+    {
+        return (Mathf.Abs(moved.x) > 0.012f && moved.x * speed.x < -0.01f)
+            || (Mathf.Abs(moved.y) > 0.012f && moved.y * speed.y < -0.01f);
+    }
+
+    [Test]
+    public void 角に当たった跳びが行ったり来たりしない()
+    {
+        // 前は、縦の動きで横へよけた体を横の動きがよけ返し、角の前で最大30コマほど震えた（2026-12-24）
+        var cornerWorld = new TileWorld(CornerMap);
+        int nudged = 0;
+        foreach (float move in new[] { -1f, 1f, -0.25f, 0.25f })
+        {
+            for (int k = 0; k <= 240; k++)
+            {
+                var m = new SurfaceMotor(cornerWorld, Half, tuning);
+                m.Reset(new Vector2(1f + k * 0.05f, FloorY));
+                for (int i = 0; i < 5; i++) m.Step(0f, false, Down, Dt);
+                m.QueueJump(0f);
+
+                int back = 0;
+                for (int i = 0; i < 100; i++)
+                {
+                    Vector2 before = m.Position;
+                    Vector2 speed = m.Velocity + Down * Dt;
+                    SurfaceMotor.StepEvents e = m.Step(move, false, Down, Dt);
+                    if (e.Nudge != Vector2.zero) nudged++;
+                    if (e.Landed) break;
+                    if (!e.Jumped && !m.Grounded && MovedBack(m.Position - before, speed)) back++;
+                }
+                Assert.LessOrEqual(back, 2, $"x={1f + k * 0.05f} 向き {move} で {back} 回戻った");
+            }
+        }
+        Assert.Greater(nudged, 0, "角をよける場面が1つも無い。確かめになっていない");
+    }
+
+    [Test]
+    public void 角の近くでも予告と実際の跳びがコマごとに一致する()
+    {
+        var cornerWorld = new TileWorld(CornerMap);
+        var points = new List<Vector2>();
+        foreach (Vector2 gravity in new[] { Down, DownRight, Vector2.zero })
+        {
+            foreach (float move in new[] { -1f, 0f, 1f })
+            {
+                for (int k = 0; k <= 120; k++)
+                {
+                    var m = new SurfaceMotor(cornerWorld, Half, tuning);
+                    m.Reset(new Vector2(1f + k * 0.1f, FloorY));
+                    for (int i = 0; i < 10; i++) m.Step(0f, false, gravity, Dt);
+                    if (!m.Grounded) continue;
+
+                    bool lands = m.PredictJump(move, false, 0f, gravity, Dt, 200, points, out Vector2 predictedNormal);
+                    m.QueueJump(0f);
+                    m.Step(move, false, gravity, Dt);
+                    bool landed = false;
+                    for (int i = 1; i < points.Count; i++)
+                    {
+                        landed = m.Step(move, false, gravity, Dt).Landed;
+                        Assert.Less((m.Position - points[i]).magnitude, 0.001f, $"x={1f + k * 0.1f} 向き {move} {i}コマめ");
+                    }
+                    Assert.AreEqual(lands, landed);
+                    if (lands) Assert.AreEqual(predictedNormal, m.Normal);
+                }
+            }
+        }
+    }
 }
