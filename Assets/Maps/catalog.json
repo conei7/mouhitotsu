@@ -134,14 +134,14 @@
                     "edited": false
                 },
                 {
-                    "id": "w2_2_2",
+                    "id": "w2_2_33",
                     "name": "2-2",
-                    "file": "World2/2-2.txt",
+                    "file": "World2/2-33.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "傾けて跳ぶと、低く遠くへ飛ぶ",
+                    "theme": "狭い穴は > を1つ、広い穴は2つで跳ぶ。初めに2つ取ると飛び越える",
                     "edited": false
                 },
                 {
@@ -222,14 +222,14 @@
                     "edited": false
                 },
                 {
-                    "id": "w2_2_24",
+                    "id": "w2_2_34",
                     "name": "2-10",
-                    "file": "World2/2-24.txt",
+                    "file": "World2/2-34.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "^ で真横へ落ちる向きは、踏んだときの傾きで決まる",
+                    "theme": "左へ飛ぶには、柱の右の面から登る",
                     "edited": false
                 },
                 {
@@ -288,25 +288,25 @@
                     "edited": false
                 },
                 {
-                    "id": "w2_2_26",
+                    "id": "w2_2_32",
                     "name": "2-16",
-                    "file": "World2/2-26.txt",
+                    "file": "World2/2-32.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "下を足すと、右へ落ちる線が急になる",
+                    "theme": "宙の ^ に入る場所で、壁のどちら側へ曲がるかが変わる",
                     "edited": false
                 },
                 {
-                    "id": "w2_2_27",
+                    "id": "w2_2_30",
                     "name": "2-17",
-                    "file": "World2/2-27.txt",
+                    "file": "World2/2-30.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "斜めの重力で、角の手前で次を足して部屋を回る",
+                    "theme": "> を先に入れてから v を重ねる",
                     "edited": false
                 },
                 {
@@ -332,36 +332,14 @@
                     "edited": false
                 },
                 {
-                    "id": "w2_2_30",
-                    "name": "2-20",
-                    "file": "World2/2-30.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "> を先に入れてから v を重ねる",
-                    "edited": false
-                },
-                {
                     "id": "w2_2_31",
-                    "name": "2-21",
+                    "name": "2-20",
                     "file": "World2/2-31.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "右2つは低い天井の下を遠くへ、右1つは壁を高く跳ぶ",
-                    "edited": false
-                },
-                {
-                    "id": "w2_2_32",
-                    "name": "2-22",
-                    "file": "World2/2-32.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "宙の ^ に入る場所で、壁のどちら側へ曲がるかが変わる",
                     "edited": false
                 }
             ]
@@ -383,14 +361,14 @@
                     "edited": false
                 },
                 {
-                    "id": "w3_3_2",
+                    "id": "w3_3_36",
                     "name": "3-2",
-                    "file": "World3/3-2.txt",
+                    "file": "World3/3-36.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "扉のボタンの踏み方で、落ちる先が変わる",
+                    "theme": "0でトゲの池に柱を立てて渡る。宙の0に触れると柱が入れ替わる",
                     "edited": false
                 },
                 {
@@ -416,14 +394,14 @@
                     "edited": false
                 },
                 {
-                    "id": "w3_3_28",
+                    "id": "w3_3_37",
                     "name": "3-5",
-                    "file": "World3/3-28.txt",
+                    "file": "World3/3-37.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "0は塔の窓を開けて奥の壁を閉じる。塔を上ってから踏む",
+                    "theme": "S の隣の0を踏むと、着くはずの壁が消える",
                     "edited": false
                 },
                 {
@@ -438,36 +416,36 @@
                     "edited": false
                 },
                 {
-                    "id": "w3_3_14",
+                    "id": "w3_3_38",
                     "name": "3-7",
-                    "file": "World3/3-14.txt",
+                    "file": "World3/3-38.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "塔の上の戸と下の戸のどちらを開けて抜けるか",
+                    "theme": "縦穴を登って1を押し、戻りに0も押すと右の2枚の戸が開く",
                     "edited": false
                 },
                 {
-                    "id": "w3_3_18",
+                    "id": "w3_3_39",
                     "name": "3-8",
-                    "file": "World3/3-18.txt",
+                    "file": "World3/3-39.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "傾けて斜めに落ち、閉じた壁で止まって0を押す",
+                    "theme": "右で0を押すと、左の壁のトゲの前に足場が出る",
                     "edited": false
                 },
                 {
-                    "id": "w3_3_4",
+                    "id": "w3_3_40",
                     "name": "3-9",
-                    "file": "World3/3-4.txt",
+                    "file": "World3/3-40.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "開けた扉を閉め直すと、上る壁になる",
+                    "theme": "0で柱を消して < へ行き、もう一度押して柱を登る",
                     "edited": false
                 },
                 {
@@ -482,14 +460,14 @@
                     "edited": false
                 },
                 {
-                    "id": "w3_3_15",
+                    "id": "w3_3_41",
                     "name": "3-11",
-                    "file": "World3/3-15.txt",
+                    "file": "World3/3-41.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "開いた壁を抜けて閉じ、一周して閉じた壁に乗る",
+                    "theme": "左の縦穴で0を押して戻ると、右の床の戸が開いている",
                     "edited": false
                 },
                 {
@@ -504,14 +482,14 @@
                     "edited": false
                 },
                 {
-                    "id": "w3_3_16",
+                    "id": "w3_3_42",
                     "name": "3-13",
-                    "file": "World3/3-16.txt",
+                    "file": "World3/3-42.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "0を押すとゴール前の戸が閉まる。一周して押し直す",
+                    "theme": "0で橋をかけて < を取り、戻って0を消すとゴールの戸が開く",
                     "edited": false
                 },
                 {
@@ -526,14 +504,14 @@
                     "edited": false
                 },
                 {
-                    "id": "w3_3_9",
+                    "id": "w3_3_43",
                     "name": "3-15",
-                    "file": "World3/3-9.txt",
+                    "file": "World3/3-43.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "途中の島で扉を開けてから、2つめの右スイッチを重ねる",
+                    "theme": "行きは v で重くなり、帰りにもう一度通って軽くしてから登る",
                     "edited": false
                 },
                 {
@@ -559,14 +537,14 @@
                     "edited": false
                 },
                 {
-                    "id": "w3_3_21",
+                    "id": "w3_3_44",
                     "name": "3-18",
-                    "file": "World3/3-21.txt",
+                    "file": "World3/3-44.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "高い棚から下りて、扉を上るか開けてくぐるか",
+                    "theme": "0を押して戻り v を切ると上の階へ登れる。上の1を押してまた戻る",
                     "edited": false
                 },
                 {
@@ -588,14 +566,14 @@
             "hubMap": "",
             "stages": [
                 {
-                    "id": "w4_4_1",
+                    "id": "w4_4_31",
                     "name": "4-1",
-                    "file": "World4/4-1.txt",
+                    "file": "World4/4-31.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "S の後ろのボタンを踏むと、上の箱が段へ下りてくる",
+                    "theme": "0で開いた戸を、落ちてきた箱がまた閉める",
                     "edited": false
                 },
                 {
@@ -643,52 +621,19 @@
                     "edited": false
                 },
                 {
-                    "id": "w4_4_5",
+                    "id": "w4_4_32",
                     "name": "4-6",
-                    "file": "World4/4-5.txt",
+                    "file": "World4/4-32.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "ゴールを開けるボタンは、箱も落とす",
-                    "edited": false
-                },
-                {
-                    "id": "w4_4_8",
-                    "name": "4-7",
-                    "file": "World4/4-8.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "じゃまな箱は、使わずに片付ける",
-                    "edited": false
-                },
-                {
-                    "id": "w4_4_13",
-                    "name": "4-8",
-                    "file": "World4/4-13.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "箱にスイッチを2度横切らせてから、引き戻す",
-                    "edited": false
-                },
-                {
-                    "id": "w4_4_16",
-                    "name": "4-9",
-                    "file": "World4/4-16.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "箱を踏み台に落とすか、ボタンへ流すか",
+                    "theme": "箱は流すと戻らない。先に踏み台にして1を押す",
                     "edited": false
                 },
                 {
                     "id": "w4_4_28",
-                    "name": "4-10",
+                    "name": "4-7",
                     "file": "World4/4-28.txt",
                     "map": "",
                     "hint": "",
@@ -699,7 +644,7 @@
                 },
                 {
                     "id": "w4_4_12",
-                    "name": "4-11",
+                    "name": "4-8",
                     "file": "World4/4-12.txt",
                     "map": "",
                     "hint": "",
@@ -709,19 +654,19 @@
                     "edited": false
                 },
                 {
-                    "id": "w4_4_7",
-                    "name": "4-12",
-                    "file": "World4/4-7.txt",
+                    "id": "w4_4_33",
+                    "name": "4-9",
+                    "file": "World4/4-33.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
-                    "theme": "箱を2つ重ねると、高い段に届く",
+                    "theme": "下の箱を先に寄せておくと、落とした箱が上に重なる",
                     "edited": false
                 },
                 {
                     "id": "w4_4_17",
-                    "name": "4-13",
+                    "name": "4-10",
                     "file": "World4/4-17.txt",
                     "map": "",
                     "hint": "",
@@ -731,19 +676,8 @@
                     "edited": false
                 },
                 {
-                    "id": "w4_4_20",
-                    "name": "4-14",
-                    "file": "World4/4-20.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "開いた壁の中に箱を止めると、壁は閉じない",
-                    "edited": false
-                },
-                {
                     "id": "w4_4_10",
-                    "name": "4-15",
+                    "name": "4-11",
                     "file": "World4/4-10.txt",
                     "map": "",
                     "hint": "",
@@ -754,7 +688,7 @@
                 },
                 {
                     "id": "w4_4_14",
-                    "name": "4-16",
+                    "name": "4-12",
                     "file": "World4/4-14.txt",
                     "map": "",
                     "hint": "",
@@ -765,7 +699,7 @@
                 },
                 {
                     "id": "w4_4_29",
-                    "name": "4-17",
+                    "name": "4-13",
                     "file": "World4/4-29.txt",
                     "map": "",
                     "hint": "",
@@ -776,7 +710,7 @@
                 },
                 {
                     "id": "w4_4_19",
-                    "name": "4-18",
+                    "name": "4-14",
                     "file": "World4/4-19.txt",
                     "map": "",
                     "hint": "",
@@ -787,7 +721,7 @@
                 },
                 {
                     "id": "w4_4_15",
-                    "name": "4-19",
+                    "name": "4-15",
                     "file": "World4/4-15.txt",
                     "map": "",
                     "hint": "",
@@ -798,7 +732,7 @@
                 },
                 {
                     "id": "w4_4_18",
-                    "name": "4-20",
+                    "name": "4-16",
                     "file": "World4/4-18.txt",
                     "map": "",
                     "hint": "",
@@ -809,7 +743,7 @@
                 },
                 {
                     "id": "w4_4_30",
-                    "name": "4-21",
+                    "name": "4-17",
                     "file": "World4/4-30.txt",
                     "map": "",
                     "hint": "",
@@ -820,7 +754,7 @@
                 },
                 {
                     "id": "w4_4_22",
-                    "name": "4-22",
+                    "name": "4-18",
                     "file": "World4/4-22.txt",
                     "map": "",
                     "hint": "",
