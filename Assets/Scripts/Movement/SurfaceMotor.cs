@@ -268,9 +268,11 @@ public sealed class SurfaceMotor
         // 重力があるときの Q / E は、その向きへ歩きながら跳ぶのと同じ軌道にする（2026-12-06）。
         // 立ち止まっているときの予告線（向いている側の線）と同じになり、歩きながら跳べる所より遠くへは行かない
         // Shift を押していればゆっくり歩きながら跳ぶのと同じ。立ち止まって Shift を押したときの予告線と合わせる（2026-12-18）
-        if (jumpDiagonal != 0f && gravity != Vector2.zero) walk = WalkVelocity(Mathf.Sign(jumpDiagonal), slowNow);
+        // 無重力でも Shift を押していれば同じにする。押していなければ45度へ飛び出す（2026-12-26）
+        bool likeWalking = jumpDiagonal != 0f && (gravity != Vector2.zero || slowNow);
+        if (likeWalking) walk = WalkVelocity(Mathf.Sign(jumpDiagonal), slowNow);
 
-        velocity = LaunchVelocity(fromNormal, walk, jumpDiagonal, gravity);
+        velocity = LaunchVelocity(fromNormal, walk, likeWalking ? 0f : jumpDiagonal, gravity);
         grounded = false;
 
         // その場で真上へ跳んだときは、少しの間だけ左右の入力を待つ。斜めジャンプは対象にしない
@@ -301,7 +303,7 @@ public sealed class SurfaceMotor
         }
 
         Vector2 side = new Vector2(up.y, -up.x);
-        // 斜めに飛ばすのは無重力のときだけ。重力があるときの Q / E は Jump で歩きながら跳ぶ形に直してある
+        // 45度に飛ばすのは無重力で Shift を押していないときだけ。ほかの Q / E は Jump で歩きながら跳ぶ形に直してある
         bool useDiagonal = diagonal != 0f && gravity == Vector2.zero;
         Vector2 launch = useDiagonal
             ? (up + side * diagonal).normalized * (speed * tuning.diagonalJumpBoost)

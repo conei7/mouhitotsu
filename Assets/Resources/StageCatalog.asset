@@ -970,8 +970,8 @@ MonoBehaviour:
       name: 5-1
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: 4c8f2b87e95b4cb44a18289c2abf31ef, type: 3}
-      hint: '[Space]'
-      hintAfterSwitch: 1
+      hint: 
+      hintAfterSwitch: 0
       hintUntilOverview: 0
       isHub: 0
       isBuiltIn: 0

@@ -233,6 +233,35 @@ public class SurfaceMotorTests
     }
 
     [Test]
+    public void 無重力でShiftを押したままのEはゆっくり歩きながら跳ぶのと同じ向きへ飛ぶ([Values(1f, -1f)] float side)
+    {
+        Steps(50, 0f, Down);
+        Steps(5, 0f, Vector2.zero);
+        Assert.IsTrue(motor.Grounded);
+
+        // Shift を押して Q / E: 左右は押していない
+        Vector2 start = motor.Position;
+        motor.QueueJump(side);
+        motor.Step(0f, true, Vector2.zero, Dt);
+        Vector2 diagonal = motor.Velocity;
+        Assert.IsFalse(motor.Grounded);
+
+        // Shift を押して左右を押しながら跳ぶ
+        motor.Reset(start);
+        Steps(50, 0f, Down);
+        Steps(5, 0f, Vector2.zero);
+        motor.QueueJump(0f);
+        motor.Step(side, true, Vector2.zero, Dt);
+        Vector2 walking = motor.Velocity;
+        Assert.IsFalse(motor.Grounded);
+
+        Assert.AreEqual(walking.x, diagonal.x, 0.01f);
+        Assert.AreEqual(walking.y, diagonal.y, 0.01f);
+        Assert.Greater(diagonal.x * side, 0f, "押した側へ飛ぶはず");
+        Assert.Less(Mathf.Abs(diagonal.x), diagonal.y * 0.5f, "Shift を押しているのに45度へ飛んだ");
+    }
+
+    [Test]
     public void 空中では左右入力が効かない()
     {
         Steps(50, 0f, Down);

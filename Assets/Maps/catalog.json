@@ -775,8 +775,8 @@
                     "name": "5-1",
                     "file": "World5/5-1.txt",
                     "map": "",
-                    "hint": "[Space]",
-                    "hintAfterSwitch": true,
+                    "hint": "",
+                    "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "浮くと板の裏に立てて、はしから出ると真横に飛ぶ",
                     "edited": false

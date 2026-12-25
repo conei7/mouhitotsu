@@ -137,7 +137,9 @@ class P:
     def launch(s,n,walk,diag,g):
         # 重力があるときの Q / E は、その向きへ歩きながら跳ぶのと同じ（SurfaceMotor.Jump, 2026-12-06）。search.py の jumpwalk と同じ手
         # Shift を押していればゆっくり歩きながら跳ぶのと同じ（2026-12-18）
-        if diag and g!=(0.0,0.0): walk=MOVE*(SLOW if getattr(s,'slow',False) else 1.0)*(1 if diag>0 else -1)
+        # 無重力でも Shift を押していれば同じ（2026-12-26）
+        slow=getattr(s,'slow',False)
+        if diag and (g!=(0.0,0.0) or slow): walk=MOVE*(SLOW if slow else 1.0)*(1 if diag>0 else -1); diag=0
         if g==(0.0,0.0): up=n; sp=ZJUMP
         else:
             m=math.hypot(*g); up=(-g[0]/m,-g[1]/m); sp=JUMP

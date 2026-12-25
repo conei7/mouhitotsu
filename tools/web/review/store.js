@@ -3,10 +3,11 @@
 // 入れた分はすぐ端末に残し、1.5秒ほどでサーバーへ送る。送れなかった分は、次に開いたときに送る。
 const Review = (() => {
   const FILE = 'review.json', DRAFT = 'gpp-review-draft-v1', KEY = 'gpp-editor-key';
-  // 3段階で入れる項目。2026-12-11 に作者が決めた。
-  // マップ（星を除いた面の出来）と星の置き方は★1〜3（わるい・ふつう・いい）。キーの overall は前の名前「総合」のまま。難しさは高さの違う棒3本
-  const GRADE = ['bad', 'ok', 'good'], LEVEL = ['easy', 'just', 'hard'];
-  const TIPS = { bad: 'わるい', ok: 'ふつう', good: 'いい', easy: 'やさしい', just: 'ちょうど', hard: 'むずかしい' };
+  // マップ（星を除いた面の出来）と星の置き方は★1〜4（救えない・直せば使える・ふつう・面白い）。
+  // 2026-12-26 に作者が、わるいを「外す」と「直せば使える（fix）」に分けた。それまでに付けた bad・ok・good は名前のまま読める。
+  // キーの overall は前の名前「総合」のまま。難しさは高さの違う棒3本（2026-12-11）
+  const GRADE = ['bad', 'fix', 'ok', 'good'], LEVEL = ['easy', 'just', 'hard'];
+  const TIPS = { bad: '救えない', fix: '直せば使える', ok: 'ふつう', good: '面白い', easy: 'やさしい', just: 'ちょうど', hard: 'むずかしい' };
   const self = { GRADE, LEVEL, TIPS, worlds: [], data: {}, onStatus() {}, onSaved() {} };
   const dirty = new Set();
   let timer = 0, saving = false;
@@ -19,8 +20,20 @@ const Review = (() => {
     if (!r.ok) throw new Error('サーバーが ' + r.status + ' を返した');
     return r.json();
   }
+  // 作者は★が3つのページのまま、SINCE から新しい4段階の数で付け始めた。
+  // その間の点は、★2つが ok、★3つが good で入っている。押した数のまま fix・ok と読み直す。
+  // 4段階のページで入れた点には scale: 4 を付けて、読み直さない。review_sheet.py にも同じものがある
+  const SINCE = '2026-12-25T17:17:00', SHIFT = { ok: 'fix', good: 'ok' };
+  function rescale(stages) {
+    Object.values(stages).forEach(e => {
+      if (e.scale === 4 || !(e.at >= SINCE)) return;
+      ['overall', 'star'].forEach(k => { if (SHIFT[e[k]]) e[k] = SHIFT[e[k]]; });
+      e.scale = 4;
+    });
+    return stages;
+  }
   function parse(d) {
-    try { const j = JSON.parse(d.files[FILE] || '{}'); return j.stages || {}; } catch (e) { return {}; }
+    try { const j = JSON.parse(d.files[FILE] || '{}'); return rescale(j.stages || {}); } catch (e) { return {}; }
   }
 
   // 面の並びと批評を読む。番号（number）は全部のワールドの通し番号で、ゲームに面を頼むときに使う
@@ -35,7 +48,7 @@ const Review = (() => {
     });
     self.data = parse(d);
     try {
-      const draft = JSON.parse(localStorage.getItem(DRAFT) || '{}');
+      const draft = rescale(JSON.parse(localStorage.getItem(DRAFT) || '{}'));
       Object.keys(draft).forEach(id => { self.data[id] = draft[id]; dirty.add(id); });
     } catch (e) { /* 下書きが壊れていたら捨てる */ }
     self.onStatus(dirty.size ? '送っていない分があります' : '保存済み');
@@ -46,6 +59,7 @@ const Review = (() => {
     const e = entry(id);
     if (value) e[key] = value; else delete e[key];
     e.at = new Date().toISOString();
+    e.scale = 4;
     dirty.add(id);
     keepDraft();
     self.onStatus('送ります');

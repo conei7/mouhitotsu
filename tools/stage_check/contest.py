@@ -228,7 +228,7 @@ def cmd_reveal(rnd):
         e = stages.get(sid, {})
         cols = review_sheet.columns(e)
         print('%-6s 案%s %-8s %-4s %-4s %-6s %s' % (k['original'], k['letter'], k['model'], cols[0] or '-', cols[1] or '-', cols[2] or '-', cols[4]))
-        score = {'bad': 1, 'ok': 2, 'good': 3}.get(e.get('overall'))
+        score = {'bad': 1, 'fix': 2, 'ok': 3, 'good': 4}.get(e.get('overall'))
         if score:
             total.setdefault(k['model'], []).append(score)
     for model, s in sorted(total.items(), key=lambda kv: -sum(kv[1]) / len(kv[1])):

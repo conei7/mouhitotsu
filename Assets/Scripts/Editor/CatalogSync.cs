@@ -83,7 +83,7 @@ public static class CatalogSync
             worlds.Add(entry);
         }
 
-        Undo.RecordObject(catalog, "Import catalog.json");
+        // Undo には残さない。残すと、後で EditMode テストを流したときの後始末で取り込む前に戻る（2026-12-26）
         catalog.worlds = worlds.ToArray();
         EditorUtility.SetDirty(catalog);
         AssetDatabase.SaveAssets();

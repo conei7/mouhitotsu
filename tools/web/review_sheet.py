@@ -15,7 +15,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sbc_sync  # noqa: E402
 
 SHEET = 'docs/design/面の批評シート.md'
-GRADE = {'bad': '★', 'ok': '★★', 'good': '★★★'}
+GRADE = {'bad': '★', 'fix': '★★', 'ok': '★★★', 'good': '★★★★'}
+# ★3つのページのまま、新しい4段階の数で付けた点を読み直す。理由は review/store.js の rescale
+SINCE, SHIFT = '2026-12-25T17:17:00', {'ok': 'fix', 'good': 'ok'}
 DIFFICULTY = {'easy': 'やさしい', 'just': 'ちょうど', 'hard': 'むずかしい'}
 
 
@@ -24,6 +26,11 @@ def fetch():
         d = json.loads(r.read().decode('utf-8'))
     catalog = json.loads(d['files']['catalog.json'])
     stages = json.loads(d['files'].get('review.json') or '{}').get('stages', {})
+    for e in stages.values():
+        if e.get('scale') != 4 and e.get('at', '') >= SINCE:
+            for k in ('overall', 'star'):
+                e[k] = SHIFT.get(e.get(k), e.get(k))
+            e['scale'] = 4
     names = {}
     for w in catalog['worlds']:
         for s in w['stages']:

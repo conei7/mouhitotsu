@@ -229,7 +229,7 @@ const REPO = 'https://github.com/conei7/mouhitotsu';
 
 function aiText() {
   const w = worlds[current - 1];
-  const star = v => ({ bad: '★', ok: '★★', good: '★★★' })[v] || '-';
+  const star = v => ({ bad: '★', fix: '★★', ok: '★★★', good: '★★★★' })[v] || '-';
   const level = v => ({ easy: 'やさしい', just: 'ちょうど', hard: 'むずかしい' })[v] || '-';
   const out = [];
   out.push(`2D の重力パズルアクション「G(ravity)++」のワールド${w.index}の面を、作者の批評をもとに直したい。直す案を出してほしい。`);
@@ -245,8 +245,8 @@ function aiText() {
   out.push(WORLD_RULES[w.index] || '');
   out.push('');
   out.push('## 作者の評価の見方');
-  out.push('- マップ: 星を除いた面の出来。★1〜3（わるい・ふつう・いい）');
-  out.push('- 星: 星の置き方。★1〜3。星の無い面は -');
+  out.push('- マップ: 星を除いた面の出来。★1〜4（救えない・直せば使える・ふつう・面白い）');
+  out.push('- 星: 星の置き方。★1〜4。星の無い面は -');
   out.push('- 難しさ: やさしい・ちょうど・むずかしい');
   out.push('');
   out.push('## 出してほしいもの');
