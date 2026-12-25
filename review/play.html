@@ -44,6 +44,7 @@
   #panel.ask #overall .pick { animation: ask 1s ease-in-out infinite; }
   #panel.ask #overall .pick:nth-child(3) { animation-delay: .12s; }
   #panel.ask #overall .pick:nth-child(4) { animation-delay: .24s; }
+  #panel.ask #overall .pick:nth-child(5) { animation-delay: .36s; }
   @keyframes ask { 50% { color: var(--accent); transform: scale(1.18); } }
   @media (prefers-reduced-motion: reduce) { #panel.ask #overall .pick { animation: none; color: #a68f55; } }
   /* 横に持ったスマホは縦が足りない。点の欄をゲームの右に置く */
@@ -53,7 +54,8 @@
     #where { min-width: 0; }
     .group > span { display: none; }
     .group { justify-content: center; }
-    .pick.star { font-size: 32px; }
+    .pick.star { font-size: 26px; padding: 2px; }
+    .pick.star.small { font-size: 20px; }
     #say { flex: none; min-width: 0; width: 100%; font-size: 16px; }
     #moves { flex-wrap: wrap; }
     #moves button { padding: 7px 8px; }
@@ -92,7 +94,7 @@
 // 点の無い面を8面ずつ遊び、ゲームのすぐ下で点を付けるページ（2026-12-23）。
 // 表（index.html）と同じ中身を読み書きする（store.js）。ゲームは枠の中に開き、面を切り替えるときも読み直さない。
 // 点は面を解く前でも後でも付けられる。クリアの知らせ（cleared）が届いたら★を光らせる。
-//   キー: 1・2・3 でマップの★、N で次の面。ゲームを操作しているときも効く
+//   キー: 1・2・3・4 でマップの★、N で次の面。ゲームを操作しているときも効く
 //   ?n=5 で1回に出す面の数、?world=6 で出すワールドを変える
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -137,7 +139,7 @@ async function boot() {
   const n = Math.min(PER_TURN, left.length);
   cover('<h1>面を遊んで★を付ける</h1><p>' + n + '面だけ出します。点の無い面は全部で' + left.length + '面です。</p>'
     + '<p>途中でやめても、付けた分は残ります。</p>'
-    + '<p style="color:var(--dim)"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> ★の数　<kbd>N</kbd> 次の面</p>'
+    + '<p style="color:var(--dim)"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> ★の数　<kbd>N</kbd> 次の面</p>'
     + '<div class="row"><button class="main" id="go">はじめる</button><a href="./">表を見る</a></div>');
   $('go').onclick = begin;
   $('go').focus();
@@ -250,7 +252,7 @@ window.addEventListener('message', e => {
 function onKey(e) {
   if (!$('cover').hidden || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
   if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
-  if (/^[123]$/.test(e.key)) rate('overall', GRADE, Number(e.key) - 1);
+  if (/^[1-4]$/.test(e.key)) rate('overall', GRADE, Number(e.key) - 1);
   else if (e.key === 'n' || e.key === 'N') next();
   else return;
   e.preventDefault();
