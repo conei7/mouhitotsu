@@ -19,23 +19,23 @@ MonoBehaviour:
     rainbow: 0
   - sprite: {fileID: 21300000, guid: 4d104dde418ed4b40b526123233d2ebc, type: 3}
     color: {r: 0.95686275, g: 0.94509804, b: 0.91764706, a: 1}
-    stars: 5
+    stars: 4
     rainbow: 0
   - sprite: {fileID: 21300000, guid: 8b2ec37ae8be12344b551d209a75855d, type: 3}
     color: {r: 0.5254902, g: 0.85490197, b: 1, a: 1}
-    stars: 12
+    stars: 9
     rainbow: 0
   - sprite: {fileID: 21300000, guid: 61a2a53a80356fe4fb15fede80c606af, type: 3}
     color: {r: 1, g: 0.65882355, b: 0.78431374, a: 1}
-    stars: 20
+    stars: 15
     rainbow: 0
   - sprite: {fileID: 21300000, guid: a5a52c3e555aec7408d27bb6b9593b98, type: 3}
     color: {r: 0.9607843, g: 0.72156864, b: 0.23921569, a: 1}
-    stars: 35
+    stars: 24
     rainbow: 0
   - sprite: {fileID: 21300000, guid: 4d104dde418ed4b40b526123233d2ebc, type: 3}
     color: {r: 1, g: 1, b: 1, a: 1}
-    stars: 68
+    stars: 36
     rainbow: 1
   rainbowCycle: 4
   rainbowSaturation: 0.5

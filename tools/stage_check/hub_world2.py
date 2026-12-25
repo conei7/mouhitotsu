@@ -130,12 +130,18 @@ def fill(text, margin=2.5):
 HUB = fill('\n'.join(''.join(r) for r in g))
 rows = HUB.split('\n')
 assert len(set(len(r) for r in rows)) == 1, [len(r) for r in rows]
+# 2026-12-26 に点の低い面を外したので、残す扉だけにする。上の番号は外す前のもの。部屋の形は変えていない
+KEEP = [1, 3, 4, 5, 6, 8, 9] + list(range(11, 20))
+HUB = hub_doors.keep(HUB, KEEP)
+rows = HUB.split('\n')
 out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
 path = os.path.join(out, 'hub.txt')
 io.open(path, 'w', newline='\n').write(HUB)
 print(HUB); print()
 print('size %d x %d' % (len(rows[0]), len(rows))); print()
+if '--map' in sys.argv:
+    sys.exit(0)
 
 ok = True
 ok &= hub_doors.gate(path)
@@ -152,13 +158,14 @@ ok &= hub_doors.spacing(opened)
 print()
 ok &= hub_doors.tour(opened)
 print()
-ok &= hub_doors.remembered(opened, route=[''] * 2 + ['>'] * 6 + ['<<>'] * 11)
+ok &= hub_doors.remembered(opened, route=[r for i, r in enumerate([''] * 2 + ['>'] * 6 + ['<<>'] * 11, 1) if i in KEEP])
 print()
 
 # 扉ごとに、要るスイッチが決めたとおりかを見る。
 # 草地（2-1・2-2）は何も要らない。段（2-3〜2-8）は右スイッチ。谷と尾根（2-9〜2-19）は右と左の両方
 expected = [set()] * 2 + [{'>'}] * 6 + [{'<', '>'}] * 11
-assert HUB.count('D') == len(expected) == 19, (HUB.count('D'), len(expected))
+expected = [e for i, e in enumerate(expected, 1) if i in KEEP]
+assert HUB.count('D') == len(expected), (HUB.count('D'), len(expected))
 ok &= hub_doors.expect_needs(opened, expected)
 os.remove(opened)
 

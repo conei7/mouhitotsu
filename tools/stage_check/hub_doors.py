@@ -74,6 +74,16 @@ def returns(path):
     return ok
 
 
+def keep(text, numbers):
+    """numbers に入っている扉だけを残したマップ。番号は下の段から、同じ段は左から数える（ゲームと同じ）"""
+    rows = [list(r) for r in text.split('\n')]
+    doors = sorted((-r, c) for r, row in enumerate(rows) for c, ch in enumerate(row) if ch == 'D')
+    for n, (r, c) in enumerate(doors, 1):
+        if n not in numbers:
+            rows[-r][c] = ' '
+    return '\n'.join(''.join(r) for r in rows)
+
+
 def spacing(path):
     """扉の名前が重ならない並びかを見る。同じ段の扉は2マス以上、ワールドの扉とは3マス以上あける。
     同じ壁に付く扉は、縦に2マス以上あける。「ワールド2」のような長い名前は、面の名前の倍ほどの幅になる"""

@@ -136,13 +136,17 @@ RAW = '\n'.join(''.join(r) for r in g)
 HUB = RAW if len(sys.argv) > 2 and sys.argv[2] == 'raw' else fill(RAW)
 rows = HUB.split('\n')
 assert len(set(len(r) for r in rows)) == 1, [len(r) for r in rows]
+# 2026-12-26 に点の低い面を外したので、残す扉だけにする。上の番号は外す前のもの。部屋の形は変えていない
+KEEP = [1, 2, 4, 7, 10, 12, 14, 17]
+HUB = hub_doors.keep(HUB, KEEP)
+rows = HUB.split('\n')
 out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
 path = os.path.join(out, 'hub.txt')
 io.open(path, 'w', newline='\n').write(HUB)
 print(HUB); print()
 print('size %d x %d' % (len(rows[0]), len(rows))); print()
-if len(sys.argv) > 2 and sys.argv[2] in ('map', 'raw'):
+if len(sys.argv) > 2 and sys.argv[2] in ('map', 'raw', '--map'):
     sys.exit(0)
 
 ok = True
@@ -159,12 +163,13 @@ ok &= hub_doors.spacing(opened)
 print()
 ok &= hub_doors.tour(opened)
 print()
-ok &= hub_doors.remembered(opened, route=[''] * 2 + ['^'] * 11 + ['^^'] * 4)
+ok &= hub_doors.remembered(opened, route=[r for i, r in enumerate([''] * 2 + ['^'] * 11 + ['^^'] * 4, 1) if i in KEEP])
 print()
 
 # 5-1・5-2 は何も要らない。5-3〜5-11 と屋根裏の 5-14〜5-17 は上スイッチ。仕切りの奥の 5-12・5-13 は上スイッチとボタン
 expected = [set()] * 2 + [{'^'}] * 9 + [{'0', '^'}] * 2 + [{'^'}] * 4
-assert HUB.count('D') == len(expected) == 17, (HUB.count('D'), len(expected))
+expected = [e for i, e in enumerate(expected, 1) if i in KEEP]
+assert HUB.count('D') == len(expected), (HUB.count('D'), len(expected))
 ok &= hub_doors.expect_needs(opened, expected)
 os.remove(opened)
 

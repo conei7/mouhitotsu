@@ -215,6 +215,10 @@ def lap(name):
 HUB = fill('\n'.join(''.join(r) for r in g))
 rows = HUB.split('\n')
 assert len(set(len(r) for r in rows)) == 1, [len(r) for r in rows]
+# 2026-12-26 に点の低い面を外したので、残す扉だけにする。上の番号は外す前のもの。部屋の形は変えていない
+KEEP = list(range(1, 16)) + [17]
+HUB = hub_doors.keep(HUB, KEEP)
+rows = HUB.split('\n')
 out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
 path = os.path.join(out, 'hub.txt')
@@ -235,7 +239,8 @@ ok &= hub_doors.remembered(opened); lap('remembered')
 ok &= hub_doors.steps(opened, partial_ok=True); lap('steps')
 ok &= hub_doors.main(opened); lap('main')
 expected = [set()] * 2 + [{'0'}] * 4 + [{'0', '>'}] * 3 + [{'0', '1', '2', '<', '>'}] * 9
-assert HUB.count('D') == len(expected) == 18, (HUB.count('D'), len(expected))
+expected = [e for i, e in enumerate(expected, 1) if i in KEEP]
+assert HUB.count('D') == len(expected), (HUB.count('D'), len(expected))
 ok &= hub_doors.expect_needs(opened, expected); lap('needs')
 os.remove(opened)
 print()

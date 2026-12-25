@@ -187,12 +187,18 @@ if __name__ == '__main__' and sys.argv[1:2] == ['--raw']:
 HUB = fill(RAW)
 rows = HUB.split('\n')
 assert len(set(len(r) for r in rows)) == 1, [len(r) for r in rows]
+# 2026-12-26 に点の低い面を外したので、残す扉だけにする。上の番号は外す前のもの。部屋の形は変えていない
+KEEP = [1, 3, 7, 10, 12, 13, 14, 16, 19]
+HUB = hub_doors.keep(HUB, KEEP)
+rows = HUB.split('\n')
 out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
 path = os.path.join(out, 'hub.txt')
 io.open(path, 'w', newline='\n').write(HUB)
 print(HUB); print()
 print('size %d x %d' % (len(rows[0]), len(rows))); print()
+if '--map' in sys.argv:
+    sys.exit(0)
 ok = True
 ok &= hub_doors.gate(path)
 print()
@@ -208,11 +214,12 @@ print()
 ok &= hub_doors.tour(opened)
 print()
 # 順に進むと 3-5 までは何も入れず、3-6 から上は左スイッチが入っている
-ok &= hub_doors.remembered(opened, route=[''] * 5 + ['<'] * 14)
+ok &= hub_doors.remembered(opened, route=[r for i, r in enumerate([''] * 5 + ['<'] * 14, 1) if i in KEEP])
 print()
 # 3-1・3-2 は何も要らない。3-3 は橋の0番、3-4・3-5 は0番と1番が要る。3-6 から上は左スイッチも要る
 expected = [set()] * 2 + [{'0'}] + [{'0', '1'}] * 2 + [{'0', '1', '<'}] * 14
-assert HUB.count('D') == len(expected) == 19, (HUB.count('D'), len(expected))
+expected = [e for i, e in enumerate(expected, 1) if i in KEEP]
+assert HUB.count('D') == len(expected), (HUB.count('D'), len(expected))
 ok &= hub_doors.expect_needs(opened, expected)
 os.remove(opened)
 print()
