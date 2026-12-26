@@ -235,8 +235,8 @@ ok &= hub_doors.spacing(opened); print()
 ok &= hub_doors.returns(opened); lap('returns')
 ok &= hub_doors.tour(opened); lap('tour')
 ok &= hub_doors.remembered(opened); lap('remembered')
-# トロッコ7台と箱2つで状態が増えすぎ、300 の組で止まる（約8時間半）。止まっても NG にしない
-ok &= hub_doors.steps(opened, partial_ok=True); lap('steps')
+# 箱のある部屋なので、初めの場所と各扉の前だけを調べる
+ok &= hub_doors.steps(opened); lap('steps')
 ok &= hub_doors.main(opened); lap('main')
 expected = [set()] * 2 + [{'0'}] * 4 + [{'0', '>'}] * 3 + [{'0', '1', '2', '<', '>'}] * 9
 expected = [e for i, e in enumerate(expected, 1) if i in KEEP]

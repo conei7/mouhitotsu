@@ -404,7 +404,9 @@ public static class StageManager
         CurrentStageData = stageData;
         CurrentStage = stageData.stageNumber;
         if (stageData.isBuiltIn) HubReturnStage = stageData.stageNumber;
-        if (stageData.world > 0) CurrentWorld = stageData.world;
+        // マップ部屋の無いワールド（パーツ置き場など）は覚えない。覚えると、次の ▶ がワールド1へ戻る
+        if (stageData.world > 0 && StageDatabase.Instance != null && StageDatabase.Instance.GetHubStage(stageData.world) != null)
+            CurrentWorld = stageData.world;
         SceneFlow.Load(GAME_SCENE);
     }
 

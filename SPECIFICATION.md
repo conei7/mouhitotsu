@@ -719,7 +719,7 @@
 | zeroGravityJumpSpeed | 9 | 無重力で面を蹴る速さ |
 | coyoteTime | 0.1 | 足場を出てから跳べる時間（秒） |
 | jumpBufferTime | 0.1 | 着地前の入力を覚えておく時間（秒） |
-| gravityChangePause | 0.1 | 重力が変わったときに止まる時間（秒） |
+| gravityChangePause | 0.15 | 重力が変わったときに止まる時間（秒） |
 | maxFallSpeed | 24 | 落下の速さの上限（マス/秒） |
 | cornerCorrection | 0.3 | 角で横へずらす幅（マス） |
 | screenShake | 1 | 画面の揺れの強さ。0 で揺れなし |

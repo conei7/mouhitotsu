@@ -1,6 +1,7 @@
 # ブラウザのページ
 
 GitHub Pages（`gh-pages` ブランチ）に置くページの元。`bash tools/publish_web.sh` が WebGL ビルドと一緒に置く。
+Editor の画面を開かずにビルドする方法は `Assets/Scripts/Editor/WebBuild.cs` の先頭に書いてある。
 
 | 場所 | 置いた先 | 中身 |
 |---|---|---|

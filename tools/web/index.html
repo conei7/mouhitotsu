@@ -194,6 +194,7 @@ script.onload = function () {
     })
     .catch(function (e) { document.getElementById('note').textContent = String(e); });
 };
+script.onerror = function () { document.getElementById('note').textContent = 'ゲームを読めませんでした。ページを開き直してください'; };
 document.body.appendChild(script);
 canvas.addEventListener('pointerdown', function () { canvas.focus(); });
 </script>

@@ -367,14 +367,14 @@ def _without_mechanics(start, jumps):
     return queue
 
 
-def steps(path, free=2, limit=300, partial_ok=False):
+def steps(path, free=2, limit=300):
     """扉は低い所から順に面へ割り当てる。次の扉へ行くのに、そのワールドの仕掛けを使わせたい（2026-12-09）。
     初めの場所と面から戻った先から行ける「扉と仕掛けの状態の組」を全部集めて、次の2つを確かめる。
     - 歩くだけ（跳ばない・仕掛けに触れない）では、後の扉へ行けない。前の扉へ歩いて戻るのはよい
     - 仕掛けが初めの状態（R を押した後）なら、跳ぶだけでは後の扉へ行けない。初めの free 個の扉は除く
     傾けたまま跳ぶだけで次の扉へ行ける組は、数だけ出す（傾けたこと自体が仕掛けを使っている）
-    partial_ok=True なら、limit で止まっても NG にしない。箱が多いと状態が増えすぎる部屋に使う。
-    初めの場所と、R の後に各扉の前に立つ状態は、先に確かめるので必ず入る"""
+    箱のある部屋は、面から戻ると仕掛けがいつも初めに戻る（HubMemory.cs）。扉の前に立つのは初めの状態のときだけなので、
+    初めの場所と各扉の前だけを調べる。面に入らずに扉の前を通り過ぎるときの状態は見ない"""
     lines = search.load(path).splitlines()
     names, spots = _places(lines)
     door_count = sum(1 for n in names if n.startswith('door '))
@@ -389,6 +389,7 @@ def steps(path, free=2, limit=300, partial_ok=False):
             todo.append((j, p))
     done = set()
     stands = []
+    resets = bool(world.boxes)
     while todo and len(done) < limit:
         i, start = todo.pop(0)
         k = (i, _state(start))
@@ -396,6 +397,8 @@ def steps(path, free=2, limit=300, partial_ok=False):
             continue
         done.add(k)
         stands.append((i, start))
+        if resets:
+            continue
         nearest = {}
         for (p, a, q) in _explore_from(start):
             if not q.gr or q.won:
@@ -441,4 +444,4 @@ def steps(path, free=2, limit=300, partial_ok=False):
         'every later door needs walking off and a jump or a mechanic' if ok else 'NG'))
     if tilted:
         print('  reached by jumping while already tilted: ' + ' '.join(tilted))
-    return ok and (partial_ok or not todo)
+    return ok and not todo
