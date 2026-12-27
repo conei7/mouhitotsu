@@ -65,10 +65,24 @@ public class StageHud : MonoBehaviour
     }
 
     private bool hintForTouch;
+    private float hintHeight = -1f;
+    [Tooltip("縦長の画面を指で操作しているとき、ヒントを画面の下からどれだけ上に出すか（Canvas の単位）。下のボタンに重ねない")]
+    [SerializeField] private float hintHeightForTouch = 265f;
+
+    /// <summary>縦長の画面では左右のボタンの間が狭いので、ヒントをボタンより上に出す</summary>
+    private void PlaceHint()
+    {
+        RectTransform rect = hintText.rectTransform;
+        Vector2 at = rect.anchoredPosition;
+        if (hintHeight < 0f) hintHeight = at.y;
+        float y = GameInput.TouchMode && Screen.height > Screen.width ? hintHeightForTouch : hintHeight;
+        if (at.y != y) rect.anchoredPosition = new Vector2(at.x, y);
+    }
 
     /// <summary>指で操作しているときは、キーでなくボタンの印で書く</summary>
     private void WriteHint()
     {
+        PlaceHint();
         hintForTouch = GameInput.TouchMode;
         hintText.text = hintForTouch ? UiText.FormatTouch(stage.hint) : UiText.Format(stage.hint);
     }
@@ -145,7 +159,8 @@ public class StageHud : MonoBehaviour
     {
         if (retryHintText == null) return;
 
-        float target = Time.timeSinceLevelLoad >= retryHintDelay ? retryHintAlpha : 0f;
+        // 指で操作しているときは、やり直しのボタンがいつも出ている
+        float target = Time.timeSinceLevelLoad >= retryHintDelay && !GameInput.TouchMode ? retryHintAlpha : 0f;
         Color color = retryHintText.color;
         if (Mathf.Approximately(color.a, target)) return;
 
@@ -175,6 +190,7 @@ public class StageHud : MonoBehaviour
 
         if (hintText == null || !hintText.gameObject.activeSelf) return;
         if (stage != null && hintForTouch != GameInput.TouchMode) WriteHint();
+        PlaceHint();
 
         // ポーズ中は隠す。ポーズ画面の下の操作説明と同じ場所に出ているため
         bool paused = Time.timeScale == 0f;

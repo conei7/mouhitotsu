@@ -41,8 +41,16 @@ public class GravityCamera : MonoBehaviour
     [SerializeField] private float hardMargin = 6f;
     [Tooltip("縦長の画面でも、プレイヤーの左右にこれだけは映す（マス）")]
     [SerializeField] private float minHalfWidth = 9f;
-    [Tooltip("指で操作するとき、画面の下のボタンがおおう高さ（Canvas の単位）。広い面の下の端で、プレイヤーがボタンの裏に入らないようにする")]
+    [Tooltip("指で操作するとき、画面の下のボタンがおおう高さ（Canvas の単位）。面をボタンの裏に入れない")]
     [SerializeField] private float touchButtonHeight = 250f;
+    [Tooltip("縦長の画面では、ボタンの上に1行のヒントを出す。その分の高さ（Canvas の単位）")]
+    [SerializeField] private float touchHintHeight = 75f;
+    [Tooltip("画面の下の左右のボタンが、画面のふちからおおう幅（Canvas の単位）")]
+    [SerializeField] private float touchButtonWidth = 440f;
+    [Tooltip("画面の右上のボタンの列がおおう高さ（Canvas の単位）")]
+    [SerializeField] private float touchTopHeight = 130f;
+    [Tooltip("画面の右上のボタンの列がおおう幅（Canvas の単位）")]
+    [SerializeField] private float touchTopWidth = 535f;
     [Tooltip("広い面の初めに全体を映しておく秒数")]
     [SerializeField] private float overviewTime = 1.1f;
 
@@ -135,12 +143,7 @@ public class GravityCamera : MonoBehaviour
         focusing = false;
         roomCenter = center;
         roomSize = size;
-        transform.position = new Vector3(center.x, center.y, transform.position.z);
-        basePosition = transform.position;
-        lastApplied = transform.position;
-        hasBase = true;
-        if (cam == null) cam = GetComponent<Camera>();
-        if (cam != null) cam.orthographicSize = RequiredSize(targetRotation);
+        PlaceForRoom();
     }
 
     /// <summary>
@@ -186,12 +189,19 @@ public class GravityCamera : MonoBehaviour
         look = 0f;
         lookDown = 0f;
         hasLastPlayer = false;
-        transform.position = new Vector3(center.x, center.y, transform.position.z);
+        PlaceForRoom();
+    }
+
+    /// <summary>部屋全体が入る大きさと位置へ、すぐに合わせる</summary>
+    private void PlaceForRoom()
+    {
+        if (cam == null) cam = GetComponent<Camera>();
+        if (cam != null) cam.orthographicSize = RequiredSize(targetRotation);
+        Vector2 view = ClampToRoom(roomCenter);
+        transform.position = new Vector3(view.x, view.y, transform.position.z);
         basePosition = transform.position;
         lastApplied = transform.position;
         hasBase = true;
-        if (cam == null) cam = GetComponent<Camera>();
-        if (cam != null) cam.orthographicSize = RequiredSize(targetRotation);
     }
 
     /// <summary>
@@ -205,7 +215,31 @@ public class GravityCamera : MonoBehaviour
         float halfHeight = (roomSize.x * sin + roomSize.y * cos) * 0.5f + roomPadding;
         float halfWidth = (roomSize.x * cos + roomSize.y * sin) * 0.5f + roomPadding;
         float aspect = cam != null ? cam.aspect : 16f / 9f;
-        return Mathf.Max(halfHeight, halfWidth / aspect);
+
+        bottomShare = 0f;
+        topShare = 0f;
+        float plain = Mathf.Max(halfHeight, halfWidth / aspect);
+        if (!ButtonShares(out float bottom, out float top)) return plain;
+
+        // 左右のボタンの間に収まる面は、ボタンの高さを避けなくてよい。いちばん大きく映せる組を選ぶ
+        float best = Mathf.Max(halfHeight / (1f - bottom - top), halfWidth / aspect);
+        bottomShare = bottom;
+        topShare = top;
+        for (int i = 0; i < 3; i++)
+        {
+            float b = i == 1 ? bottom : 0f;
+            float t = i == 2 ? top : 0f;
+            float size = Mathf.Max(halfHeight / (1f - b - t), halfWidth / aspect);
+            float unit = 2f * size * CanvasScale() / Screen.height;   // Canvas の1が何マスか
+            float half = halfWidth - roomPadding - 1f;   // いちばん外の壁1マスは、ボタンにかかってよい
+            if (b == 0f && half > size * aspect - touchButtonWidth * unit) continue;
+            if (t == 0f && half > size * aspect - touchTopWidth * unit) continue;
+            if (size >= best) continue;
+            best = size;
+            bottomShare = b;
+            topShare = t;
+        }
+        return best;
     }
 
     /// <summary>
@@ -322,14 +356,16 @@ public class GravityCamera : MonoBehaviour
 
     private void UpdateRoom()
     {
-        Vector3 targetPos = new Vector3(roomCenter.x, roomCenter.y, basePosition.z);
+        float size = RequiredSize(targetRotation);
+        Vector2 view = ClampToRoom(roomCenter);
+        Vector3 targetPos = new Vector3(view.x, view.y, basePosition.z);
         float t = 1f - Mathf.Exp(-followSpeed * Time.deltaTime);
         basePosition = Vector3.Lerp(basePosition, targetPos, t);
 
         if (cam != null)
         {
             float z = 1f - Mathf.Exp(-zoomSpeed * Time.deltaTime);
-            cam.orthographicSize = Mathf.Lerp(cam.orthographicSize, RequiredSize(targetRotation), z);
+            cam.orthographicSize = Mathf.Lerp(cam.orthographicSize, size, z);
         }
     }
 
@@ -392,6 +428,9 @@ public class GravityCamera : MonoBehaviour
             float z = 1f - Mathf.Exp(-zoomSpeed * Time.deltaTime);
             cam.orthographicSize = Mathf.Lerp(cam.orthographicSize, Mathf.Min(WideEnough(followSize), RequiredSize(targetRotation)), z);
         }
+
+        // 追っている間は、面のどの端でもボタンの裏に入れない
+        ButtonShares(out bottomShare, out topShare);
 
         // 向いている側を少し先に映す
         float wanted = character != null ? character.Facing * lookAhead : 0f;
@@ -467,19 +506,38 @@ public class GravityCamera : MonoBehaviour
         float x = Vector2.Dot(offset, right);
         float y = Vector2.Dot(offset, up);
         x = reachX <= halfW ? 0f : Mathf.Clamp(x, halfW - reachX, reachX - halfW);
-        y = reachY <= halfH ? 0f : Mathf.Clamp(y, halfH - reachY - ButtonBand(), reachY - halfH);
+        // ボタンの分だけ低い画面とみなす。面が入りきるならまん中に置き、ボタンにかかる分だけ寄せる
+        float low = halfH - reachY - halfH * 2f * bottomShare;
+        float high = reachY - halfH + halfH * 2f * topShare;
+        y = low <= high ? Mathf.Clamp(y, low, high) : Mathf.Clamp(0f, high, low);
         return roomCenter + right * x + up * y;
     }
 
+    // 今の映し方で避けている、下と上のボタンの高さ（画面の高さに対する割合）
+    private float bottomShare;
+    private float topShare;
+
     /// <summary>
-    /// 画面の下のボタンがおおう高さ（マス）。指で操作していなければ0。
-    /// Canvas は 1920x1080 を基準に、幅と高さを半分ずつ見て大きさを決めている
+    /// 画面の下と上のボタンが、画面の高さのうちどれだけをおおうか。指で操作していなければ false
     /// </summary>
-    private float ButtonBand()
+    private bool ButtonShares(out float bottom, out float top)
     {
-        if (!GameInput.TouchMode || Screen.height <= 0) return 0f;
-        float scale = Mathf.Sqrt(Screen.width / 1920f * (Screen.height / 1080f));
-        return cam.orthographicSize * 2f * touchButtonHeight * scale / Screen.height;
+        bottom = 0f;
+        top = 0f;
+        if (!GameInput.TouchMode || Screen.height <= 0) return false;
+        float unit = CanvasScale() / Screen.height;
+        float height = touchButtonHeight + (Screen.height > Screen.width ? touchHintHeight : 0f);
+        bottom = Mathf.Clamp(height * unit, 0f, 0.4f);
+        top = Mathf.Clamp(touchTopHeight * unit, 0f, 0.2f);
+        return true;
+    }
+
+    /// <summary>
+    /// Canvas の1が何ピクセルか。1920x1080 を基準に、幅と高さを半分ずつ見て大きさを決めている
+    /// </summary>
+    private static float CanvasScale()
+    {
+        return Mathf.Sqrt(Screen.width / 1920f * (Screen.height / 1080f));
     }
 
     /// <summary>

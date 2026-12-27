@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -46,6 +47,19 @@ public static class ChainCheck
         EditorApplication.isPlaying = true;
     }
 
+    /// <summary>
+    /// 窓を出さずに流す。終わったら Editor も閉じる。通れば終了コードは0。-quit は付けない。
+    /// Unity.exe -batchmode -projectPath . -executeMethod ChainCheck.RunBatch -logFile chain_unity.log
+    /// </summary>
+    public static void RunBatch()
+    {
+        EditorSceneManager.OpenScene("Assets/Scenes/TitleScene.unity");
+        // 音は出さない。閉じる前に、Editor の設定を元に戻す
+        SessionState.SetBool(Pending + ".mute", EditorUtility.audioMasterMute);
+        EditorUtility.audioMasterMute = true;
+        Begin();
+    }
+
     [InitializeOnLoadMethod]
     private static void Hook()
     {
@@ -62,6 +76,11 @@ public static class ChainCheck
             {
                 SessionState.SetBool(Pending, false);
                 Restore();
+                if (Application.isBatchMode)
+                {
+                    EditorUtility.audioMasterMute = SessionState.GetBool(Pending + ".mute", false);
+                    EditorApplication.Exit(File.ReadAllText(LogPath).Contains("ALL OK") ? 0 : 1);
+                }
             }
         };
     }
