@@ -445,8 +445,19 @@
                     "edited": false
                 },
                 {
-                    "id": "w4_4_3",
+                    "id": "w4_4_33",
                     "name": "4-4",
+                    "file": "World4/4-33.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "下の箱を先に寄せておくと、落とした箱が上に重なる",
+                    "edited": false
+                },
+                {
+                    "id": "w4_4_3",
+                    "name": "4-5",
                     "file": "World4/4-3.txt",
                     "map": "",
                     "hint": "",
@@ -457,7 +468,7 @@
                 },
                 {
                     "id": "w4_4_27",
-                    "name": "4-5",
+                    "name": "4-6",
                     "file": "World4/4-27.txt",
                     "map": "",
                     "hint": "",
@@ -468,7 +479,7 @@
                 },
                 {
                     "id": "w4_4_32",
-                    "name": "4-6",
+                    "name": "4-7",
                     "file": "World4/4-32.txt",
                     "map": "",
                     "hint": "",
@@ -479,7 +490,7 @@
                 },
                 {
                     "id": "w4_4_28",
-                    "name": "4-7",
+                    "name": "4-8",
                     "file": "World4/4-28.txt",
                     "map": "",
                     "hint": "",
@@ -490,24 +501,13 @@
                 },
                 {
                     "id": "w4_4_12",
-                    "name": "4-8",
+                    "name": "4-9",
                     "file": "World4/4-12.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "箱を左の端まで引き戻し、助走で谷を越えさせる",
-                    "edited": false
-                },
-                {
-                    "id": "w4_4_33",
-                    "name": "4-9",
-                    "file": "World4/4-33.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "下の箱を先に寄せておくと、落とした箱が上に重なる",
                     "edited": false
                 },
                 {

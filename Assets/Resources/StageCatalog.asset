@@ -557,8 +557,22 @@ MonoBehaviour:
       cameraOffsetX: 0
       cameraOffsetY: 0
       createdAt: 0
-    - id: w4_4_3
+    - id: w4_4_33
       name: 4-4
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: 233bcca8b49fee24e82ddbebe9831a3c, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
+    - id: w4_4_3
+      name: 4-5
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: af4930f7ece74a140a3458a08d557817, type: 3}
       hint: 
@@ -572,7 +586,7 @@ MonoBehaviour:
       cameraOffsetY: 0
       createdAt: 0
     - id: w4_4_27
-      name: 4-5
+      name: 4-6
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: 0a7b8d5983950b9479aee77245b00619, type: 3}
       hint: 
@@ -586,7 +600,7 @@ MonoBehaviour:
       cameraOffsetY: 0
       createdAt: 0
     - id: w4_4_32
-      name: 4-6
+      name: 4-7
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: f057f9b8c61cba04a8b3d59060b5d23f, type: 3}
       hint: 
@@ -600,7 +614,7 @@ MonoBehaviour:
       cameraOffsetY: 0
       createdAt: 0
     - id: w4_4_28
-      name: 4-7
+      name: 4-8
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: 225ea124fa7ffe540b68c636717316a7, type: 3}
       hint: 
@@ -614,23 +628,9 @@ MonoBehaviour:
       cameraOffsetY: 0
       createdAt: 0
     - id: w4_4_12
-      name: 4-8
-      mapText: 
-      mapTextAsset: {fileID: 4900000, guid: 1870a90670ed23b40886b4fe9f473081, type: 3}
-      hint: 
-      hintAfterSwitch: 0
-      hintUntilOverview: 0
-      isHub: 0
-      isBuiltIn: 0
-      stageNumber: 0
-      cameraSize: 0
-      cameraOffsetX: 0
-      cameraOffsetY: 0
-      createdAt: 0
-    - id: w4_4_33
       name: 4-9
       mapText: 
-      mapTextAsset: {fileID: 4900000, guid: 233bcca8b49fee24e82ddbebe9831a3c, type: 3}
+      mapTextAsset: {fileID: 4900000, guid: 1870a90670ed23b40886b4fe9f473081, type: 3}
       hint: 
       hintAfterSwitch: 0
       hintUntilOverview: 0
