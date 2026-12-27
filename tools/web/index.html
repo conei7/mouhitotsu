@@ -83,20 +83,27 @@ window.gppEvent = function (json) { try { tell(JSON.parse(json)); } catch (e) { 
 // マップの終わりの改行は取る。残すとゲームが空の行を1行と数え、面が1マス上にずれて映る
 function mapText(t) { return t.replace(/\r/g, '').replace(/\n+$/, ''); }
 
-async function loadServer() {
+async function fetchServer() {
   // 同じ場所に保存用のサーバーがあれば、そこのマップを使う。無ければ何もしない
   var h = await fetch('api/health', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
-  if (!h || !h.ok) return false;
+  if (!h || !h.ok) return null;
   var d = await (await fetch('api/maps', { cache: 'no-store' })).json();
-  if (!d.files || !d.files['catalog.json']) return false;
+  if (!d.files || !d.files['catalog.json']) return null;
   var catalog = JSON.parse(d.files['catalog.json']);
   var text = function (f) { if (!(f in d.files)) throw new Error(f); return mapText(d.files[f]); };
   catalog.worlds.forEach(function (w) {
     if (w.hub) w.hubMap = text(w.hub);
     w.stages.forEach(function (s) { s.map = text(s.file); });
   });
-  handle({ type: 'catalog', catalog: catalog });
-  return true;
+  return catalog;
+}
+// ゲームを読んでいる間に、マップも先に読んでおく。後から読むと、遊び始めた後に面が入れ替わる
+var serverMaps = params.get('embed') === '1' || params.get('live') === '1' ? null : fetchServer().catch(function (e) { return { error: e }; });
+async function loadServer() {
+  var catalog = await serverMaps;
+  if (!catalog) return;
+  if (catalog.error) throw catalog.error;
+  send('LoadCatalogJson', JSON.stringify(catalog));
 }
 
 // タイトルの「マップエディタ」から呼ばれる（Assets/Plugins/WebGL/OpenMapEditor.jslib）。
@@ -124,8 +131,22 @@ async function loadLive() {
   });
   await Promise.all(jobs);
   note.textContent = '';
-  handle({ type: 'catalog', catalog: catalog });
+  send('LoadCatalogJson', JSON.stringify(catalog));
 }
+
+// ほかのタブやアプリへ移っている間は音を止める。ゲームは止まるのに、BGM だけ鳴り続けていた（2026-12-28）
+var audioContexts = [];
+['AudioContext', 'webkitAudioContext'].forEach(function (name) {
+  var Original = window[name];
+  if (!Original) return;
+  window[name] = new Proxy(Original, { construct: function (target, args) { var c = Reflect.construct(target, args); audioContexts.push(c); return c; } });
+});
+document.addEventListener('visibilitychange', function () {
+  audioContexts.forEach(function (c) {
+    if (document.hidden) { c.wasRunning = c.state === 'running'; if (c.wasRunning) c.suspend(); }
+    else if (c.wasRunning) c.resume();
+  });
+});
 
 // 記録の保存場所をこのゲームだけのものにする（2026-12-23）。
 // Unity の WebGL 版は、同じサイトのゲームどうしで IndexedDB の「/idbfs」を共用する。

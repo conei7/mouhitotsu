@@ -61,6 +61,7 @@ public class GameManager : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        CancelPending();
         isGameOver = false;
         currentPlayer = null; // リセット
         
@@ -90,7 +91,8 @@ public class GameManager : MonoBehaviour
             string active = SceneManager.GetActiveScene().name;
             if (active == titleSceneName)
             {
-                Application.Quit();
+                // ブラウザで終わらせると画面が固まり、ページを開き直すまで動かない（2026-12-28）
+                if (Application.platform != RuntimePlatform.WebGLPlayer) Application.Quit();
             }
             else if (active != editorSceneName)
             {
@@ -126,7 +128,7 @@ public class GameManager : MonoBehaviour
     {
         if (isGameOver) return;
         isGameOver = true;
-        StartCoroutine(RetryAfterDeath());
+        pending = StartCoroutine(RetryAfterDeath());
     }
 
     /// <summary>
@@ -147,7 +149,19 @@ public class GameManager : MonoBehaviour
         StageManager.ClearCurrentStage();
         PageEvents.Cleared(StageManager.CurrentStageData, StarPickup.AllCollected);
         // ゴールの瞬間に文字や印は出さない。ゴールへ寄ってはねる動きと粒の輪で見せる（2026-12-03 に★を外した）
-        StartCoroutine(ClearAfterCelebration());
+        pending = StartCoroutine(ClearAfterCelebration());
+    }
+
+    /// <summary>やられた後とゴールの後に、少し待ってから場面を変えるもの</summary>
+    private Coroutine pending;
+
+    /// <summary>
+    /// 待っている切り替えをやめる。待つ間にメニューからタイトルや部屋へ移ると、着いた後で引き戻されていた（2026-12-28）
+    /// </summary>
+    private void CancelPending()
+    {
+        if (pending != null) StopCoroutine(pending);
+        pending = null;
     }
 
     /// <summary>
@@ -237,7 +251,7 @@ public class GameManager : MonoBehaviour
 
     /// <summary>
     /// ブラウザから面の一覧をまるごと受け取り、組み込みの面と入れ替える。json は CatalogJson の形。
-    /// 入れ替えた後はタイトルへ戻る。呼び方: SendMessage('GameManager', 'ApplyCatalogJson', json)
+    /// 入れ替えた後はタイトルへ戻る。エディタの「全部遊ぶ」が呼ぶ。呼び方: SendMessage('GameManager', 'ApplyCatalogJson', json)
     /// </summary>
     public void ApplyCatalogJson(string json)
     {
@@ -246,6 +260,17 @@ public class GameManager : MonoBehaviour
         isGameOver = false;
         StageManager.IsWebTestPlay = false;
         SceneFlow.Load(titleSceneName);
+    }
+
+    /// <summary>
+    /// ページを開いたときに読んだ面の一覧と入れ替える。タイトルにいれば、数を出し直すために読み直す。
+    /// 読み終える前に遊び始めていたら、そのまま続ける。タイトルへ戻すと途中で追い出される（2026-12-28）。
+    /// 呼び方: SendMessage('GameManager', 'LoadCatalogJson', json)
+    /// </summary>
+    public void LoadCatalogJson(string json)
+    {
+        if (SceneManager.GetActiveScene().name == titleSceneName) ApplyCatalogJson(json);
+        else if (StageDatabase.Instance != null) StageDatabase.Instance.ApplyCatalogJson(json);
     }
 
     /// <summary>音と時間を止める。ブラウザのエディタへ戻っている間に使う。1 で止める</summary>

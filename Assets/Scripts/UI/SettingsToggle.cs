@@ -22,6 +22,8 @@ public class SettingsToggle : MonoBehaviour
 
     private void Update()
     {
+        // Esc でも閉じる
+        if (GameInput.PauseDown) HideSettings();
     }
 
     public void ToggleSettings()

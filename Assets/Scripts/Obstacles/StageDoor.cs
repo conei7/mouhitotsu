@@ -203,6 +203,8 @@ public class StageDoor : MonoBehaviour
     public void Enter()
     {
         if (entering || locked || (stage == null && linkWorld == 0)) return;
+        // 場面が切り替わりきる前は、次の切り替えが無視される。入ったことにすると、この扉に二度と入れなくなる（2026-12-28）
+        if (SceneFlow.IsBusy) return;
         entering = true;
         AudioManager.Instance?.PlayDoor();
         Effects.Pop(transform, 0.25f, 0.2f);

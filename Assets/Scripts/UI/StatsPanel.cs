@@ -35,6 +35,12 @@ public class StatsPanel : MonoBehaviour
         if (openLabel != null) openLabel.text = $"★{PlayerSkins.CollectedStars()}";
     }
 
+    private void Update()
+    {
+        // Esc でも閉じる
+        if (GameInput.PauseDown) Hide();
+    }
+
     public void Toggle()
     {
         if (panel == null) return;
