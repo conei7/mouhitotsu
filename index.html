@@ -39,11 +39,12 @@
 //   {type:'cleared', id, star} 面をクリアした（ゲームの PageEvents から来る）
 // エディタの中で開いたとき、タイトルの「マップエディタ」を押すと {type:'editor'} を返す。
 // ?live=1 を付けると、GitHub にある最新のマップを読んでから始める。
+// ?debug=1 を付けると、F2（扉を全部開ける）と F4（なめらかに描く試し）が使え、面の一覧に本編の外の面も出る。
 // ?stage=55 を付けると、その面を一覧から入ったことにして始める。番号は面の一覧の通し番号。
 // 家のサーバー（tools/web/server）から開いたときは、いつもサーバーにあるマップで始める。
 var REPO = 'conei7/mouhitotsu', BRANCH = 'main', MAPS = 'Assets/Maps/';
 // ビルドの版。publish_web.sh がファイルの中身から作った字に替える。版が違えば別のファイルとして読むので、新旧が混ざらない
-var BUILD = '5f0cb5dfd1';
+var BUILD = '288b0851e7';
 var canvas = document.getElementById('unity-canvas');
 var params = new URLSearchParams(location.search);
 var instance = null, queue = [];
@@ -220,6 +221,7 @@ script.onload = function () {
       window.unityInstance = u;
       document.getElementById('bar').style.display = 'none';
       instance = u;
+      if (params.get('debug') === '1') u.SendMessage('GameManager', 'SetDebugMode', 1);
       if (touchScreen) u.SendMessage('GameManager', 'SetTouchControls', 1);
       queue.forEach(function (q) { u.SendMessage('GameManager', q[0], q[1]); });
       queue = [];
