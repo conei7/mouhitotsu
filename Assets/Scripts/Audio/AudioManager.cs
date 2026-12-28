@@ -36,6 +36,7 @@ public class AudioManager : MonoBehaviour
     private float masterVolume = 1f;
     private float bgmVolume = 0.7f;
     private float sfxVolume = 1f;
+    private float saveVolumeAt = -1f;
 
     // PlayerPrefs keys
     private const string MASTER_VOLUME_KEY = "MasterVolume";
@@ -124,6 +125,14 @@ public class AudioManager : MonoBehaviour
         PlayerPrefs.SetFloat(MASTER_VOLUME_KEY, masterVolume);
         PlayerPrefs.SetFloat(BGM_VOLUME_KEY, bgmVolume);
         PlayerPrefs.SetFloat(SFX_VOLUME_KEY, sfxVolume);
+        saveVolumeAt = Time.unscaledTime + 0.5f;
+    }
+
+    /// <summary>つまみを動かしている間は毎コマ呼ばれるので、止まってから1回だけ書く（ブラウザでは書くたびに保存場所の全体を写す）</summary>
+    private void Update()
+    {
+        if (saveVolumeAt < 0f || Time.unscaledTime < saveVolumeAt) return;
+        saveVolumeAt = -1f;
         PlayerPrefs.Save();
     }
 

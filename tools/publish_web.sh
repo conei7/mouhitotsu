@@ -17,6 +17,10 @@ cp -r "$ROOT/tools/web/img" .
 mkdir Build
 cp "$ROOT"/Builds/WebGL/Build/*.unityweb "$ROOT/Builds/WebGL/Build/WebGL.loader.js" Build/
 touch .nojekyll
+# ファイルの中身が変わったときだけ、読む先の名前を変える
+V=$(cat Build/* | sha1sum | cut -c1-10)
+sed -i "s/var BUILD = 'dev';/var BUILD = '$V';/" index.html
+grep -q "var BUILD = '$V';" index.html
 git add -A .
 git commit -q -m "WebGL ビルド（$(git -C "$ROOT" rev-parse --short HEAD)）"
 git push -q origin HEAD:gh-pages
