@@ -48,6 +48,7 @@ public class PauseMenu : MonoBehaviour
         paused = value;
         if (panel != null) panel.SetActive(paused);
         Time.timeScale = paused ? 0f : 1f;
+        if (!paused) GameInput.IgnoreThisFrame();
 
         if (paused && EventSystem.current != null)
         {

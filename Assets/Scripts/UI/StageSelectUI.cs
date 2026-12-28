@@ -48,7 +48,9 @@ public class StageSelectUI : MonoBehaviour
             return;
         }
 
+        // 扉の無い候補の面とパーツ置き場は、遊ぶ人には出さない（2026-12-28）
         var stages = StageDatabase.Instance.GetAllStages();
+        if (!DebugMode.Enabled) stages = stages.FindAll(s => StageDatabase.Instance.IsMainStage(s));
         GridLayoutGroup grid = contentParent.GetComponent<GridLayoutGroup>();
         int columns = grid != null && grid.constraint == GridLayoutGroup.Constraint.FixedColumnCount ? grid.constraintCount : 0;
         int placed = 0;

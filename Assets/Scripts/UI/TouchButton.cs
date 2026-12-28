@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -15,7 +16,20 @@ public class TouchButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
     [SerializeField] private Color normalColor = new Color(1f, 1f, 1f, 0.13f);
     [SerializeField] private Color pressedColor = new Color(1f, 1f, 1f, 0.4f);
 
-    private bool down;
+    // 今このボタンに乗っている指。1本が離れても、ほかの指が残っていれば押したままにする
+    private readonly List<int> pointers = new List<int>();
+    private bool lit;
+
+    /// <summary>今押すと働くことを、明るくして知らせる</summary>
+    public bool Lit
+    {
+        set
+        {
+            if (lit == value) return;
+            lit = value;
+            Refresh();
+        }
+    }
 
     private bool Slides => action == GameInput.Action.Left || action == GameInput.Action.Right;
 
@@ -38,14 +52,14 @@ public class TouchButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
     private void OnEnable()
     {
-        down = false;
+        pointers.Clear();
         Refresh();
     }
 
     private void OnDisable()
     {
-        if (down && !toggle) GameInput.SetHeld(action, false);
-        down = false;
+        if (pointers.Count > 0) GameInput.SetHeld(action, false);
+        pointers.Clear();
     }
 
     public void OnPointerDown(PointerEventData eventData)
@@ -57,8 +71,7 @@ public class TouchButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
         }
         else
         {
-            down = true;
-            GameInput.SetHeld(action, true);
+            Hold(eventData.pointerId);
         }
         Refresh();
     }
@@ -66,20 +79,24 @@ public class TouchButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
     /// <summary>押したままの指が入ってきた。マウスは押しているときだけ数える</summary>
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (!Slides || down) return;
+        if (!Slides) return;
         if (eventData.pointerId < 0 && !Input.GetMouseButton(0)) return;
-        down = true;
+        Hold(eventData.pointerId);
+    }
+
+    public void OnPointerUp(PointerEventData eventData) { Release(eventData.pointerId); }
+    public void OnPointerExit(PointerEventData eventData) { Release(eventData.pointerId); }
+
+    private void Hold(int pointer)
+    {
+        if (!pointers.Contains(pointer)) pointers.Add(pointer);
         GameInput.SetHeld(action, true);
         Refresh();
     }
 
-    public void OnPointerUp(PointerEventData eventData) { Release(); }
-    public void OnPointerExit(PointerEventData eventData) { Release(); }
-
-    private void Release()
+    private void Release(int pointer)
     {
-        if (toggle || !down) return;
-        down = false;
+        if (!pointers.Remove(pointer) || pointers.Count > 0) return;
         GameInput.SetHeld(action, false);
         Refresh();
     }
@@ -92,6 +109,6 @@ public class TouchButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
     private void Refresh()
     {
-        if (background != null) background.color = GameInput.IsHeld(action) ? pressedColor : normalColor;
+        if (background != null) background.color = GameInput.IsHeld(action) || lit ? pressedColor : normalColor;
     }
 }

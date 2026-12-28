@@ -57,6 +57,10 @@ public class StageDoor : MonoBehaviour
     /// <summary>まだ開いていない扉か</summary>
     public bool Locked => locked;
 
+    /// <summary>今、扉に入るボタンを押せば入れるか。携帯の扉のボタンを光らせるのに使う</summary>
+    public static bool CanEnterNow => Active != null && Active.playerInside && !Active.locked && !Active.entering
+        && (Active.stage != null || Active.linkWorld > 0);
+
     /// <summary>
     /// 扉を閉じる・開ける。演出なしで見た目だけ切り替える
     /// </summary>

@@ -77,14 +77,14 @@ public class GameManager : MonoBehaviour
     {
         // Esc: タイトルではアプリ終了、それ以外はタイトルへ戻る（エディタのテストプレイ中は EditorManager が扱う）
         // 確認用。F2 で、マップ部屋の扉を全部開けるかどうかを切り替える。部屋にいるときは入り直して反映する
-        if (Input.GetKeyDown(KeyCode.F2))
+        if (DebugMode.Enabled && Input.GetKeyDown(KeyCode.F2))
         {
             StageManager.AllDoorsOpen = !StageManager.AllDoorsOpen;
             if (StageManager.IsInHub) StageManager.GoToHub();
         }
 
         // 試し中。F4 で、プレイヤーをコマの間もつないで描くかどうかを切り替える（CharacterBase.SmoothMotion）
-        if (Input.GetKeyDown(KeyCode.F4)) CharacterBase.SmoothMotion = !CharacterBase.SmoothMotion;
+        if (DebugMode.Enabled && Input.GetKeyDown(KeyCode.F4)) CharacterBase.SmoothMotion = !CharacterBase.SmoothMotion;
 
         if (Input.GetKeyDown(KeyCode.Escape) && !StageManager.IsEditorTestPlay && PauseMenu.Instance == null)
         {
@@ -283,6 +283,12 @@ public class GameManager : MonoBehaviour
     public void SetTouchControls(int on)
     {
         GameInput.TouchWanted = on != 0;
+    }
+
+    /// <summary>確認用の働き（DebugMode）を使えるようにする。ページの ?debug=1 から呼ぶ</summary>
+    public void SetDebugMode(int on)
+    {
+        DebugMode.Request(on != 0);
     }
 
     /// <summary>

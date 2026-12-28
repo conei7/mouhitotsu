@@ -20,6 +20,15 @@ public class GravityController : MonoBehaviour
     [Tooltip("現在の追加重力ベクトル（重ねがけの結果）")]
     [SerializeField] private Vector2 secondaryGravityVector = Vector2.zero;
 
+    // 上限を掛ける前の合計。切ったときに引く相手はこちら。上限を掛けた後から引くと、4本足して4本切ったときに逆向きが残る
+    private Vector2 rawSecondary = Vector2.zero;
+
+    private void SetRaw(Vector2 value)
+    {
+        rawSecondary = value.sqrMagnitude < 1e-6f ? Vector2.zero : value;
+        secondaryGravityVector = Vector2.ClampMagnitude(rawSecondary, maxSecondaryMagnitude);
+    }
+
     /// <summary>
     /// 合成された重力ベクトル
     /// </summary>
@@ -81,13 +90,7 @@ public class GravityController : MonoBehaviour
     /// <param name="strength">加算する強度（デフォルト1.0）</param>
     public void AddSecondaryGravity(Vector2 direction, float strength = 1f)
     {
-        secondaryGravityVector += direction.normalized * strength;
-        
-        // 最大強度で制限
-        if (secondaryGravityVector.magnitude > maxSecondaryMagnitude)
-        {
-            secondaryGravityVector = secondaryGravityVector.normalized * maxSecondaryMagnitude;
-        }
+        SetRaw(rawSecondary + direction.normalized * strength);
     }
 
     /// <summary>
@@ -96,7 +99,7 @@ public class GravityController : MonoBehaviour
     /// <param name="direction">方向ベクトル（正規化される）</param>
     public void SetSecondaryGravity(Vector2 direction)
     {
-        secondaryGravityVector = direction.normalized;
+        SetRaw(direction.normalized);
     }
 
     /// <summary>
@@ -104,7 +107,7 @@ public class GravityController : MonoBehaviour
     /// </summary>
     public void ClearSecondaryGravity()
     {
-        secondaryGravityVector = Vector2.zero;
+        SetRaw(Vector2.zero);
     }
 
     /// <summary>
@@ -113,7 +116,7 @@ public class GravityController : MonoBehaviour
     /// <param name="contribution">削除する重力ベクトル</param>
     public void RemoveSecondaryGravity(Vector2 contribution)
     {
-        secondaryGravityVector -= contribution;
+        SetRaw(rawSecondary - contribution);
     }
 
     /// <summary>

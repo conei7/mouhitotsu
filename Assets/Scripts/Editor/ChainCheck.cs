@@ -207,7 +207,7 @@ public static class ChainCheck
         CharacterBase player = UnityEngine.Object.FindObjectOfType<CharacterBase>();
         if (player == null) return;
         if (StageDoor.Active != door) player.transform.position = door.transform.position;
-        else GameInput.Press(GameInput.Action.Door);
+        else GameInput.PressNextFrame(GameInput.Action.Door);
     }
 
     private static double Soon(double seconds) => EditorApplication.timeSinceStartup + seconds;

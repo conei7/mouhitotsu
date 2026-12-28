@@ -58,7 +58,8 @@ public static class StageManager
     /// </summary>
     public static bool AllDoorsOpen
     {
-        get => PlayerPrefs.GetInt(AllDoorsOpenKey, 0) == 1;
+        // 前に F2 で開けたままの記録があっても、確認用の働きを使わないときは効かせない
+        get => DebugMode.Enabled && PlayerPrefs.GetInt(AllDoorsOpenKey, 0) == 1;
         set
         {
             PlayerPrefs.SetInt(AllDoorsOpenKey, value ? 1 : 0);

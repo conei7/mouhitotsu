@@ -156,7 +156,7 @@ let health = null;                           // /api/health の返事
 // 塗るもの。4つめに 'hub' があるものはマップ部屋でだけ出す（扉は普通の面では使わない）
 const TILES = [
   ['#', '壁', '#3a4374'], [' ', '消す', '#141a33'], ['S', '初め', '#ffd166'], ['G', 'ゴール', '#5eead4'], ['*', '星', '#facc15'], ['X', 'トゲ', '#ff5d73'],
-  ['<', '左', '#a78bfa'], ['>', '右', '#a78bfa'], ['^', '上', '#a78bfa'], ['v', '下', '#a78bfa'],
+  ['<', '左', '#5ac8fa'], ['>', '右', '#5ac8fa'], ['^', '上', '#5ac8fa'], ['v', '下', '#5ac8fa'],
   ['B', '箱', '#f4a261'], ['0', 'ボタン', '#60a5fa'], ['a', '閉じた壁', '#4b6cb7'], ['k', '開いた壁', '#27406f'],
   ['T', '一方通行（上に立つ）', '#8b95d6'], ['U', '一方通行（下に立つ）', '#8b95d6'], ['[', '一方通行（左に立つ）', '#8b95d6'], [']', '一方通行（右に立つ）', '#8b95d6'],
   ['D', '扉', '#34d399', 'hub'], ['N', '次へ', '#34d399', 'hub'], ['P', '前へ', '#34d399', 'hub'], ['=', '関所（半分クリアで消える）', '#7a5cc8', 'hub'],
@@ -185,10 +185,17 @@ function drawOneWay(c, px, py, s) {
   }
   ctx.stroke();
 }
+// ボタンと壁の番号ごとの色。ゲーム（Assets/Scripts/Core/ChannelColors.cs）と同じ並び
+const CHANNEL_COLORS = ['#ff9f5a', '#b48cff', '#b6e36a', '#ff8ad1', '#7c8cff', '#ffc2a8', '#e07af0', '#9fb4d9', '#d9c7a3', '#c9b8ff'];
+// 背景（#141a33）へ混ぜる。k は残す色の割合
+function dim(hex, k) {
+  const bg = [0x14, 0x1a, 0x33], n = parseInt(hex.slice(1), 16);
+  return 'rgb(' + [n >> 16, n >> 8 & 255, n & 255].map((v, i) => Math.round(bg[i] + (v - bg[i]) * k)).join(',') + ')';
+}
 function tileColor(c) {
-  if (c >= '0' && c <= '9') return '#60a5fa';
-  if (c >= 'a' && c <= 'j') return '#4b6cb7';
-  if (c >= 'k' && c <= 't') return '#27406f';
+  if (c >= '0' && c <= '9') return CHANNEL_COLORS[c.charCodeAt(0) - 48];
+  if (c >= 'a' && c <= 'j') return dim(CHANNEL_COLORS[c.charCodeAt(0) - 97], 0.72);   // 閉じた壁
+  if (c >= 'k' && c <= 't') return dim(CHANNEL_COLORS[c.charCodeAt(0) - 107], 0.35);  // 開いた壁
   const t = TILES.find(t => t[0] === c);
   return t ? t[2] : OLD_TILES[c] || '#555';
 }
@@ -471,7 +478,10 @@ function draw() {
     const c = rows[y][x], px = view.x + x * s, py = view.y + y * s;
     if (ONEWAY[c]) { drawOneWay(c, px, py, s); continue; }
     ctx.fillStyle = c === ' ' ? '#141a33' : tileColor(c);
-    ctx.fillRect(px + 0.5, py + 0.5, s - 1, s - 1);
+    if (c >= '0' && c <= '9') {   // ボタンは丸で描き、同じ色の壁と形でも見分ける
+      ctx.fillStyle = '#141a33'; ctx.fillRect(px + 0.5, py + 0.5, s - 1, s - 1);
+      ctx.fillStyle = tileColor(c); ctx.beginPath(); ctx.arc(px + s / 2, py + s / 2, s * 0.44, 0, Math.PI * 2); ctx.fill();
+    } else ctx.fillRect(px + 0.5, py + 0.5, s - 1, s - 1);
     if (c !== ' ' && c !== '#' && s >= 12) { ctx.fillStyle = '#0d1020'; ctx.fillText(c === 'X' ? '✱' : c === '*' ? '★' : c, px + s / 2, py + s / 2 + 1); }
   }
 }
@@ -757,7 +767,9 @@ function gameLoop(run) {
   try { const m = $('game').contentWindow.unityInstance.Module; if (run) m.resumeMainLoop(); else m.pauseMainLoop(); }
   catch (e) { /* まだ読み込み中 */ }
 }
+let stopTimer = 0;   // 編集に戻った後でゲームを止める予約。すぐに遊び直したら取り消す
 function sendToGame(msg) {
+  clearTimeout(stopTimer);
   $('play').classList.add('open');
   const touch = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
   if (!$('game').src) $('game').src = '../index.html?embed=1' + (touch ? '&touch=1' : '');
@@ -768,7 +780,8 @@ function backToEditor() {
   $('play').classList.remove('open');
   $('game').contentWindow.postMessage({ type: 'mute', on: true }, location.origin);
   // 音を止める知らせがゲームに届いて効くまで、少しだけ動かしておく
-  setTimeout(() => { if (!$('play').classList.contains('open')) gameLoop(false); }, 300);
+  clearTimeout(stopTimer);
+  stopTimer = setTimeout(() => { if (!$('play').classList.contains('open')) gameLoop(false); }, 300);
 }
 function play() {
   commitRows();
@@ -794,12 +807,15 @@ function buildPalette() {
   tiles.forEach(t => {
     const b = document.createElement('button');
     b.textContent = '0ak'.includes(t[0]) && t[0] === brush ? brushChar() : t[0] === ' ' ? '消' : t[0] === '#' ? '壁' : t[0] === '0' ? '⓪' : ONEWAY_ICON[t[0]] || (t[1].length <= 2 ? t[1] : t[0]);
-    b.title = t[1]; b.style.borderBottom = '4px solid ' + t[2];
+    b.title = t[1]; b.style.borderBottom = '4px solid ' + ('0ak'.includes(t[0]) ? tileColor(String.fromCharCode(t[0].charCodeAt(0) + channel)) : t[2]);
     b.onclick = () => {
       if (brush === t[0] && '0ak'.includes(t[0])) channel = (channel + 1) % 10;      // もう一度押すと番号が進む
       brush = t[0];
       [...$('palette').children].forEach(c => c.classList.remove('on')); b.classList.add('on');
-      if ('0ak'.includes(t[0])) { b.textContent = brushChar(); status(t[1] + ' の番号 ' + channel + '（もう一度押すと次の番号）'); }
+      if ('0ak'.includes(t[0])) {
+        b.textContent = brushChar();
+        tiles.forEach((q, i) => { if ('0ak'.includes(q[0])) $('palette').children[i].style.borderBottomColor = tileColor(String.fromCharCode(q[0].charCodeAt(0) + channel)); });
+        status(t[1] + ' の番号 ' + channel + '（もう一度押すと次の番号）'); }
       setPan(false);
     };
     if (t[0] === brush) b.classList.add('on');

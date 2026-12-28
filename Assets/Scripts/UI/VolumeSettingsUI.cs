@@ -16,6 +16,17 @@ public class VolumeSettingsUI : MonoBehaviour
     [SerializeField] private TMPro.TextMeshProUGUI bgmLabel;
     [SerializeField] private TMPro.TextMeshProUGUI sfxLabel;
 
+    private void Awake()
+    {
+        // 線が細いので、指で押せる幅を上下に広げる。見た目は変わらない
+        foreach (Slider slider in new[] { masterSlider, bgmSlider, sfxSlider })
+        {
+            Transform line = slider != null ? slider.transform.Find("Background") : null;
+            Image image = line != null ? line.GetComponent<Image>() : null;
+            if (image != null) image.raycastPadding = new Vector4(-20f, -28f, -20f, -28f);
+        }
+    }
+
     private void Start()
     {
         // AudioManager の値でスライダーを初期化
