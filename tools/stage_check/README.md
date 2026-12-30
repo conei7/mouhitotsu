@@ -93,6 +93,31 @@ echo w3_3_3 > Library/stage_check/stage_id.txt
 - 同じ面の作り直しをいくつかの AI に頼んで比べるときは `contest.py` を使う。流れと依頼文は `docs/design/作り直しを比べる.md`。
   - 長い面は `LOOPS=45` を付けて `stage_replay.sh` を動かす。結果を待つ回数が増える（1回4秒）。
 
+### 小さい仕掛け（ワールド7）を確かめる
+
+```
+python tools/stage_check/world7.py
+node tools/stage_check/quick.mjs --graph Assets/Maps/World7/1.txt
+node tools/stage_check/quick.mjs --sure Library/stage_check/replay.txt Assets/Maps/World7/1.txt
+```
+
+- `world7.py` は仕掛けの置き場のマップの表。`--write` を付けると書き出して面の一覧に足す。考え方は `docs/design/仕掛けの置き場.md`。
+- `quick.mjs` は `stage.py` と `search.py` を写して速くした物。小さい部屋なら1秒ほどで終わる。使い方は先頭に書いてある。
+- `quick_same.py` は、`quick.mjs` の答えが元の Python と同じかを見る。`SurfaceMotor.cs` や `stage.py` を直したら動かす。
+- `--graph` は遊ぶ人から見た場面のつながりを全部出す。詰む場面と、行き方が何通りあるかが分かる。
+- `--drop` は物を1つずつ外す。`--live` は箱が動いている間に急ぐ手も試す。`--check` はこの2つをまとめて見る。
+- `--sure` は当たりが少しずれても通る手順を書く。
+
+窓を出さずに、本物のゲームで手順を通す。
+
+```
+Unity.exe -batchmode -projectPath . -executeMethod StageReplay.RunBatch -logFile replay_unity.log
+```
+
+- 手順は `Library/stage_check/replay.txt`。結果は `Library/stage_check/replay.log` で、全部通ると最後の行が `ALL OK` になる。
+- 面の名前は面の一覧に入っている物だけ開ける。足した面は先に `-executeMethod CatalogSync.Import` で取り込む。
+- `-quit` は付けない。付けると遊ぶ前に終わる。
+
 ### マップ部屋の扉を確かめる
 
 ```

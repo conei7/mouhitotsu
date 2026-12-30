@@ -969,6 +969,121 @@ MonoBehaviour:
       cameraOffsetX: 0
       cameraOffsetY: 0
       createdAt: 0
+  - name: "\u30EF\u30FC\u30EB\u30C97"
+    hubMap: {fileID: 0}
+    stages:
+    - id: p7_1
+      name: 7-1
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: ff2f53ae3e96edb4483772062bb311a6, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
+    - id: p7_2
+      name: 7-2
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: 869321f668cd1584ebc1469b276f05cf, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
+    - id: p7_3
+      name: 7-3
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: 2f459a8563509794a8c2c1227c90b7a1, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
+    - id: p7_4
+      name: 7-4
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: 7f7a9e033a567cf4098919257feca54b, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
+    - id: p7_5
+      name: 7-5
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: 975b9cf7e2ada9747b086a8283c2e66d, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
+    - id: p7_6
+      name: 7-6
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: 92aa04fdfcaa9ce449077d9ba69095db, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
+    - id: p7_7
+      name: 7-7
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: cd577bfd75c28154992a066ba29002f0, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
+    - id: p7_8
+      name: 7-8
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: 4f999f7a25dce2542ab657496f193f49, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
   stages: []
   hubMap: {fileID: 0}
   hubName: "\u30EF\u30FC\u30EB\u30C91"

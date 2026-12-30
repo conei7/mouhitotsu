@@ -778,6 +778,101 @@
                     "edited": false
                 }
             ]
+        },
+        {
+            "name": "ワールド7",
+            "hub": "",
+            "hubMap": "",
+            "stages": [
+                {
+                    "id": "p7_1",
+                    "name": "7-1",
+                    "file": "World7/1.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "見えた順に押すと閉じ込められる",
+                    "edited": false
+                },
+                {
+                    "id": "p7_2",
+                    "name": "7-2",
+                    "file": "World7/2.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "入れたはずの傾きが消える",
+                    "edited": false
+                },
+                {
+                    "id": "p7_3",
+                    "name": "7-3",
+                    "file": "World7/3.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "穴が開いても入る前に閉まる",
+                    "edited": false
+                },
+                {
+                    "id": "p7_4",
+                    "name": "7-4",
+                    "file": "World7/4.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "行って戻ると柱の裏側に閉め出される",
+                    "edited": false
+                },
+                {
+                    "id": "p7_5",
+                    "name": "7-5",
+                    "file": "World7/5.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "まん中の壁が閉まって左に残される",
+                    "edited": false
+                },
+                {
+                    "id": "p7_6",
+                    "name": "7-6",
+                    "file": "World7/6.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "箱のほうが先に穴をふさぐ",
+                    "edited": false
+                },
+                {
+                    "id": "p7_7",
+                    "name": "7-7",
+                    "file": "World7/7.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "箱が次々に落ちて壁が1枚だけ残る",
+                    "edited": false
+                },
+                {
+                    "id": "p7_8",
+                    "name": "7-8",
+                    "file": "World7/8.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "入れたスイッチを箱がすぐ切る",
+                    "edited": false
+                }
+            ]
         }
     ]
 }
