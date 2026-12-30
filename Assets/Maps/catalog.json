@@ -871,6 +871,50 @@
                     "hintUntilOverview": false,
                     "theme": "入れたスイッチを箱がすぐ切る",
                     "edited": false
+                },
+                {
+                    "id": "p7_9",
+                    "name": "7-9",
+                    "file": "World7/9.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "箱をどけると次の箱がゴールの前に落ちる",
+                    "edited": false
+                },
+                {
+                    "id": "p7_10",
+                    "name": "7-10",
+                    "file": "World7/10.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "箱を流すと登る足場が無くなる",
+                    "edited": false
+                },
+                {
+                    "id": "p7_11",
+                    "name": "7-11",
+                    "file": "World7/11.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "傾きを入れても箱がすぐ打ち消す",
+                    "edited": false
+                },
+                {
+                    "id": "p7_12",
+                    "name": "7-12",
+                    "file": "World7/12.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "ゴールの横の床が乗る前に消える",
+                    "edited": false
                 }
             ]
         }

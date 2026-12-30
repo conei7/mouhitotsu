@@ -1084,6 +1084,62 @@ MonoBehaviour:
       cameraOffsetX: 0
       cameraOffsetY: 0
       createdAt: 0
+    - id: p7_9
+      name: 7-9
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: 75d74eaaf2b83ea4f99c2dcc357d3fdc, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
+    - id: p7_10
+      name: 7-10
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: b79cc5b89b990094e9490ad835e39c7d, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
+    - id: p7_11
+      name: 7-11
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: e10decbca38a6994f961c0bc4a5a12d7, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
+    - id: p7_12
+      name: 7-12
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: 82f1dcbda96433a45beb919c8f3b8d7f, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
   stages: []
   hubMap: {fileID: 0}
   hubName: "\u30EF\u30FC\u30EB\u30C91"
