@@ -261,7 +261,14 @@ function takeAll(d) {
   orig['catalog.json'] = serializeCatalog(cat);
   catalog = cat; original = orig; baseRev = d.rev;
 }
+// 送ったのに、届いたと分かっていないマップ（場所 → 送った中身の並び）。後でサーバーに同じ中身があれば、それは自分の前の保存
+const sent = new Map();
 function saveRequest(files, note) {
+  // つながらない間は何度も送り直す。同じ中身は足さず、数も決めておく。増やし続けると下書きが端末に入りきらなくなる
+  files.filter(f => f.content !== null && f.path !== 'catalog.json').forEach(f => {
+    const list = sent.get(f.path) || [];
+    if (list.length < 50 && !list.includes(f.content)) sent.set(f.path, [...list, f.content]);
+  });
   const headers = { 'Content-Type': 'application/json' };
   if (localStorage.getItem(KEY)) headers['X-Gpp-Key'] = localStorage.getItem(KEY);
   return { method: 'POST', headers,
@@ -273,6 +280,7 @@ async function saveServer(files) {
   if (r.status === 409) { const e = new Error('ほかの端末の保存とぶつかりました。直した所は端末に残っています。もう一度「保存」を押してください'); e.conflict = true; throw e; }
   if (r.status === 401) { const e = new Error('この端末はまだ外から保存できません。直した所は端末に残っています'); e.unpaired = true; throw e; }
   if (!r.ok) throw new Error(d.error || r.status);
+  files.forEach(f => sent.delete(f.path));
   // 版が2つ以上進んでいたら、間にほかの端末（やこちらの push）が保存している。呼んだ側で合わせる
   const others = d.rev > baseRev + 1;
   if (!others) baseRev = d.rev;     // 間に入った保存を取り込むまでは、版を進めない
@@ -281,8 +289,8 @@ async function saveServer(files) {
 
 // サーバーが先に進んでいたら、サーバーの新しい内容と手元の編集を合わせる。手元で直した所は捨てない。
 //   直しかけが無ければ、サーバーの内容をそのまま手元にする。あれば次のように合わせる
-//   マップ: 手元で直していないものはサーバーのものにする。両方で直したものは手元を残す（保存すると、サーバーの前の内容は history に入る）
-//           読んでいる間に塗った分は「直していた」に数えない。タブに戻ってすぐ塗った1マスで、ほかの端末の直しを消さないため
+//   マップ: 手元で直していないものはサーバーのものにする。両方で直したものはマスごとに合わせる（blend）。保存すると、サーバーの前の内容は history に入る
+//           合わせられないほど違うときは手元を残す。ただし、読んでいる間に塗り始めただけならサーバーのものにする。タブに戻ってすぐ塗った1マスで、ほかの端末の直しを消さないため
 //   一覧: 面ごとに項目を比べ、手元で変えていない項目はサーバーのものにする。サーバーで足された面とワールドは足す
 //         サーバーで消された面は外し、別のワールドへ移された面は移った先に置く。手元で直しかけの面は、消されていても残す
 //   並び: 手元で並べ替えていなければ、サーバーの並びにする
@@ -291,37 +299,42 @@ async function saveServer(files) {
 const unsaved = () => new Set(changedFiles().map(f => f.path));
 // ワールドの並び（名前とマップ部屋）が変わったか。後ろに足されただけなら、変わっていないと見る
 const reordered = (then, now) => then.worlds.some((w, i) => !now.worlds[i] || now.worlds[i].name !== w.name || (now.worlds[i].hub || '') !== (w.hub || ''));
-async function mergeLatest(dirty = unsaved()) {
+async function mergeLatest(early = unsaved()) {
   const r = await fetch('../api/maps', { cache: 'no-store' });
   if (!r.ok) throw new Error('サーバーが ' + r.status + ' を返した');
   const d = await r.json();
-  const some = changedFiles().length > 0;     // 読んでいる間に直した分も入る
+  const dirty = unsaved(), some = dirty.size > 0;     // 読んでいる間に直した分も入る
   const id = current() ? current().id : null, hub = world().hub, shown = () => si < 0 ? world().hubMap : current() && current().map, before = shown();
   const tCat = JSON.parse(d.files['catalog.json']), bCat = JSON.parse(original['catalog.json']);
   const moved = reordered(bCat, tCat);
   if (some && moved) { saveDraft(); shelve(); }
-  if (some && !moved) mergeInto(d, tCat, bCat, dirty); else takeAll(d);
-  // 並びが変わっても同じ面を映す。中身がサーバーのものに替わったときと、面が無くなったときだけ開き直す
+  if ((some || sent.size) && !moved) mergeInto(d, tCat, bCat, dirty, early); else takeAll(d);
+  sent.clear();
+  // 並びが変わっても同じ面を映す。面が無くなったときと、前の面と並べられないほど違うときだけ開き直す
   const w = catalog.worlds.findIndex(w => id ? w.stages.some(s => s.id === id) : w.hub === hub);
   if (w >= 0) { wi = w; si = id ? world().stages.findIndex(s => s.id === id) : -1; }
-  if (w < 0 || shown() !== before) { rows = []; open(wi, si); } else fillSelectors();
+  const size = () => rows.length + ',' + (rows[0] || []).length, was = size();
+  if (w < 0 || shown() !== before && !swap(shown())) { rows = []; open(wi, si); }
+  else { fillSelectors(); if (!some && !pointers.size && size() !== was) fitView(); }     // 手元で何も直していないときは、広がった所まで映す
   saveDraft();
   if (some && moved) { const e = new Error('面の並びが変わりました。この端末の直しかけは送らずに取っておきました'); e.shelved = true; throw e; }
 }
-function mergeInto(d, tCat, bCat, dirty) {
-  const theirs = {}, find = (list, id) => list.find(s => s.id === id);
+function mergeInto(d, tCat, bCat, dirty, early) {
+  const theirs = {}, find = (list, id) => list.find(s => s.id === id), ours = f => dirty.has(f) && early.has(f);     // ours は、読み始める前から直しているもの
   Object.keys(d.files).forEach(f => { if (f.endsWith('.txt')) theirs[f] = clean(d.files[f]); });
   tCat.worlds.slice(catalog.worlds.length).forEach(w => catalog.worlds.push(Object.assign({}, w, { hubMap: theirs[w.hub] || '', stages: [] })));
   bCat.worlds.forEach((bw, i) => bw.stages.forEach(b => {
     const from = catalog.worlds[i].stages, s = find(from, b.id), j = tCat.worlds.findIndex(w => find(w.stages, b.id));
-    const mine = s && dirty.has(s.file);
+    const mine = s && (j < 0 ? ours(s.file) : dirty.has(s.file));     // 移されただけなら、読んでいる間に塗った分も持っていく
     if (!s || j === i || (mine && j < 0)) return;
     from.splice(from.indexOf(s), 1);
     if (mine) catalog.worlds[j].stages.push(s);
   }));
-  const adopt = (path, set) => {
+  const adopt = (path, mine, set) => {
     if (!(path in theirs) || theirs[path] === original[path]) return;
-    if (!dirty.has(path)) set(theirs[path]);
+    if ((sent.get(path) || []).includes(theirs[path])) { original[path] = theirs[path]; return; }     // 返事の来なかった自分の保存。手元はその続き
+    const both = dirty.has(path) && path in original ? blend(original[path], mine, theirs[path]) : null;
+    if (both !== null) set(both); else if (!ours(path)) set(theirs[path], true);
     original[path] = theirs[path];
   };
   catalog.worlds.forEach((w, i) => {
@@ -329,7 +342,7 @@ function mergeInto(d, tCat, bCat, dirty) {
     w.stages.forEach(s => {
       const b = find(bw.stages, s.id), t = find(tw.stages, s.id);
       if (b && t) ['hint', 'hintAfterSwitch', 'hintUntilOverview', 'theme', 'edited'].forEach(k => { if (s[k] === b[k]) s[k] = t[k]; });
-      adopt(s.file, m => { s.map = m; if (t) s.edited = t.edited; });
+      adopt(s.file, s.map, (m, whole) => { s.map = m; if (whole && t) s.edited = t.edited; });
     });
     tw.stages.forEach(t => {
       if (!find(bw.stages, t.id) && !catalog.worlds.some(x => find(x.stages, t.id)) && t.file in theirs) { w.stages.push(Object.assign({}, t, { map: theirs[t.file] })); original[t.file] = theirs[t.file]; }
@@ -341,11 +354,60 @@ function mergeInto(d, tCat, bCat, dirty) {
       w.stages.sort((a, b) => pos(a.id) - pos(b.id));
     }
     renumber(w);
-    if (w.hub) adopt(w.hub, m => { w.hubMap = m; });
+    if (w.hub) adopt(w.hub, w.hubMap, m => { w.hubMap = m; });
   });
   original['catalog.json'] = serializeCatalog(tCat);
   Object.keys(original).forEach(f => { if (f !== 'catalog.json' && !(f in theirs)) delete original[f]; });
   baseRev = d.rev;
+}
+// 2つのマップを、中身がいちばん重なるように並べる。base の左上が other のどのマスに当たるかを返す。半分も重ならなければ null
+// 見るのは、片側だけが広がったか縮んだとき（ずれは 0 か大きさの差）の前後と、壁でない物がいくつも重なるずれ
+const charAt = (a, x, y) => (a[y] || '')[x] || ' ', wide = a => Math.max(...a.map(r => r.length));
+function overlap(base, other) {
+  const [b, a] = [base, other].map(s => s.split('\n')), dw = wide(a) - wide(b), dh = a.length - b.length;
+  const solid = b.flatMap((r, y) => [...r].flatMap((c, x) => c === ' ' ? [] : [[x, y, c]])), spots = {}, votes = new Map();
+  const value = c => c === '#' ? 1 : 6, all = solid.reduce((n, q) => n + value(q[2]), 0);     // 壁はどこにでもあるので、ほかの物が重なるほうを重く見る
+  a.forEach((r, j) => [...r].forEach((c, i) => { if (c !== ' ' && c !== '#') (spots[c] = spots[c] || []).push([i, j]); }));
+  solid.forEach(([x, y, c]) => (spots[c] || []).forEach(([i, j]) => { const k = (i - x) + ',' + (j - y); votes.set(k, (votes.get(k) || 0) + 1); }));
+  const tries = [...votes].sort((v, w) => w[1] - v[1]).slice(0, 40).map(v => v[0].split(',').map(Number));
+  const near = d => [...new Set([-2, -1, 0, 1, 2].flatMap(k => [k, d + k]))];
+  near(dh).forEach(y => near(dw).forEach(x => tries.push([x, y])));
+  let best = { n: -1 };
+  tries.forEach(([x, y]) => {
+    const n = solid.reduce((n, [px, py, c]) => charAt(a, px + x, py + y) === c ? n + value(c) : n, 0), far = Math.abs(x) + Math.abs(y);
+    if (n > best.n || n === best.n && far < best.far) best = { n, far, x, y };
+  });
+  return best.n * 2 >= all ? best : null;
+}
+// 同じ面を2つの端末で直したとき、マスごとに合わせる。前の中身（base）と比べて、片方だけが直したマスはその直しを入れる。両方が直したマスは手元を残す。
+// 面は上や左へも広がるので、先に並べてから比べる。並べられないほど違えば null を返す
+function blend(base, mine, theirs) {
+  const p = overlap(base, mine), q = p && overlap(base, theirs);
+  if (!q) return null;
+  const [b, m, t] = [base, mine, theirs].map(s => s.split('\n'));
+  const x0 = Math.min(0, -p.x, -q.x), x1 = Math.max(wide(b), wide(m) - p.x, wide(t) - q.x), y0 = Math.min(0, -p.y, -q.y), y1 = Math.max(b.length, m.length - p.y, t.length - q.y);
+  const mix = hold => Array.from({ length: y1 - y0 }, (_, j) => Array.from({ length: x1 - x0 }, (_, i) => {
+    const x = x0 + i, y = y0 + j, now = charAt(m, x + p.x, y + p.y), other = charAt(t, x + q.x, y + q.y);
+    return now === charAt(b, x, y) && !hold.includes(now) && !hold.includes(other) ? other : now;
+  }).join(''));
+  // 初めやゴールや扉は、両方で動かしていると増えたり消えたりする。そのときは手元の場所にする。扉はたくさんあるので、両方で足した分は残す
+  let hold = '', out = mix(hold), c;
+  const count = (a, c) => a.join('').split(c).length - 1;
+  const odd = c => { const n = count(out, c), k = [count(m, c), count(t, c)]; return (n > Math.max(...k) || n < Math.min(...k)) && !(c === 'D' && n === k[0] + k[1] - count(b, c)); };
+  while (c = [...ONLY_ONE + 'D'].find(odd)) out = mix(hold += c);
+  const full = r => r.trim() !== '', used = out.filter(full);
+  if (!used.length) return null;
+  const left = Math.min(...used.map(r => r.search(/\S/))), right = Math.max(...used.map(r => r.trimEnd().length));
+  return out.slice(out.findIndex(full), out.length - [...out].reverse().findIndex(full)).map(r => r.slice(left, right)).join('\n');
+}
+// いま映している面を、ほかの端末の直しが入った中身に替える。絵は画面の上で動かさず、塗りかけ・選んだ所・持っている物もそのまま続ける
+// 「戻す」は空にする。前の形に戻すと、ほかの端末の直しまで消えるため。前の面と並べられなければ false
+function swap(text) {
+  const at = rows.length ? overlap(state().t, text) : null, lines = text.split('\n');
+  if (!at) return false;
+  restore({ t: lines.map(l => l.padEnd(wide(lines))).join('\n'), x: org.x - at.x, y: org.y - at.y, last });
+  undo = painting ? [state()] : []; redo = []; ahead = [];
+  return true;
 }
 // 直しかけを、送らずに取っておく
 function shelve() {
@@ -394,7 +456,7 @@ let discarding = false;   // 下書きを捨てて読み直す途中。ページ
 function saveDraft() {
   if (!catalog || discarding) return;   // 読み込めていないときに、前の下書きを空で上書きしない
   commitRows();
-  try { localStorage.setItem(DRAFT, JSON.stringify({ baseSha, baseRev, catalog, original, wi, si })); } catch (e) { /* 入りきらないときは下書きなし */ }
+  try { localStorage.setItem(DRAFT, JSON.stringify({ baseSha, baseRev, catalog, original, wi, si, sent: [...sent] })); } catch (e) { /* 入りきらないときは下書きなし */ }
   scheduleAutoSave();
 }
 
@@ -423,6 +485,7 @@ function loadDraft() {
     const d = JSON.parse(localStorage.getItem(DRAFT) || 'null');
     if (!d || !d.catalog) return false;
     ({ baseSha, catalog, original, wi, si } = d); baseRev = d.baseRev || 0;
+    (d.sent || []).forEach(([f, list]) => sent.set(f, list));
     return true;
   } catch (e) { return false; }
 }
