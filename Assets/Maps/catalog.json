@@ -1036,6 +1036,17 @@
                     "hintUntilOverview": false,
                     "theme": "浮いて入ると左の壁へ押し戻される",
                     "edited": false
+                },
+                {
+                    "id": "p7_24",
+                    "name": "7-24",
+                    "file": "World7/24.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "上がってきた箱に閉じ込められる",
+                    "edited": false
                 }
             ]
         }

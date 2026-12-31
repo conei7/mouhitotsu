@@ -22,6 +22,14 @@ public class Effects : MonoBehaviour
         public bool converge;   // 外から中へ寄ってくる粒。遅くならず、出てくるときも薄い
     }
 
+    /// <summary>膨らむ前の大きさ。続けて膨らませても、ここへ戻す</summary>
+    private struct PopBase
+    {
+        public Vector3 scale;
+        public BoxCollider2D hit;
+        public Vector2 size, offset;
+    }
+
     private const string PiecePrefabPath = "EffectPiece";
     private const float Drag = 4f;
     private const float HitStopScale = 0.02f;
@@ -29,7 +37,7 @@ public class Effects : MonoBehaviour
     private static Effects instance;
 
     private readonly List<Piece> pieces = new List<Piece>();
-    private readonly Dictionary<Transform, Vector3> popBaseScales = new Dictionary<Transform, Vector3>();
+    private readonly Dictionary<Transform, PopBase> popBases = new Dictionary<Transform, PopBase>();
     private GameObject piecePrefab;
 
     private static Effects Instance
@@ -61,7 +69,7 @@ public class Effects : MonoBehaviour
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         foreach (Piece piece in pieces) Deactivate(piece);
-        popBaseScales.Clear();
+        popBases.Clear();
     }
 
     /// <summary>
@@ -258,10 +266,16 @@ public class Effects : MonoBehaviour
 
     private IEnumerator PopRoutine(Transform target, float amount, float time)
     {
-        if (!popBaseScales.TryGetValue(target, out Vector3 baseScale))
+        if (!popBases.TryGetValue(target, out PopBase origin))
         {
-            baseScale = target.localScale;
-            popBaseScales[target] = baseScale;
+            origin.scale = target.localScale;
+            origin.hit = target.GetComponent<BoxCollider2D>();
+            if (origin.hit != null)
+            {
+                origin.size = origin.hit.size;
+                origin.offset = origin.hit.offset;
+            }
+            popBases[target] = origin;
         }
 
         float t = 0f;
@@ -270,10 +284,22 @@ public class Effects : MonoBehaviour
             if (target == null) yield break;
             t += Time.deltaTime;
             float k = 1f - Mathf.Clamp01(t / time);
-            target.localScale = baseScale * (1f + amount * k * k);
+            Swell(target, origin, 1f + amount * k * k);
             yield return null;
         }
 
-        if (target != null) target.localScale = baseScale;
+        if (target != null) Swell(target, origin, 1f);
+    }
+
+    /// <summary>
+    /// 膨らむのは見た目だけにする。当たりまで広がると、となりに止まっている箱が
+    /// 切り替えたばかりのスイッチに触り、すぐ元に戻してしまう（2026-12-31）
+    /// </summary>
+    private static void Swell(Transform target, PopBase origin, float factor)
+    {
+        target.localScale = origin.scale * factor;
+        if (origin.hit == null) return;
+        origin.hit.size = origin.size / factor;
+        origin.hit.offset = origin.offset / factor;
     }
 }
