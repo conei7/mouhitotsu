@@ -915,6 +915,127 @@
                     "hintUntilOverview": false,
                     "theme": "ゴールの横の床が乗る前に消える",
                     "edited": false
+                },
+                {
+                    "id": "p7_13",
+                    "name": "7-13",
+                    "file": "World7/13.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "飛び出す前に天井へ引っ張られる",
+                    "edited": false
+                },
+                {
+                    "id": "p7_14",
+                    "name": "7-14",
+                    "file": "World7/14.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "片付けた箱が戸を開けて戻ってくる",
+                    "edited": false
+                },
+                {
+                    "id": "p7_15",
+                    "name": "7-15",
+                    "file": "World7/15.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "進むと後ろに箱が落ちて戻れなくなる",
+                    "edited": false
+                },
+                {
+                    "id": "p7_16",
+                    "name": "7-16",
+                    "file": "World7/16.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "谷を越えると目の前で戸が閉まる",
+                    "edited": false
+                },
+                {
+                    "id": "p7_17",
+                    "name": "7-17",
+                    "file": "World7/17.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "箱をどけると戸まで閉まる",
+                    "edited": false
+                },
+                {
+                    "id": "p7_18",
+                    "name": "7-18",
+                    "file": "World7/18.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "箱はどくが穴を渡れない",
+                    "edited": false
+                },
+                {
+                    "id": "p7_19",
+                    "name": "7-19",
+                    "file": "World7/19.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "奥のスイッチを取って戻ると傾きが切れる",
+                    "edited": false
+                },
+                {
+                    "id": "p7_20",
+                    "name": "7-20",
+                    "file": "World7/20.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "箱がボタンを飛び越える",
+                    "edited": false
+                },
+                {
+                    "id": "p7_21",
+                    "name": "7-21",
+                    "file": "World7/21.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "奥のボタンを押すとゴールの道が閉じたまま残る",
+                    "edited": false
+                },
+                {
+                    "id": "p7_22",
+                    "name": "7-22",
+                    "file": "World7/22.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "傾けると箱がボタンを通り過ぎる",
+                    "edited": false
+                },
+                {
+                    "id": "p7_23",
+                    "name": "7-23",
+                    "file": "World7/23.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "浮いて入ると左の壁へ押し戻される",
+                    "edited": false
                 }
             ]
         }
