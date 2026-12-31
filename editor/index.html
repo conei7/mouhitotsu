@@ -57,8 +57,10 @@
   /* 塗るものは全部を一度に見せる。横へ送らないと出ないボタンを作らない */
   #palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; padding: 6px; border-top: 1px solid var(--line); }
   #palette button { height: 42px; padding: 0 4px; font-size: 17px; }
-  #tools { display: flex; gap: 6px; padding: 6px; border-top: 1px solid var(--line); }
-  #tools button { flex: 1 1 auto; }
+  #tools, #acts { display: flex; gap: 6px; padding: 6px; border-top: 1px solid var(--line); }
+  #tools button, #acts button { flex: 1 1 auto; }
+  @media (max-width: 400px) { #tools button, #acts button { padding: 8px 4px; } }
+  #acts:not([hidden]) + #palette button.on { outline: none; }   /* 選ぶ間と貼る間は塗らないので、塗るものの印を消す */
   .sheet { position: fixed; inset: 0; background: rgba(5, 7, 16, .8); display: none; align-items: flex-end; justify-content: center; z-index: 10; }
   .sheet.open { display: flex; }
   .sheet > div { background: var(--panel); width: min(560px, 100%); max-height: 86%; overflow: auto; border-radius: 14px 14px 0 0; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
@@ -79,8 +81,9 @@
     #status { flex: 2 1 120px; order: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #play button { left: calc(4px + env(safe-area-inset-left)); top: calc(4px + env(safe-area-inset-top)); }
     #bottom { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-top: 1px solid var(--line); }
-    #tools, #palette { display: contents; }
-    #tools button { flex: 0 0 auto; }
+    #tools, #acts, #palette { display: contents; }
+    #tools button, #acts button { flex: 0 0 auto; }
+    #btnPaste, #aQuit { margin-right: 16px; }   /* 「消す」と塗るものの「消」を離す */
     #palette button { height: 38px; min-width: 38px; font-size: 16px; }
     button, select { padding: 6px 8px; }
   }
@@ -120,6 +123,19 @@
     <button id="btnUndo">戻す</button>
     <button id="btnRedo">進む</button>
     <button id="btnFit">全体</button>
+    <button id="btnPick" title="範囲を選ぶ">選ぶ</button>
+    <button id="btnPaste" title="写した範囲を貼る（Ctrl+V）" disabled>貼る</button>
+  </div>
+  <!-- 範囲を選んでいる間と、貼る場所を決めている間だけ、上の並びの代わりに出す -->
+  <div id="acts" hidden>
+    <button id="aAll" title="Ctrl+A">全部選ぶ</button>
+    <button id="aCopy" title="Ctrl+C">写す</button>
+    <button id="aCut" title="Ctrl+X">切る</button>
+    <button id="aErase" title="Delete">消す</button>
+    <button id="aPaste" title="Ctrl+V">貼る</button>
+    <button id="aPut" class="primary" title="Enter">置く</button>
+    <button id="aNum">番号を変える</button>
+    <button id="aQuit" title="Esc">やめる</button>
   </div>
   <div id="palette"></div>
   </div>
@@ -211,7 +227,7 @@ let undo = [], redo = [];
 let view = { x: 0, y: 0, s: 24 };
 
 const $ = id => document.getElementById(id);
-const status = (t, bad) => { $('status').textContent = t; $('status').className = bad ? 'bad' : ''; };
+const status = (t, bad) => { $('status').textContent = t; $('status').className = bad ? 'bad' : ''; refit(); };
 const world = () => catalog.worlds[wi];
 const current = () => si < 0 ? null : world().stages[si];
 const folder = w => (w.hub || '').split('/')[0] || 'World' + (catalog.worlds.indexOf(w) + 1);
@@ -232,16 +248,18 @@ async function loadServer() {
   status('読んでいます');
   const r = await fetch('../api/maps', { cache: 'no-store' });
   if (!r.ok) throw new Error('サーバーが ' + r.status + ' を返した');
-  const d = await r.json();
-  const cat = JSON.parse(d.files['catalog.json']);
-  const text = f => { if (!(f in d.files)) throw new Error(f + ' が無い'); return clean(d.files[f]); };
-  original = {};
+  takeAll(await r.json());
+}
+// サーバーの返事を、そのまま手元の一覧にする
+function takeAll(d) {
+  const cat = JSON.parse(d.files['catalog.json']), orig = {};
+  const text = f => { if (!(f in d.files)) throw new Error(f + ' が無い'); return orig[f] = clean(d.files[f]); };
   cat.worlds.forEach(w => {
-    if (w.hub) { w.hubMap = text(w.hub); original[w.hub] = w.hubMap; }
-    w.stages.forEach(s => { s.map = text(s.file); original[s.file] = s.map; });
+    if (w.hub) w.hubMap = text(w.hub);
+    w.stages.forEach(s => { s.map = text(s.file); });
   });
-  original['catalog.json'] = serializeCatalog(cat);
-  catalog = cat; baseRev = d.rev;
+  orig['catalog.json'] = serializeCatalog(cat);
+  catalog = cat; original = orig; baseRev = d.rev;
 }
 function saveRequest(files, note) {
   const headers = { 'Content-Type': 'application/json' };
@@ -257,34 +275,64 @@ async function saveServer(files) {
   if (!r.ok) throw new Error(d.error || r.status);
   // 版が2つ以上進んでいたら、間にほかの端末（やこちらの push）が保存している。呼んだ側で合わせる
   const others = d.rev > baseRev + 1;
-  baseRev = d.rev;
+  if (!others) baseRev = d.rev;     // 間に入った保存を取り込むまでは、版を進めない
   return others;
 }
 
 // サーバーが先に進んでいたら、サーバーの新しい内容と手元の編集を合わせる。手元で直した所は捨てない。
+//   直しかけが無ければ、サーバーの内容をそのまま手元にする。あれば次のように合わせる
 //   マップ: 手元で直していないものはサーバーのものにする。両方で直したものは手元を残す（保存すると、サーバーの前の内容は history に入る）
-//   一覧: 面ごとに項目を比べ、手元で変えていない項目はサーバーのものにする。サーバーで足された面は足す
+//           読んでいる間に塗った分は「直していた」に数えない。タブに戻ってすぐ塗った1マスで、ほかの端末の直しを消さないため
+//   一覧: 面ごとに項目を比べ、手元で変えていない項目はサーバーのものにする。サーバーで足された面とワールドは足す
+//         サーバーで消された面は外し、別のワールドへ移された面は移った先に置く。手元で直しかけの面は、消されていても残す
 //   並び: 手元で並べ替えていなければ、サーバーの並びにする
+//   ワールドの並びが変わっていたら合わせない。古い並びで上書きしてしまうので、直しかけは送らずに取っておく
 // 合わせた後は、読み込んだときの内容（original）と版（baseRev）をサーバーの今にそろえる
-async function mergeLatest() {
-  commitRows();
+const unsaved = () => new Set(changedFiles().map(f => f.path));
+// ワールドの並び（名前とマップ部屋）が変わったか。後ろに足されただけなら、変わっていないと見る
+const reordered = (then, now) => then.worlds.some((w, i) => !now.worlds[i] || now.worlds[i].name !== w.name || (now.worlds[i].hub || '') !== (w.hub || ''));
+async function mergeLatest(dirty = unsaved()) {
   const r = await fetch('../api/maps', { cache: 'no-store' });
   if (!r.ok) throw new Error('サーバーが ' + r.status + ' を返した');
   const d = await r.json();
-  const theirs = {};
-  Object.keys(d.files).forEach(f => { if (f.endsWith('.txt')) theirs[f] = clean(d.files[f]); });
+  const some = changedFiles().length > 0;     // 読んでいる間に直した分も入る
+  const id = current() ? current().id : null, hub = world().hub, shown = () => si < 0 ? world().hubMap : current() && current().map, before = shown();
   const tCat = JSON.parse(d.files['catalog.json']), bCat = JSON.parse(original['catalog.json']);
-  const shownId = current() ? current().id : null, shownBefore = si < 0 ? world().hubMap : current() && current().map;
-  const find = (list, id) => list.find(s => s.id === id);
+  const moved = reordered(bCat, tCat);
+  if (some && moved) { saveDraft(); shelve(); }
+  if (some && !moved) mergeInto(d, tCat, bCat, dirty); else takeAll(d);
+  // 並びが変わっても同じ面を映す。中身がサーバーのものに替わったときと、面が無くなったときだけ開き直す
+  const w = catalog.worlds.findIndex(w => id ? w.stages.some(s => s.id === id) : w.hub === hub);
+  if (w >= 0) { wi = w; si = id ? world().stages.findIndex(s => s.id === id) : -1; }
+  if (w < 0 || shown() !== before) { rows = []; open(wi, si); } else fillSelectors();
+  saveDraft();
+  if (some && moved) { const e = new Error('面の並びが変わりました。この端末の直しかけは送らずに取っておきました'); e.shelved = true; throw e; }
+}
+function mergeInto(d, tCat, bCat, dirty) {
+  const theirs = {}, find = (list, id) => list.find(s => s.id === id);
+  Object.keys(d.files).forEach(f => { if (f.endsWith('.txt')) theirs[f] = clean(d.files[f]); });
+  tCat.worlds.slice(catalog.worlds.length).forEach(w => catalog.worlds.push(Object.assign({}, w, { hubMap: theirs[w.hub] || '', stages: [] })));
+  bCat.worlds.forEach((bw, i) => bw.stages.forEach(b => {
+    const from = catalog.worlds[i].stages, s = find(from, b.id), j = tCat.worlds.findIndex(w => find(w.stages, b.id));
+    const mine = s && dirty.has(s.file);
+    if (!s || j === i || (mine && j < 0)) return;
+    from.splice(from.indexOf(s), 1);
+    if (mine) catalog.worlds[j].stages.push(s);
+  }));
+  const adopt = (path, set) => {
+    if (!(path in theirs) || theirs[path] === original[path]) return;
+    if (!dirty.has(path)) set(theirs[path]);
+    original[path] = theirs[path];
+  };
   catalog.worlds.forEach((w, i) => {
-    const bw = bCat.worlds[i], tw = tCat.worlds[i];
-    if (!bw || !tw || bw.hub !== w.hub || tw.hub !== w.hub) return;
+    const bw = bCat.worlds[i] || { stages: [] }, tw = tCat.worlds[i];
     w.stages.forEach(s => {
       const b = find(bw.stages, s.id), t = find(tw.stages, s.id);
       if (b && t) ['hint', 'hintAfterSwitch', 'hintUntilOverview', 'theme', 'edited'].forEach(k => { if (s[k] === b[k]) s[k] = t[k]; });
+      adopt(s.file, m => { s.map = m; if (t) s.edited = t.edited; });
     });
     tw.stages.forEach(t => {
-      if (!find(bw.stages, t.id) && !find(w.stages, t.id) && t.file in theirs) w.stages.push(Object.assign({}, t, { map: theirs[t.file] }));
+      if (!find(bw.stages, t.id) && !catalog.worlds.some(x => find(x.stages, t.id)) && t.file in theirs) { w.stages.push(Object.assign({}, t, { map: theirs[t.file] })); original[t.file] = theirs[t.file]; }
     });
     const ids = (list, other) => list.filter(s => find(other, s.id)).map(s => s.id).join(',');
     const mineOnly = w.stages.some(s => !find(bw.stages, s.id) && !find(tw.stages, s.id));
@@ -293,38 +341,30 @@ async function mergeLatest() {
       w.stages.sort((a, b) => pos(a.id) - pos(b.id));
     }
     renumber(w);
-  });
-  const adopt = (path, mine, set) => {
-    if (!(path in theirs) || theirs[path] === original[path]) return;
-    if (mine === original[path]) set(theirs[path]);
-    original[path] = theirs[path];
-  };
-  catalog.worlds.forEach(w => {
-    if (w.hub) adopt(w.hub, w.hubMap, t => { w.hubMap = t; });
-    w.stages.forEach(s => adopt(s.file, s.map, t => { s.map = t; }));
+    if (w.hub) adopt(w.hub, m => { w.hubMap = m; });
   });
   original['catalog.json'] = serializeCatalog(tCat);
   Object.keys(original).forEach(f => { if (f !== 'catalog.json' && !(f in theirs)) delete original[f]; });
   baseRev = d.rev;
-  // 映している面がサーバーのものに替わったら、映し直す。並びが変わっても同じ面を映す
-  const k = shownId ? world().stages.findIndex(s => s.id === shownId) : -1;
-  const now = si < 0 ? world().hubMap : (k >= 0 ? world().stages[k].map : null);
-  if (k >= 0) si = k;
-  if (now !== shownBefore) { rows = []; open(wi, si); } else fillSelectors();
-  saveDraft();
+}
+// 直しかけを、送らずに取っておく
+function shelve() {
+  try { localStorage.setItem(STALE, localStorage.getItem(DRAFT)); } catch (e) { /* 入りきらなければ捨てる */ }
+  localStorage.removeItem(DRAFT); localStorage.removeItem(PENDING);
 }
 
 // 下書きを作ったときの一覧と、いまのサーバーの一覧で、ワールドの並び（名前とマップ部屋）が同じか
 async function draftFits() {
   const r = await fetch('../api/maps', { cache: 'no-store' });
   if (!r.ok) throw new Error('サーバーが ' + r.status + ' を返した');
-  const now = JSON.parse((await r.json()).files['catalog.json']), then = JSON.parse(original['catalog.json']);
-  const shape = c => c.worlds.map(w => w.name + '|' + (w.hub || '')).join(',');
-  return shape(now) === shape(then);
+  return !reordered(JSON.parse(original['catalog.json']), JSON.parse((await r.json()).files['catalog.json']));
 }
 
 async function loadRemote() {
-  if (server) return loadServer();
+  await (server ? loadServer() : loadGitHub());
+  rows = [];      // 読んでいる間に開いた面は、前の一覧の物。残しておくと、新しい一覧へ書いてしまう
+}
+async function loadGitHub() {
   status('GitHub から読んでいます');
   const head = await gh('/branches/' + encodeURIComponent(BRANCH));
   baseSha = head.commit.sha;
@@ -390,6 +430,8 @@ function loadDraft() {
 // ---------------------------------------------------------------- 面の選択
 // ワールドと面はボタンで並べ、1回押せば移れるようにする。◀ ▶ は隣の面へ移る。
 // 並びはワールドごとに「マップ部屋、1、2、…」。ワールドの最後の次は、次のワールドのマップ部屋
+const first = w => w.hub ? -1 : 0;   // ワールドの並びの初め。マップ部屋の無いワールドは面1から
+const nothing = () => si < 0 && !world().hub;   // マップ部屋が無く、面も全部移すか消したワールド。塗っても保存する先が無い
 function fillSelectors() {
   const w = world();
   const button = (text, cls, on) => { const b = document.createElement('button'); b.textContent = text; if (cls) b.className = cls; b.onclick = on; return b; };
@@ -399,19 +441,20 @@ function fillSelectors() {
     return b;
   }));
   $('stages').replaceChildren(
-    button('部屋', 'hub' + (si < 0 ? ' cur' : ''), () => { open(wi, -1); closeList(); }),
+    ...(w.hub ? [button('部屋', 'hub' + (si < 0 ? ' cur' : ''), () => { open(wi, -1); closeList(); })] : []),
     ...w.stages.map((s, i) => button(String(i + 1), i === si ? 'cur' : '', () => { open(wi, i); closeList(); })));
   $('mWorld').innerHTML = catalog.worlds.map((x, i) => i === wi ? '' : `<option value="${i}">${x.name}</option>`).join('');
-  $('btnName').textContent = si < 0 ? label(w) + ' 部屋' : current().name;
+  $('btnName').textContent = si < 0 ? label(w) + (w.hub ? ' 部屋' : '') : current().name;
   $('btnPrev').disabled = wi === 0 && si < 0;
   $('btnNext').disabled = wi === catalog.worlds.length - 1 && si === w.stages.length - 1;
   ['mUp', 'mDown', 'mDup', 'mMove', 'mDel', 'mWorld'].forEach(id => { $(id).disabled = si < 0; });
   if (si >= 0) { $('mUp').disabled = si === 0; $('mDown').disabled = si === w.stages.length - 1; }
 }
 function step(delta) {
+  const all = catalog.worlds;
   let w = wi, s = si + delta;
-  if (s >= catalog.worlds[w].stages.length) { if (w + 1 >= catalog.worlds.length) return; w++; s = -1; }
-  else if (s < -1) { if (w === 0) return; w--; s = catalog.worlds[w].stages.length - 1; }
+  if (s >= all[w].stages.length) { if (w + 1 >= all.length) return; w++; s = first(all[w]); }
+  else if (s < first(all[w])) { if (w === 0) return; w--; s = all[w].stages.length - 1; }
   open(w, s);
 }
 function closeList() { $('list').classList.remove('open'); }
@@ -423,41 +466,55 @@ function commitRows() {
   if (si < 0) world().hubMap = text;
   else if (current()) { if (current().map !== text) current().edited = true; current().map = text; }
 }
+const past = new Map();   // 面ごとの「戻す」と「進む」。別の面を見て戻ってきても、続きから戻せる
+function keep() { if (rows.length && (si < 0 || current())) past.set(stageKey(), { undo, redo, org, last, t: state().t }); }
 function open(w, s) {
-  commitRows();
+  commitRows(); keep();
   wi = Math.max(0, Math.min(catalog.worlds.length - 1, w));
-  si = Math.max(-1, Math.min(world().stages.length - 1, s));
+  si = Math.min(world().stages.length - 1, Math.max(first(world()), s));
   const text = si < 0 ? (world().hubMap || '') : current().map;
   const lines = text.split('\n');
   const width = Math.max(...lines.map(l => l.length));
   rows = lines.map(l => l.padEnd(width, ' ').split(''));
-  org = { x: 0, y: 0 };
-  undo = []; redo = [];
+  const p = past.get(stageKey()), same = p && p.t === state().t;   // ほかの端末の保存で中身が変わっていたら、続きは使わない
+  org = same ? p.org : { x: 0, y: 0 };
+  undo = same ? p.undo : []; redo = same ? p.redo : []; last = same ? p.last : null;
+  sel = null; mark = null; painting = false;
   fillSelectors();
   buildPalette();
-  fitView();
   check();
+  fitView();
+  if (nothing()) setMode('');
+  else if (mode === 'put') hold();      // 貼る物を持ったまま面を移れる
+  else showActs();
 }
 
 // ---------------------------------------------------------------- 描く
 const cv = $('grid'), ctx = cv.getContext('2d');
-let shownW = 0, shownH = 0;   // 前に合わせたときの地図の場所の大きさ
+let shownW = 0, shownH = 0, shownTop = 0;   // 前に合わせたときの地図の場所の大きさと、上の端
 // 幅が変わった（向きを変えた）ときは true を返す。そのときだけ全体を映し直す。
 // スマホではキーボードやアドレスバーで高さだけがよく変わる。そのたびに映し直すと、拡大した所から戻されてしまう
-function resize() {
+// still は、絵を画面の上で動かさないとき。塗っている途中に動くと、指の下のマスが変わってしまう
+function resize(still) {
   const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
   const turned = !shownW || Math.abs(r.width - shownW) > 1;
-  if (!turned) view.y += (r.height - shownH) / 2;
-  shownW = r.width; shownH = r.height;
+  if (!turned) view.y += still ? shownTop - r.top : (r.height - shownH) / 2;
+  shownW = r.width; shownH = r.height; shownTop = r.top;
   cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
   draw();
   return turned;
 }
+// 上の行の文や下のボタンの段が増え減りすると、地図の高さが変わる。合わせ直さないと、触った所と違うマスに塗ってしまう
+function refit() {
+  const r = cv.getBoundingClientRect();
+  if (shownH && (Math.abs(r.height - shownH) > 0.5 || Math.abs(r.top - shownTop) > 0.5) && resize(true)) fitView();
+}
 function fitView() {
+  resize();
   const r = cv.getBoundingClientRect();
   if (!rows.length || !r.width) return;
   const w = rows[0].length, h = rows.length;
-  view.s = Math.max(6, Math.min(r.width / w, r.height / h));
+  view.s = Math.max(6, Math.min(r.width / Math.max(w, 9), r.height / Math.max(h, 5)));   // 空にした面で、1マスを大きくしすぎない
   view.x = (r.width - w * view.s) / 2; view.y = (r.height - h * view.s) / 2;
   draw();
 }
@@ -474,16 +531,34 @@ function draw() {
   for (let y = gy; y < H; y += s) { ctx.moveTo(0, Math.round(y) + 0.5); ctx.lineTo(W, Math.round(y) + 0.5); }
   ctx.stroke();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `600 ${Math.floor(s * 0.6)}px system-ui, sans-serif`;
-  for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[y].length; x++) {
-    const c = rows[y][x], px = view.x + x * s, py = view.y + y * s;
-    if (ONEWAY[c]) { drawOneWay(c, px, py, s); continue; }
-    ctx.fillStyle = c === ' ' ? '#141a33' : tileColor(c);
-    if (c >= '0' && c <= '9') {   // ボタンは丸で描き、同じ色の壁と形でも見分ける
-      ctx.fillStyle = '#141a33'; ctx.fillRect(px + 0.5, py + 0.5, s - 1, s - 1);
-      ctx.fillStyle = tileColor(c); ctx.beginPath(); ctx.arc(px + s / 2, py + s / 2, s * 0.44, 0, Math.PI * 2); ctx.fill();
-    } else ctx.fillRect(px + 0.5, py + 0.5, s - 1, s - 1);
-    if (c !== ' ' && c !== '#' && s >= 12) { ctx.fillStyle = '#0d1020'; ctx.fillText(c === 'X' ? '✱' : c === '*' ? '★' : c, px + s / 2, py + s / 2 + 1); }
+  for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[y].length; x++) drawCell(rows[y][x], view.x + x * s, view.y + y * s, s);
+  if (sel) drawFrame(sel.x0, sel.y0, sel.x1 - sel.x0 + 1, sel.y1 - sel.y0 + 1, true);
+  if (held) {
+    const b = heldBox();
+    ctx.fillStyle = '#0d1020'; ctx.fillRect(b.x, b.y, b.w, b.h);
+    pasteCells().cells.forEach((r, y) => r.forEach((c, x) => {
+      const px = b.x + x * s, py = b.y + y * s, was = clip.rows[y][x];
+      drawCell(c, px, py, s);
+      if (c === ' ' && was !== ' ') { ctx.globalAlpha = 0.35; drawCell(was, px, py, s); ctx.globalAlpha = 1; }   // 貼らない初めやゴールも、場所は薄く見せる
+    }));
+    drawFrame(held.x, held.y, clip.rows[0].length, clip.rows.length, false);
   }
+}
+function drawCell(c, px, py, s) {
+  if (ONEWAY[c]) { drawOneWay(c, px, py, s); return; }
+  ctx.fillStyle = c === ' ' ? '#141a33' : tileColor(c);
+  if (c >= '0' && c <= '9') {   // ボタンは丸で描き、同じ色の壁と形でも見分ける
+    ctx.fillStyle = '#141a33'; ctx.fillRect(px + 0.5, py + 0.5, s - 1, s - 1);
+    ctx.fillStyle = tileColor(c); ctx.beginPath(); ctx.arc(px + s / 2, py + s / 2, s * 0.44, 0, Math.PI * 2); ctx.fill();
+  } else ctx.fillRect(px + 0.5, py + 0.5, s - 1, s - 1);
+  if (c !== ' ' && c !== '#' && s >= 12) { ctx.fillStyle = '#0d1020'; ctx.fillText(c === 'X' ? '✱' : c === '*' ? '★' : c, px + s / 2, py + s / 2 + 1); }
+}
+// 選んだ範囲と、貼る前の物の枠。どの色の上でも見えるように、暗い線の上に明るい点線を重ねる
+function drawFrame(ax, ay, w, h, tint) {
+  const s = view.s, x = view.x + (ax - org.x) * s, y = view.y + (ay - org.y) * s;
+  if (tint) { ctx.fillStyle = 'rgba(255, 209, 102, .18)'; ctx.fillRect(x, y, w * s, h * s); }
+  ctx.lineWidth = 3; ctx.strokeStyle = '#0d1020'; ctx.strokeRect(x, y, w * s, h * s);
+  ctx.lineWidth = 2; ctx.strokeStyle = '#ffd166'; ctx.setLineDash(tint ? [6, 4] : []); ctx.strokeRect(x, y, w * s, h * s); ctx.setLineDash([]);
 }
 function cellAt(px, py) {
   const r = cv.getBoundingClientRect();
@@ -499,7 +574,8 @@ function grow(cell) {
   const left = Math.max(0, -cell.x), top = Math.max(0, -cell.y);
   const right = Math.max(0, cell.x - (w - 1)), bottom = Math.max(0, cell.y - (h - 1));
   if (!(left || top || right || bottom)) return cell;
-  if (w + left + right > MAX_SIDE || h + top + bottom > MAX_SIDE) return null;
+  // 広げる向きだけを見る。1-8 は初めから横が200より長いので、横も見ると縦へも広がらなくなる
+  if ((left || right) && w + left + right > MAX_SIDE || (top || bottom) && h + top + bottom > MAX_SIDE) return null;
   const blank = n => new Array(n).fill(' ');
   rows = rows.map(r => blank(left).concat(r, blank(right)));
   for (let i = 0; i < top; i++) rows.unshift(blank(w + left + right));
@@ -519,12 +595,14 @@ function trim() {
   rows = rows.map(row => row.slice(l, r + 1));
   shift(l, t);
 }
-const state = () => ({ t: rows.map(r => r.join('')).join('\n'), x: org.x, y: org.y });
+const state = () => ({ t: rows.map(r => r.join('')).join('\n'), x: org.x, y: org.y, last });
 function snapshot() { undo.push(state()); if (undo.length > 100) undo.shift(); redo = []; }
 function restore(st) {
   shift(st.x - org.x, st.y - org.y);
-  rows = st.t.split('\n').map(l => l.split(''));
+  rows = st.t.split('\n').map(l => l.split('')); last = st.last;
+  if (sel) sel = inside(sel);
   draw(); check();
+  if (mode) showActs();
 }
 function brushChar() {
   if (brush === '0') return String(channel);
@@ -544,26 +622,38 @@ function paint(cell, ch) {
 // 指1本は塗る。2本は動かす・拡大する。「動かす」を入れると1本でも動かす
 const pointers = new Map();
 let painting = false, eraseStroke = false, gesture = null;
+let ahead = [];     // 塗り始める前の「進む」。塗りかけを取り消したら元に戻す
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('pointerdown', e => {
   // 指を離した知らせが届かないことがある。前の指が残っていると、1本で触っても2本の扱いになり、それきり塗れなくなる。
   // 新しく触り始めた（最初の指）なら、残っている指は捨てる
-  if (e.isPrimary && pointers.size) { if (painting) endStroke(); pointers.clear(); painting = false; gesture = null; }
+  if (e.isPrimary && pointers.size) { if (painting) endStroke(); pointers.clear(); painting = false; gesture = null; mark = null; carry = null; }
   cv.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pointers.size === 2) {
-    if (painting && undo.length) restore(undo.pop());     // 2本めが触れたら、塗りかけを取り消す
+    if (painting && undo.length) { restore(undo.pop()); redo = ahead; }     // 2本めが触れたら、塗りかけを取り消す
     painting = false;
+    if (mark) { sel = mark.before; mark = null; draw(); showActs(); }
+    if (carry) { held.x = carry.x; held.y = carry.y; held.set = carry.set; view.x = carry.vx; view.y = carry.vy; carry = null; draw(); tell(); }
     const p = [...pointers.values()];
     gesture = { d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), cx: (p[0].x + p[1].x) / 2, cy: (p[0].y + p[1].y) / 2 };
   } else if (pointers.size === 1) {
     if (panMode || spaceHeld || e.button === 1) { gesture = { pan: true, cx: e.clientX, cy: e.clientY }; return; }
-    painting = true; eraseStroke = e.button === 2;
+    if (mode && e.button === 2) { setMode(''); return; }
+    if (mode === 'put') {
+      if (e.pointerType === 'mouse') { follow(e); put(); }
+      else carry = { cx: e.clientX, cy: e.clientY, x: held.x, y: held.y, set: held.set, vx: view.x, vy: view.y };
+      return;
+    }
+    if (mode === 'pick') { mark = Object.assign(absCell(e), { before: sel }); drag(e); return; }
+    if (again(e) || nothing()) return;
+    painting = true; eraseStroke = e.button === 2; ahead = redo;
     snapshot();
     paint(cellAt(e.clientX, e.clientY), eraseStroke ? ' ' : brushChar());
   }
 });
 cv.addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse') { cursor = { clientX: e.clientX, clientY: e.clientY }; if (mode === 'put' && !pointers.size) follow(e); }
   if (!pointers.has(e.pointerId)) return;
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pointers.size === 2 && gesture && !gesture.pan) {
@@ -577,15 +667,25 @@ cv.addEventListener('pointermove', e => {
   } else if (gesture && gesture.pan) {
     view.x += e.clientX - gesture.cx; view.y += e.clientY - gesture.cy; gesture.cx = e.clientX; gesture.cy = e.clientY;
     draw();
+  } else if (mark) drag(e);
+  else if (carry) {
+    const x = carry.x + Math.round((e.clientX - carry.cx) / view.s), y = carry.y + Math.round((e.clientY - carry.cy) / view.s);
+    const dx = (x - held.x) * view.s, dy = (y - held.y) * view.s;
+    if (dx || dy) { held = { x, y, set: true }; chase(dx, dy); draw(); tell(); }
   } else if (painting) {
     paint(cellAt(e.clientX, e.clientY), eraseStroke ? ' ' : brushChar());
   }
 });
+cv.addEventListener('pointerleave', () => { cursor = null; });
 function endStroke() { trim(); draw(); check(); saveDraft(); }
 function endPointer(e) {
   pointers.delete(e.pointerId);
   if (pointers.size < 2 && gesture && !gesture.pan) gesture = null;
-  if (pointers.size === 0) { if (painting) endStroke(); painting = false; gesture = null; }
+  if (pointers.size === 0) {
+    if (painting) endStroke();
+    painting = false; gesture = null; mark = null; carry = null;
+    if (held && touching && away()) { center(); draw(); tell(); }   // 地図を送って見えなくなったら、見えている所へ出し直す
+  }
 }
 cv.addEventListener('pointerup', endPointer);
 cv.addEventListener('pointercancel', endPointer);
@@ -614,6 +714,7 @@ cv.addEventListener('wheel', e => {
     padUntil = now + 400;
     view.x -= dx; view.y -= dy;
     draw();
+    if (held) follow(e);
     return;
   }
   zoomAt(e.clientX, e.clientY, view.s * (dy < 0 ? 1.15 : 1 / 1.15));
@@ -627,13 +728,218 @@ addEventListener('keydown', e => {
   e.preventDefault();
   if (!spaceHeld) { spaceHeld = true; cv.style.cursor = 'grab'; }
 });
-addEventListener('keyup', e => { if (e.code === 'Space') { spaceHeld = false; cv.style.cursor = ''; } });
-addEventListener('blur', () => { spaceHeld = false; cv.style.cursor = ''; });
+addEventListener('keyup', e => { if (e.code === 'Space') { spaceHeld = false; cv.style.cursor = mode ? 'crosshair' : ''; } });
+addEventListener('blur', () => { spaceHeld = false; cv.style.cursor = mode ? 'crosshair' : ''; });
+
+// ---------------------------------------------------------------- 範囲を選んで貼る
+// 「選ぶ」→ ドラッグ →「写す」→ 別の面を開く →「貼る」→ 置く所へ動かす →「置く」。マウスではクリックした所に置く。
+// 写した物はこの端末に残るので、面を移ってもページを読み直しても貼れる。
+// 場所は org を足した値で持つ。面が広がっても詰まっても、画面の上でずれない
+const CLIP = 'gpp-editor-clip';
+let mode = '';         // 'pick' 範囲を選んでいる / 'put' 貼る場所を決めている / '' 塗っている
+let sel = null;        // 選んだ範囲 { x0, y0, x1, y1 }
+let mark = null;       // 選んでいる途中の、触り始めのマスと前の範囲
+let clip = null;       // 写した物 { rows: 文字の行, from: 写した面, x, y: その面の左上からの場所 }
+let held = null;       // 貼る前の物の左上 { x, y, set }。set は指で動かして場所を決めた後
+let carry = null;      // 指で動かし始めたときの場所
+let renum = true;      // 貼る先と同じ番号を避けるか
+let cursor = null;     // 地図の上にあるマウスの場所
+let touching = matchMedia('(pointer: coarse)').matches;   // 最後に使ったのが指か。「置く」のボタンは指のときだけ出す
+document.addEventListener('pointerdown', e => {
+  press = { x: e.clientX, y: e.clientY };
+  const t = e.pointerType !== 'mouse';
+  if (t !== touching) { touching = t; if (mode) showActs(); }
+}, true);
+// 続けて2回押したときの2回目は受けない。1回目で役目が替わった所に当たり、置いた物の上に塗ったり「戻す」を押したりするため
+let press = { x: 0, y: 0 }, turned = { t: -1e9, x: 0, y: 0 };   // 最後に押した所と、最後に役目が替わったときの時刻と押した所
+const again = e => performance.now() - turned.t < 400 && Math.hypot(e.clientX - turned.x, e.clientY - turned.y) < 24;
+// 受け手は文書に付ける。並びの入れ物に付けると、Chrome は近くを触った指を並びへ寄せるので、地図の下のふちが塗れなくなる
+document.addEventListener('click', e => { if (e.target.closest('#tools, #acts') && again(e)) e.stopPropagation(); }, true);
+
+const stageKey = () => si < 0 ? world().hub : current().id;
+const absCell = e => { const c = cellAt(e.clientX, e.clientY); return { x: c.x + org.x, y: c.y + org.y }; };
+const channelOf = c => c >= '0' && c <= '9' ? c.charCodeAt(0) - 48 : c >= 'a' && c <= 'j' ? c.charCodeAt(0) - 97 : c >= 'k' && c <= 't' ? c.charCodeAt(0) - 107 : -1;
+
+function setMode(m) {
+  turned = { t: performance.now(), x: press.x, y: press.y };
+  mode = m; mark = null; carry = null;
+  if (m !== 'pick') sel = null;
+  if (m !== 'put') held = null;
+  if (m) setPan(false);
+  cv.style.cursor = m ? 'crosshair' : '';
+  showActs(); draw();
+  if (!m) check();
+}
+function showActs() {
+  $('tools').hidden = !!mode; $('acts').hidden = !mode;
+  ['aAll', 'aCopy', 'aCut', 'aErase'].forEach(id => { $(id).hidden = mode !== 'pick'; });
+  ['aCopy', 'aCut', 'aErase'].forEach(id => { $(id).disabled = !sel; });
+  const p = held && pasteCells();
+  $('aPaste').hidden = mode !== 'pick' || touching;
+  $('aPut').hidden = !p || !touching;
+  $('aNum').hidden = !p || !p.clash; $('aNum').textContent = renum ? '番号を戻す' : '番号を変える';
+  ['btnPaste', 'aPaste'].forEach(id => { $(id).disabled = !clip; });
+  tell(); refit();
+}
+function tell() {
+  if (mode === 'pick') status(sel ? `${sel.x1 - sel.x0 + 1}×${sel.y1 - sel.y0 + 1}` : '範囲をドラッグ');
+  if (!held) return;
+  const p = pasteCells(), notes = [];
+  if (p.full.length) notes.push('番号 ' + p.full.join(' ') + ' は空きが無い');
+  if (p.to.size) notes.push('番号 ' + [...p.to].map(([a, b]) => a + '→' + b).join(' '));
+  if (p.left.length) notes.push(p.left.map(c => c === '*' ? '★' : c).join(' ') + ' は貼らない');
+  notes.push(touching ? '動かして「置く」' : 'クリックで置く');
+  status(notes.join('　'), p.full.length > 0);
+}
+
+// 範囲を選ぶ。面の外から囲んでもよい。面のある所だけが選ばれる
+const inside = b => {
+  const c = { x0: Math.max(org.x, b.x0), y0: Math.max(org.y, b.y0), x1: Math.min(org.x + rows[0].length - 1, b.x1), y1: Math.min(org.y + rows.length - 1, b.y1) };
+  return c.x0 <= c.x1 && c.y0 <= c.y1 ? c : null;
+};
+function drag(e) {
+  const c = absCell(e);
+  sel = inside({ x0: Math.min(mark.x, c.x), y0: Math.min(mark.y, c.y), x1: Math.max(mark.x, c.x), y1: Math.max(mark.y, c.y) });
+  showActs(); draw();
+}
+function pickAll() { setMode('pick'); sel = inside({ x0: -1e9, y0: -1e9, x1: 1e9, y1: 1e9 }); showActs(); draw(); }
+function wipe(b) { for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) rows[y - org.y][x - org.x] = ' '; }
+function copy(cut) {
+  if (!sel) return;
+  const b = sel, w = b.x1 - b.x0 + 1, h = b.y1 - b.y0 + 1;
+  const lines = rows.slice(b.y0 - org.y, b.y1 - org.y + 1).map(r => r.slice(b.x0 - org.x, b.x1 - org.x + 1).join(''));
+  if (cut) { snapshot(); wipe(b); endStroke(); }
+  clip = { rows: lines, from: stageKey(), x: b.x0 - org.x, y: b.y0 - org.y };
+  try { localStorage.setItem(CLIP, JSON.stringify(clip)); } catch (e) { /* 残せなくても、このページの中では貼れる */ }
+  donePick();
+  status(`${w}×${h} を${cut ? '切り取りました' : '写しました'}`);
+}
+function erase() { if (!sel) return; snapshot(); wipe(sel); endStroke(); donePick(); }
+// 写した後と消した後。マウスでは続けて囲めるように「選ぶ」のまま。指では「戻す」をすぐ押せるように、塗る操作へ戻る
+function donePick() { sel = null; setMode(touching ? '' : 'pick'); }
+
+function loadClip() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CLIP) || 'null');
+    if (c && Array.isArray(c.rows) && c.rows.length && c.rows.every(r => typeof r === 'string' && r && r.length === c.rows[0].length)) clip = c;
+  } catch (e) { /* 読めなければ、前に写した物のまま */ }
+  ['btnPaste', 'aPaste'].forEach(id => { $(id).disabled = !clip; });
+}
+addEventListener('storage', e => { if (e.key === CLIP && !held) loadClip(); });   // 別のタブで写した物も貼れる。持っている間は替えない
+
+function startPaste() { loadClip(); if (clip && rows.length && !nothing()) { setMode('put'); hold(); } }
+// 貼る物を画面に出す。写した面なら元の場所、ほかの面なら見えている所のまん中。マウスが地図の上にあれば、その場所
+function hold() {
+  const r = cv.getBoundingClientRect(), w = clip.rows[0].length, h = clip.rows.length;
+  const s = Math.min(view.s, r.width / (w + 2), r.height / (h + 2));
+  if (s < view.s) zoomAt(r.left + r.width / 2, r.top + r.height / 2, s);
+  renum = clip.from !== stageKey();
+  center();
+  if (!renum) {
+    const px = view.x + clip.x * view.s, py = view.y + clip.y * view.s;
+    if (px >= 0 && py >= 0 && px + w * view.s <= r.width && py + h * view.s <= r.height) { held.x = clip.x + org.x; held.y = clip.y + org.y; }
+  }
+  if (cursor && !touching) follow(cursor);
+  showActs(); draw();
+}
+function center() {
+  const r = cv.getBoundingClientRect(), mid = (size, from, n) => Math.round((size / 2 - from) / view.s - n / 2);
+  held = { x: mid(r.width, view.x, clip.rows[0].length) + org.x, y: mid(r.height, view.y, clip.rows.length) + org.y, set: false };
+}
+// 貼る物の、地図の絵の上での場所と大きさ
+const heldBox = () => ({ x: view.x + (held.x - org.x) * view.s, y: view.y + (held.y - org.y) * view.s, w: clip.rows[0].length * view.s, h: clip.rows.length * view.s });
+const away = () => { const r = cv.getBoundingClientRect(), b = heldBox(); return b.x >= r.width || b.y >= r.height || b.x + b.w <= 0 || b.y + b.h <= 0; };
+// 指で動かした物が画面の外へ出る分だけ、地図を送る
+function chase(dx, dy) {
+  const r = cv.getBoundingClientRect(), b = heldBox();
+  const over = (d, a, z) => d > 0 ? -Math.max(0, Math.min(d, z)) : Math.max(0, Math.min(-d, -a));
+  view.x += over(dx, b.x, b.x + b.w - r.width); view.y += over(dy, b.y, b.y + b.h - r.height);
+}
+function follow(e) {
+  const c = absCell(e), x = c.x - (clip.rows[0].length >> 1), y = c.y - (clip.rows.length >> 1);
+  if (touching) { touching = false; showActs(); }
+  held.set = false;
+  if (x === held.x && y === held.y) return;
+  held.x = x; held.y = y;
+  draw(); tell();
+}
+
+// 貼ると入る文字。
+//   初め・ゴール・星など1つだけの物は、貼る先にもうあれば貼らない（重なって消える物は数えない）
+//   番号は、貼る先で使っていれば空いている番号に替える。つなげていないボタンと壁が一緒に動かないようにする
+//   扉はマップ部屋の外には貼らない。ゴールと星はマップ部屋には貼らない
+const ONLY_ONE = 'SG*NP';
+// 同じ面から何回かに分けて写した物は、先に貼った分と番号をそろえる。別の番号にすると、ボタンと壁のつながりが切れる。
+// 写したボタンと壁をもう全部貼ってあれば、もう1組なので別の番号にする
+let last = null;       // いまの面に先に貼った物 { from, cells: ボタンと壁の元の場所, to: 元の番号 → 貼った番号 }。面ごとに past に残す
+const linked = () => clip.rows.flatMap((r, y) => [...r].flatMap((c, x) => channelOf(c) < 0 ? [] : [(clip.x + x) + ',' + (clip.y + y)]));
+const partner = () => last && last.from === clip.from && clip.from !== stageKey() && linked().some(k => !last.cells.has(k)) ? last : null;
+function pasteCells() {
+  const w = clip.rows[0].length, h = clip.rows.length, ax = held.x - org.x, ay = held.y - org.y, hub = si < 0;
+  const have = new Set(), used = new Set(), mine = new Set(), left = new Set(), swap = new Map(), full = [];
+  rows.forEach((r, y) => r.forEach((c, x) => {
+    if (x < ax || x >= ax + w || y < ay || y >= ay + h) have.add(c);
+    if (channelOf(c) >= 0) used.add(channelOf(c));
+  }));
+  for (const c of clip.rows.join('')) if (channelOf(c) >= 0) mine.add(channelOf(c));
+  const kept = new Map(partner() ? last.to : []);      // 元の番号 → 貼った番号
+  kept.forEach(k => used.add(k));
+  const busy = new Set([...used, ...mine]);
+  [...mine].sort().forEach(n => {
+    const k = kept.has(n) ? kept.get(n) : used.has(n) ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].find(k => !busy.has(k)) : n;
+    if (k === undefined) full.push(n);
+    else if (k !== n) { swap.set(n, k); busy.add(k); }
+    kept.set(n, renum && swap.has(n) ? swap.get(n) : n);
+  });
+  const to = renum ? swap : new Map();
+  const cells = clip.rows.map(line => [...line].map(c => {
+    if ((ONLY_ONE.includes(c) && have.has(c)) || (hub ? c === 'G' || c === '*' : 'DNP='.includes(c))) { left.add(c); return ' '; }
+    const n = channelOf(c);
+    return to.has(n) ? String.fromCharCode(c.charCodeAt(0) - n + to.get(n)) : c;
+  }));
+  return { cells, to, kept, clash: swap.size > 0, full: renum ? full : [], left: [...left] };
+}
+function put() {
+  const { cells, kept } = pasteCells(), w = cells[0].length, h = cells.length;
+  const at = (dx, dy) => ({ x: held.x - org.x + dx, y: held.y - org.y + dy });
+  snapshot();
+  if (!grow(at(0, 0)) || !grow(at(w - 1, h - 1))) { restore(undo.pop()); status('面が大きくなりすぎます', true); return; }
+  const a = at(0, 0);
+  cells.forEach((r, y) => r.forEach((c, x) => { rows[a.y + y][a.x + x] = c; }));
+  if (linked().length) last = { from: clip.from, cells: new Set([...(partner() ? last.cells : []), ...linked()]), to: kept };
+  setMode('');
+  endStroke();
+}
+// 指で場所を決めたまま別のことを始めたら、見えている通りに置く。場所を決めていなければ、貼るのをやめる
+function settle() { if (held && held.set) put(); else if (mode) setMode(''); }
+// 保存と遊ぶの前。指のときは見えている通りに置く。マウスのときは、まだ場所を選んでいる途中なので持ったままにする
+function land() { if (held && (held.set || touching)) put(); }
+
+addEventListener('keydown', e => {
+  if (!catalog || !rows.length || typing(e.target) || pointers.size || $('play').classList.contains('open') || document.querySelector('.sheet.open')) return;
+  const k = e.key.toLowerCase();
+  if (e.altKey) return;
+  if (e.ctrlKey || e.metaKey) {
+    if (k === 'a') pickAll();
+    else if (k === 'c' && sel) copy(false);
+    else if (k === 'x' && sel) copy(true);
+    else if (k === 'v') startPaste();
+    else if (k === 'z') e.shiftKey ? goForward() : held ? setMode('') : goBack();
+    else if (k === 'y') goForward();
+    else return;
+  } else if (k === 'escape' && mode) setMode('');
+  else if (k === 'enter' && held) { document.activeElement.blur(); put(); }   // もう一度 Enter を押しても、前に押したボタンが動かないようにする
+  else if ((k === 'delete' || k === 'backspace') && sel) erase();
+  else return;
+  turned.t = -1e9;      // キーで替えたときは、続けて押したクリックを捨てない
+  e.preventDefault();
+});
 
 // ---------------------------------------------------------------- 確かめ
 function count(ch) { return rows.reduce((n, r) => n + r.filter(c => c === ch).length, 0); }
 function check() {
   if (!catalog) return;
+  if (nothing()) { status('面がありません'); return; }
   const notes = [], w = rows[0].length, h = rows.length;
   if (si < 0) {
     const doors = count('D');
@@ -676,7 +982,8 @@ function moveStage(delta) {
 }
 function moveToWorld(target) {
   if (si < 0 || target === wi) return;
-  commitRows();
+  commitRows(); keep();
+  rows = [];      // 抜いた後の同じ番号は次の面。残しておくと、次の面にこの面の中身を書いてしまう
   const st = world().stages.splice(si, 1)[0];
   renumber(world());
   const to = catalog.worlds[target];
@@ -703,14 +1010,16 @@ function changedFiles() {
   return out;
 }
 async function save(auto) {
+  if (discarding) return;
   if (!server && !localStorage.getItem(TOKEN)) { openSheet('sheetMenu'); status('保存には GitHub のトークンが要ります', true); $('token').focus(); return; }
   if (saving) { if (auto) scheduleAutoSave(); return; }
   let files = changedFiles();
   if (!files.length) { if (!auto) status('変わった所はありません'); return; }
+  const done = t => { if (auto && mode) tell(); else status(t); };   // 選ぶ間と貼る間は、自動の保存の知らせで案内を消さない
   saving = true;
   $('btnSave').disabled = true;
   try {
-    status(auto ? '自動で保存しています' : '保存しています');
+    if (!auto || !mode) status(auto ? '自動で保存しています' : '保存しています');
     if (server) {
       let others = false;
       try { others = await saveServer(files); }
@@ -720,13 +1029,13 @@ async function save(auto) {
         status('ほかの端末の保存と合わせています');
         await mergeLatest();
         files = changedFiles();
-        if (!files.length) { status('保存しました（サーバーと同じ内容でした）'); return; }
+        if (!files.length) { done('保存しました（サーバーと同じ内容でした）'); return; }
         await saveServer(files);
       }
       files.forEach(f => { if (f.content === null) delete original[f.path]; else original[f.path] = f.content; });
       if (others) await mergeLatest();     // ほかの保存で変わった面を、手元にも映す
       saveDraft();
-      status((auto ? '自動で保存しました' : '保存しました') + '（' + files.length + ' 件）');
+      done((auto ? '自動で保存しました' : '保存しました') + '（' + files.length + ' 件）');
       return;
     }
     const head = await gh('/branches/' + encodeURIComponent(BRANCH));
@@ -784,12 +1093,13 @@ function backToEditor() {
   stopTimer = setTimeout(() => { if (!$('play').classList.contains('open')) gameLoop(false); }, 300);
 }
 function play() {
+  land();
   commitRows();
   if (si < 0) { playAll(); return; }
   const s = current();
   sendToGame({ type: 'play', stage: { id: s.id, name: s.name, map: s.map, hint: s.hint || '', hintAfterSwitch: !!s.hintAfterSwitch, hintUntilOverview: !!s.hintUntilOverview } });
 }
-function playAll() { commitRows(); sendToGame({ type: 'catalog', catalog }); }
+function playAll() { land(); commitRows(); sendToGame({ type: 'catalog', catalog }); }
 
 // ---------------------------------------------------------------- 画面
 function openSheet(id) { closeList(); document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open')); $(id).classList.add('open'); }
@@ -809,7 +1119,7 @@ function buildPalette() {
     b.textContent = '0ak'.includes(t[0]) && t[0] === brush ? brushChar() : t[0] === ' ' ? '消' : t[0] === '#' ? '壁' : t[0] === '0' ? '⓪' : ONEWAY_ICON[t[0]] || (t[1].length <= 2 ? t[1] : t[0]);
     b.title = t[1]; b.style.borderBottom = '4px solid ' + ('0ak'.includes(t[0]) ? tileColor(String.fromCharCode(t[0].charCodeAt(0) + channel)) : t[2]);
     b.onclick = () => {
-      if (brush === t[0] && '0ak'.includes(t[0])) channel = (channel + 1) % 10;      // もう一度押すと番号が進む
+      if (!mode && !panMode && brush === t[0] && '0ak'.includes(t[0])) channel = (channel + 1) % 10;      // もう一度押すと番号が進む
       brush = t[0];
       [...$('palette').children].forEach(c => c.classList.remove('on')); b.classList.add('on');
       if ('0ak'.includes(t[0])) {
@@ -817,25 +1127,41 @@ function buildPalette() {
         tiles.forEach((q, i) => { if ('0ak'.includes(q[0])) $('palette').children[i].style.borderBottomColor = tileColor(String.fromCharCode(q[0].charCodeAt(0) + channel)); });
         status(t[1] + ' の番号 ' + channel + '（もう一度押すと次の番号）'); }
       setPan(false);
+      settle();
     };
     if (t[0] === brush) b.classList.add('on');
     $('palette').appendChild(b);
   });
 }
 function setPan(on) { panMode = on; $('btnPan').classList.toggle('on', on); }
+function goBack() { if (undo.length) { redo.push(state()); restore(undo.pop()); saveDraft(); } }
+function goForward() { if (redo.length) { undo.push(state()); restore(redo.pop()); saveDraft(); } }
 
+// 押したボタンに入力先を残さない。残すと、後で Enter を押したときに同じボタンがもう一度動く（「複製」なら面が増える）
+document.addEventListener('click', e => { const b = e.detail && e.target.closest('button'); if (b) b.blur(); });
+$('mWorld').onchange = () => $('mWorld').blur();     // 行き先を選んだ後も、Ctrl+V や Ctrl+Z が効くようにする
 $('btnPrev').onclick = () => step(-1);
 $('btnNext').onclick = () => step(1);
 $('btnName').onclick = () => $('list').classList.toggle('open');
 $('listClose').onclick = closeList;
 $('listBack').addEventListener('pointerdown', e => { e.preventDefault(); closeList(); });
 $('btnPlay').onclick = play;
-$('btnSave').onclick = () => save(false);
+$('btnSave').onclick = () => { land(); save(false); };
 $('btnMenu').onclick = () => { $('token').value = localStorage.getItem(TOKEN) || ''; openSheet('sheetMenu'); };
 $('btnPan').onclick = () => setPan(!panMode);
-$('btnUndo').onclick = () => { if (undo.length) { redo.push(state()); restore(undo.pop()); saveDraft(); } };
-$('btnRedo').onclick = () => { if (redo.length) { undo.push(state()); restore(redo.pop()); saveDraft(); } };
+$('btnUndo').onclick = goBack;
+$('btnRedo').onclick = goForward;
 $('btnFit').onclick = fitView;
+$('btnPick').onclick = () => setMode('pick');
+$('btnPaste').onclick = startPaste;
+$('aAll').onclick = pickAll;
+$('aCopy').onclick = () => copy(false);
+$('aCut').onclick = () => copy(true);
+$('aErase').onclick = erase;
+$('aPaste').onclick = startPaste;
+$('aPut').onclick = put;
+$('aNum').onclick = () => { renum = !renum; showActs(); draw(); };
+$('aQuit').onclick = () => setMode('');
 $('token').onchange = e => { const v = e.target.value.trim(); if (v) localStorage.setItem(TOKEN, v); else localStorage.removeItem(TOKEN); };
 $('mUp').onclick = () => moveStage(-1);
 $('mDown').onclick = () => moveStage(1);
@@ -846,22 +1172,55 @@ $('mDel').onclick = () => { deleteStage(); closeList(); };
 $('mPlayAll').onclick = () => { closeList(); playAll(); };
 $('mReload').onclick = async () => {
   // 家のサーバーでは、直しかけを捨てずにサーバーの新しい内容と合わせる。捨てたいときは「この端末の下書きを捨てる」を使う
-  const keep = server && changedFiles().length;
-  if (!keep && changedFiles().length && !confirm('保存していない編集は消えます。読み直しますか？')) return;
+  const had = catalog && changedFiles().length;
+  if (!server && had && !confirm('保存していない編集は消えます。読み直しますか？')) return;
   $('sheetMenu').classList.remove('open');
   try {
-    if (keep) { await mergeLatest(); status('サーバーの新しい内容に、直しかけを合わせました'); }
-    else { rows = []; await loadRemote(); open(wi, si); saveDraft(); }
+    if (server && catalog) {
+      saving = true; try { await mergeLatest(); } finally { saving = false; }
+      if (had) status('サーバーの新しい内容に、直しかけを合わせました'); else check();
+    } else { await loadRemote(); open(wi, si); saveDraft(); }
   } catch (e) { status('読めませんでした: ' + e.message, true); }
 };
 $('mDiscard').onclick = () => { if (confirm('この端末の下書きを捨てて、読み直します。')) { discarding = true; localStorage.removeItem(DRAFT); location.reload(); } };
 $('btnBack').onclick = backToEditor;
-window.addEventListener('resize', () => { if (resize()) fitView(); });
+window.addEventListener('resize', () => {
+  if (resize()) fitView();
+  if (!held || !touching || !away()) return;     // 貼る物を持ったまま向きを変えたら、見える所まで地図を送る
+  const r = cv.getBoundingClientRect(), b = heldBox();
+  view.x += (r.width - b.w) / 2 - b.x; view.y += (r.height - b.h) / 2 - b.y; draw();
+});
 window.addEventListener('beforeunload', saveDraft);
 // スマホはページを閉じるときに beforeunload が来ないことがある。隠れたときにも下書きを残す
 window.addEventListener('pagehide', () => { saveDraft(); flushOnLeave(); });
 // スマホでほかのアプリへ移ったときも送っておく。戻らずに閉じられることがあるため
 document.addEventListener('visibilitychange', () => { if (document.hidden) { saveDraft(); if (server && changedFiles().length) save(true); } });
+// タブに戻ったとき、ほかの端末の保存を先に映す。古いままの面に塗って、ほかの端末で貼った物を消さないため
+let retry = 0, wait = 0;    // つながらなかったときに、もう一度見る予約と間
+async function catchUp() {
+  clearTimeout(retry);
+  if (document.hidden || !server || !rows.length || saving || discarding) return;
+  const dirty = unsaved();
+  try {
+    const h = await (await fetch('../api/health', { cache: 'no-store' })).json();
+    wait = 0;
+    if (!h.ok || h.rev === baseRev || saving || discarding) return;
+    saving = true;   // 合わせている間は、自動の保存を待たせる
+    try { await mergeLatest(dirty); } finally { saving = false; }
+  } catch (e) {
+    if (e.shelved) { status(e.message, true); return; }
+    wait = Math.min(wait * 2 || 1500, 30000); retry = setTimeout(catchUp, wait);     // つながらなければ、間をあけてもう一度見る
+  }
+}
+document.addEventListener('visibilitychange', catchUp);
+addEventListener('focus', catchUp);
+// 窓を前に出したままほかの端末で直すと、上の2つは来ない。10秒より長く触っていなければ、触り始めにも見る
+let touched = 0;
+['pointermove', 'pointerdown', 'keydown'].forEach(t => addEventListener(t, () => {
+  const now = performance.now(), idle = now - touched > 10000;
+  touched = now;
+  if (idle) catchUp();
+}, true));
 
 // 外から保存できるようにする流れ。外のエディタ → 家の Wi-Fi のエディタ（#pair）→ 合言葉の付いた外のエディタ（#k=）
 // 外のエディタの下書きは、外の URL の側に残っている。戻ったら、保存できなかった分を送る
@@ -886,6 +1245,7 @@ $('mPair').onclick = async () => {
 };
 
 (async function start() {
+  loadClip();
   buildPalette();
   // 外用の URL に付いてきた合言葉を、この端末に残す。URL からは消す
   const m = /[#&]k=([\w-]+)/.exec(location.hash);
@@ -906,19 +1266,19 @@ $('mPair').onclick = async () => {
     if (!loadDraft()) { await loadRemote(); wi = 0; si = 0; }
     else if (server && h.rev !== baseRev) {
       // サーバーのほうが新しい。手元に直しかけが無ければ、黙って読み直す
-      if (!changedFiles().length) { rows = []; await loadRemote(); if (!world() || si >= world().stages.length) { wi = 0; si = 0; } }
+      if (!changedFiles().length) await mergeLatest();
       else if (!(await draftFits())) {
         // 下書きを作った後に、ワールドの並びが変わった。合わせると古い並びで上書きするので、送らずに取っておく
         // 2026-12-08 に、古い下書きの残った端末が一覧を古い形に戻し、2-3 を消した
-        try { localStorage.setItem(STALE, localStorage.getItem(DRAFT)); } catch (e) { /* 入りきらなければ捨てる */ }
-        localStorage.removeItem(DRAFT); localStorage.removeItem(PENDING);
-        rows = []; await loadRemote(); wi = 0; si = 0; stale = true;
+        shelve();
+        await loadRemote(); wi = 0; si = 0; stale = true;
       }
       else { await mergeLatest(); setTimeout(() => status('サーバーの新しい内容に、この端末の直しかけを合わせました'), 0); }
     }
     resize();
     open(wi, si);
     requestAnimationFrame(() => { resize(); fitView(); });
+    if (changedFiles().length) scheduleAutoSave();     // 前に送れなかった分を送る
     if (stale) setTimeout(() => status('この端末の古い直しかけは、面の並びが今と違うので送らずに取っておきました', true), 0);
     if (m && server) {
       if (localStorage.getItem(PENDING)) { localStorage.removeItem(PENDING); await save(); }
