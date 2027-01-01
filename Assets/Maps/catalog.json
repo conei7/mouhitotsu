@@ -1047,6 +1047,17 @@
                     "hintUntilOverview": false,
                     "theme": "0を押すと閉じ込められ、真上に上げると箱が横へ飛ぶ",
                     "edited": false
+                },
+                {
+                    "id": "p7_29",
+                    "name": "7-29",
+                    "file": "World7/29.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "0を押すと、箱が先にゴールへ落ちて締め出される",
+                    "edited": false
                 }
             ]
         }
