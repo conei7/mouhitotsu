@@ -1047,6 +1047,17 @@
                     "hintUntilOverview": false,
                     "theme": "上がってきた箱に閉じ込められる",
                     "edited": false
+                },
+                {
+                    "id": "p7_26",
+                    "name": "7-26",
+                    "file": "World7/26.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "ふたつの鐘",
+                    "edited": false
                 }
             ]
         }

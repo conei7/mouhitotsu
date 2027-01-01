@@ -1308,6 +1308,20 @@ MonoBehaviour:
       cameraOffsetX: 0
       cameraOffsetY: 0
       createdAt: 0
+    - id: p7_26
+      name: 7-26
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: ebfec86f9ca8b754eaa9e816928d9fca, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
   stages: []
   hubMap: {fileID: 0}
   hubName: "\u30EF\u30FC\u30EB\u30C91"
