@@ -123,26 +123,26 @@
             "hubMap": "",
             "stages": [
                 {
-                    "id": "w2_2_1",
-                    "name": "2-1",
-                    "file": "World2/2-1.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "右を足すと、右の壁と段の左の面を歩いて上がれる",
-                    "edited": false
-                },
-                {
                     "id": "w2_2_5",
-                    "name": "2-2",
+                    "name": "2-1",
                     "file": "World2/2-5.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "傾けたまま左へは跳べない。上で打ち消してから跳ぶ",
-                    "edited": false
+                    "edited": true
+                },
+                {
+                    "id": "w2_2_11",
+                    "name": "2-2",
+                    "file": "World2/2-11.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "壁のトゲの帯は、帯より高い所から壁を離れて越える",
+                    "edited": true
                 },
                 {
                     "id": "w2_2_6",
@@ -153,7 +153,7 @@
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "傾けてから落ちると、穴のふちを回って横へ流れる",
-                    "edited": false
+                    "edited": true
                 },
                 {
                     "id": "w2_2_23",
@@ -164,33 +164,11 @@
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "上の > は、< を打ち消すために使う",
-                    "edited": false
-                },
-                {
-                    "id": "w2_2_11",
-                    "name": "2-5",
-                    "file": "World2/2-11.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "壁のトゲの帯は、帯より高い所から壁を離れて越える",
-                    "edited": false
-                },
-                {
-                    "id": "w2_2_8",
-                    "name": "2-6",
-                    "file": "World2/2-8.txt",
-                    "map": "",
-                    "hint": "",
-                    "hintAfterSwitch": false,
-                    "hintUntilOverview": false,
-                    "theme": "右を入れて上を足すと、床が床でなくなり真横へ落ちる",
-                    "edited": false
+                    "edited": true
                 },
                 {
                     "id": "w2_2_10",
-                    "name": "2-7",
+                    "name": "2-5",
                     "file": "World2/2-10.txt",
                     "map": "",
                     "hint": "",
@@ -201,51 +179,51 @@
                 },
                 {
                     "id": "w2_2_13",
-                    "name": "2-8",
+                    "name": "2-6",
                     "file": "World2/2-13.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "下を足すと重くなり、跳びが低くなる",
-                    "edited": false
+                    "edited": true
                 },
                 {
                     "id": "w2_2_9",
-                    "name": "2-9",
+                    "name": "2-7",
                     "file": "World2/2-9.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "流れる線の高さを宙の ^ に合わせると、斜め上へ曲がる",
-                    "edited": false
+                    "edited": true
                 },
                 {
                     "id": "w2_2_15",
-                    "name": "2-10",
+                    "name": "2-8",
                     "file": "World2/2-15.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "同じ > を2度くぐって、傾きを戻す",
-                    "edited": false
+                    "edited": true
                 },
                 {
                     "id": "w2_2_18",
-                    "name": "2-11",
+                    "name": "2-9",
                     "file": "World2/2-18.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "下を2つ重ねて低い天井を潜り、上で1つずつ戻す",
-                    "edited": false
+                    "edited": true
                 },
                 {
                     "id": "w2_2_25",
-                    "name": "2-12",
+                    "name": "2-10",
                     "file": "World2/2-25.txt",
                     "map": "",
                     "hint": "",
@@ -256,7 +234,7 @@
                 },
                 {
                     "id": "w2_2_32",
-                    "name": "2-13",
+                    "name": "2-11",
                     "file": "World2/2-32.txt",
                     "map": "",
                     "hint": "",
@@ -267,7 +245,7 @@
                 },
                 {
                     "id": "w2_2_30",
-                    "name": "2-14",
+                    "name": "2-12",
                     "file": "World2/2-30.txt",
                     "map": "",
                     "hint": "",
@@ -278,7 +256,7 @@
                 },
                 {
                     "id": "w2_2_28",
-                    "name": "2-15",
+                    "name": "2-13",
                     "file": "World2/2-28.txt",
                     "map": "",
                     "hint": "",
@@ -289,7 +267,7 @@
                 },
                 {
                     "id": "w2_2_29",
-                    "name": "2-16",
+                    "name": "2-14",
                     "file": "World2/2-29.txt",
                     "map": "",
                     "hint": "",
@@ -1057,6 +1035,17 @@
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "まだ早い",
+                    "edited": false
+                },
+                {
+                    "id": "p7_50",
+                    "name": "7-50",
+                    "file": "World7/50.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "0を押すと閉じ込められ、真上に上げると箱が横へ飛ぶ",
                     "edited": false
                 }
             ]
