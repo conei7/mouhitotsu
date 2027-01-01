@@ -1308,10 +1308,10 @@ MonoBehaviour:
       cameraOffsetX: 0
       cameraOffsetY: 0
       createdAt: 0
-    - id: p7_26
-      name: 7-26
+    - id: p7_27
+      name: 7-27
       mapText: 
-      mapTextAsset: {fileID: 4900000, guid: ebfec86f9ca8b754eaa9e816928d9fca, type: 3}
+      mapTextAsset: {fileID: 4900000, guid: e02c30327504e024eb28b5c5aa75034d, type: 3}
       hint: 
       hintAfterSwitch: 0
       hintUntilOverview: 0
