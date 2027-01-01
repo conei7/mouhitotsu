@@ -60,7 +60,7 @@
   #tools, #acts { display: flex; gap: 6px; padding: 6px; border-top: 1px solid var(--line); }
   #tools button, #acts button { flex: 1 1 auto; }
   @media (max-width: 400px) { #tools button, #acts button { padding: 8px 4px; } }
-  #acts:not([hidden]) + #palette button.on { outline: none; }   /* 選ぶ間と貼る間は塗らないので、塗るものの印を消す */
+  #acts:not([hidden]):not(.quick) + #palette button.on { outline: none; }   /* 選ぶ間と貼る間は塗らないので、塗るものの印を消す。Shift で選んだときは、枠の外を押せば塗れるので残す */
   .sheet { position: fixed; inset: 0; background: rgba(5, 7, 16, .8); display: none; align-items: flex-end; justify-content: center; z-index: 10; }
   .sheet.open { display: flex; }
   .sheet > div { background: var(--panel); width: min(560px, 100%); max-height: 86%; overflow: auto; border-radius: 14px 14px 0 0; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
@@ -123,7 +123,7 @@
     <button id="btnUndo">戻す</button>
     <button id="btnRedo">進む</button>
     <button id="btnFit">全体</button>
-    <button id="btnPick" title="範囲を選ぶ">選ぶ</button>
+    <button id="btnPick" title="範囲を選ぶ（Shift を押しながらドラッグでも選べる）">選ぶ</button>
     <button id="btnPaste" title="写した範囲を貼る（Ctrl+V）" disabled>貼る</button>
   </div>
   <!-- 範囲を選んでいる間と、貼る場所を決めている間だけ、上の並びの代わりに出す -->
@@ -542,12 +542,12 @@ function open(w, s) {
   const p = past.get(stageKey()), same = p && p.t === state().t;   // ほかの端末の保存で中身が変わっていたら、続きは使わない
   org = same ? p.org : { x: 0, y: 0 };
   undo = same ? p.undo : []; redo = same ? p.redo : []; last = same ? p.last : null;
-  sel = null; mark = null; painting = false;
+  sel = null; mark = null; lift = null; painting = false;
   fillSelectors();
   buildPalette();
   check();
   fitView();
-  if (nothing()) setMode('');
+  if (nothing() || quick) setMode('');
   else if (mode === 'put') hold();      // 貼る物を持ったまま面を移れる
   else showActs();
 }
@@ -595,17 +595,30 @@ function draw() {
   ctx.stroke();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `600 ${Math.floor(s * 0.6)}px system-ui, sans-serif`;
   for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[y].length; x++) drawCell(rows[y][x], view.x + x * s, view.y + y * s, s);
-  if (sel) drawFrame(sel.x0, sel.y0, sel.x1 - sel.x0 + 1, sel.y1 - sel.y0 + 1, true);
+  if (sel) {
+    const dx = lift ? lift.dx : 0, dy = lift ? lift.dy : 0, left = view.x + (sel.x0 - org.x) * s, top = view.y + (sel.y0 - org.y) * s;
+    if (dx || dy) {     // つかんで動かしている途中。元の所は空けて、動かした先に浮かせる
+      const from = cutout(sel), blank = from.map(r => r.map(() => ' '));
+      if (!lift.dup) drawPiece(blank, blank, left, top);
+      drawPiece(liftCells(), from, left + dx * s, top + dy * s);
+    }
+    drawFrame(sel.x0 + dx, sel.y0 + dy, sel.x1 - sel.x0 + 1, sel.y1 - sel.y0 + 1, true);
+  }
   if (held) {
     const b = heldBox();
-    ctx.fillStyle = '#0d1020'; ctx.fillRect(b.x, b.y, b.w, b.h);
-    pasteCells().cells.forEach((r, y) => r.forEach((c, x) => {
-      const px = b.x + x * s, py = b.y + y * s, was = clip.rows[y][x];
-      drawCell(c, px, py, s);
-      if (c === ' ' && was !== ' ') { ctx.globalAlpha = 0.35; drawCell(was, px, py, s); ctx.globalAlpha = 1; }   // 貼らない初めやゴールも、場所は薄く見せる
-    }));
+    drawPiece(pasteCells().cells, clip.rows, b.x, b.y);
     drawFrame(held.x, held.y, clip.rows[0].length, clip.rows.length, false);
   }
+}
+// 置く前の物を浮かせて描く。入らない初めやゴールも、場所は薄く見せる
+function drawPiece(cells, from, left, top) {
+  const s = view.s;
+  ctx.fillStyle = '#0d1020'; ctx.fillRect(left, top, cells[0].length * s, cells.length * s);
+  cells.forEach((r, y) => r.forEach((c, x) => {
+    const px = left + x * s, py = top + y * s, was = from[y][x];
+    drawCell(c, px, py, s);
+    if (c === ' ' && was !== ' ') { ctx.globalAlpha = 0.35; drawCell(was, px, py, s); ctx.globalAlpha = 1; }
+  }));
 }
 function drawCell(c, px, py, s) {
   if (ONEWAY[c]) { drawOneWay(c, px, py, s); return; }
@@ -663,9 +676,11 @@ function snapshot() { undo.push(state()); if (undo.length > 100) undo.shift(); r
 function restore(st) {
   shift(st.x - org.x, st.y - org.y);
   rows = st.t.split('\n').map(l => l.split('')); last = st.last;
-  if (sel) sel = inside(sel);
+  const b = st.sel || sel;
+  sel = b && mode === 'pick' ? inside(b) : null;     // 枠を動かした操作（drop）を戻したら、枠も動かす前の所へ戻す
+  if (!sel) lift = null;
   draw(); check();
-  if (mode) showActs();
+  if (quick && !sel && !mark) setMode(''); else if (mode) showActs();
 }
 function brushChar() {
   if (brush === '0') return String(channel);
@@ -690,25 +705,33 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('pointerdown', e => {
   // 指を離した知らせが届かないことがある。前の指が残っていると、1本で触っても2本の扱いになり、それきり塗れなくなる。
   // 新しく触り始めた（最初の指）なら、残っている指は捨てる
-  if (e.isPrimary && pointers.size) { if (painting) endStroke(); pointers.clear(); painting = false; gesture = null; mark = null; carry = null; }
+  if (e.isPrimary && pointers.size) { if (painting) endStroke(); pointers.clear(); painting = false; gesture = null; mark = null; carry = null; letGo(); }
   cv.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pointers.size === 2) {
     if (painting && undo.length) { restore(undo.pop()); redo = ahead; }     // 2本めが触れたら、塗りかけを取り消す
     painting = false;
     if (mark) { sel = mark.before; mark = null; draw(); showActs(); }
+    letGo();
     if (carry) { held.x = carry.x; held.y = carry.y; held.set = carry.set; view.x = carry.vx; view.y = carry.vy; carry = null; draw(); tell(); }
     const p = [...pointers.values()];
     gesture = { d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), cx: (p[0].x + p[1].x) / 2, cy: (p[0].y + p[1].y) / 2 };
   } else if (pointers.size === 1) {
-    if (panMode || spaceHeld || e.button === 1) { gesture = { pan: true, cx: e.clientX, cy: e.clientY }; return; }
+    const left = e.pointerType === 'mouse' && e.button === 0, box = left && e.shiftKey && mode !== 'put' && !nothing();     // Shift を押しながらなら、塗っている途中でも範囲を選ぶ
+    if (panMode && !box || spaceHeld || e.button === 1) { gesture = { pan: true, cx: e.clientX, cy: e.clientY }; return; }
     if (mode && e.button === 2) { setMode(''); return; }
     if (mode === 'put') {
       if (e.pointerType === 'mouse') { follow(e); put(); }
       else carry = { cx: e.clientX, cy: e.clientY, x: held.x, y: held.y, set: held.set, vx: view.x, vy: view.y };
       return;
     }
-    if (mode === 'pick') { mark = Object.assign(absCell(e), { before: sel }); drag(e); return; }
+    if (box && !mode) setMode('pick', true);
+    if (mode === 'pick') {
+      const c = absCell(e);
+      if (left && !box && within(c)) { lift = { x: c.x, y: c.y, cx: e.clientX, cy: e.clientY, dx: 0, dy: 0, dup: e.ctrlKey, moved: false }; showCursor(); return; }     // 枠の中を押したら、つかんで動かす
+      if (box || !quick) { mark = Object.assign(c, { before: sel }); drag(e); return; }
+      setMode(''); turned.t = -1e9;      // Shift で選んだ枠の外を押したら、枠を消してそのまま塗る
+    }
     if (again(e) || nothing()) return;
     painting = true; eraseStroke = e.button === 2; ahead = redo;
     snapshot();
@@ -716,7 +739,7 @@ cv.addEventListener('pointerdown', e => {
   }
 });
 cv.addEventListener('pointermove', e => {
-  if (e.pointerType === 'mouse') { cursor = { clientX: e.clientX, clientY: e.clientY }; if (mode === 'put' && !pointers.size) follow(e); }
+  if (e.pointerType === 'mouse') { cursor = { clientX: e.clientX, clientY: e.clientY }; shifted = e.shiftKey; if (mode === 'put' && !pointers.size) follow(e); showCursor(); }
   if (!pointers.has(e.pointerId)) return;
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pointers.size === 2 && gesture && !gesture.pan) {
@@ -731,6 +754,7 @@ cv.addEventListener('pointermove', e => {
     view.x += e.clientX - gesture.cx; view.y += e.clientY - gesture.cy; gesture.cx = e.clientX; gesture.cy = e.clientY;
     draw();
   } else if (mark) drag(e);
+  else if (lift) slide(e);
   else if (carry) {
     const x = carry.x + Math.round((e.clientX - carry.cx) / view.s), y = carry.y + Math.round((e.clientY - carry.cy) / view.s);
     const dx = (x - held.x) * view.s, dy = (y - held.y) * view.s;
@@ -746,7 +770,9 @@ function endPointer(e) {
   if (pointers.size < 2 && gesture && !gesture.pan) gesture = null;
   if (pointers.size === 0) {
     if (painting) endStroke();
-    painting = false; gesture = null; mark = null; carry = null;
+    if (lift && e.type === 'pointerup') drop(e);
+    if (mark && quick && !sel) setMode('');      // 面の無い所だけを囲んだ
+    painting = false; gesture = null; mark = null; carry = null; letGo(); showCursor();
     if (held && touching && away()) { center(); draw(); tell(); }   // 地図を送って見えなくなったら、見えている所へ出し直す
   }
 }
@@ -777,7 +803,7 @@ cv.addEventListener('wheel', e => {
     padUntil = now + 400;
     view.x -= dx; view.y -= dy;
     draw();
-    if (held) follow(e);
+    if (held) follow(e); else if (lift) slide(e);
     return;
   }
   zoomAt(e.clientX, e.clientY, view.s * (dy < 0 ? 1.15 : 1 / 1.15));
@@ -789,22 +815,27 @@ const typing = t => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t
 addEventListener('keydown', e => {
   if (e.code !== 'Space' || typing(e.target)) return;
   e.preventDefault();
-  if (!spaceHeld) { spaceHeld = true; cv.style.cursor = 'grab'; }
+  spaceHeld = true; showCursor();
 });
-addEventListener('keyup', e => { if (e.code === 'Space') { spaceHeld = false; cv.style.cursor = mode ? 'crosshair' : ''; } });
-addEventListener('blur', () => { spaceHeld = false; cv.style.cursor = mode ? 'crosshair' : ''; });
+addEventListener('keyup', e => { if (e.code === 'Space') { spaceHeld = false; showCursor(); } });
+addEventListener('blur', () => { spaceHeld = shifted = false; showCursor(); });
 
 // ---------------------------------------------------------------- 範囲を選んで貼る
 // 「選ぶ」→ ドラッグ →「写す」→ 別の面を開く →「貼る」→ 置く所へ動かす →「置く」。マウスではクリックした所に置く。
 // 写した物はこの端末に残るので、面を移ってもページを読み直しても貼れる。
+// マウスでは、選んだ枠の中をドラッグすると動かせる。Ctrl を押しながらなら、元を残して写す。
+// 塗っている途中でも、Shift を押しながらドラッグすれば選べる。このときは枠の外を押すと、枠が消えてそのまま塗れる
 // 場所は org を足した値で持つ。面が広がっても詰まっても、画面の上でずれない
 const CLIP = 'gpp-editor-clip';
 let mode = '';         // 'pick' 範囲を選んでいる / 'put' 貼る場所を決めている / '' 塗っている
 let sel = null;        // 選んだ範囲 { x0, y0, x1, y1 }
+let quick = false;     // Shift で選んだか。「選ぶ」を押していないので、終わったら塗る操作へ戻る
 let mark = null;       // 選んでいる途中の、触り始めのマスと前の範囲
 let clip = null;       // 写した物 { rows: 文字の行, from: 写した面, x, y: その面の左上からの場所 }
 let held = null;       // 貼る前の物の左上 { x, y, set }。set は指で動かして場所を決めた後
 let carry = null;      // 指で動かし始めたときの場所
+let lift = null;       // 枠の中をつかんで動かしている途中 { x, y: つかんだマス, dx, dy: ずらした数, dup: 元を残すか, moved: 動いたか }。離すまで面は変えない
+let shifted = false;   // Shift を押しているか
 let renum = true;      // 貼る先と同じ番号を避けるか
 let cursor = null;     // 地図の上にあるマウスの場所
 let touching = matchMedia('(pointer: coarse)').matches;   // 最後に使ったのが指か。「置く」のボタンは指のときだけ出す
@@ -823,18 +854,17 @@ const stageKey = () => si < 0 ? world().hub : current().id;
 const absCell = e => { const c = cellAt(e.clientX, e.clientY); return { x: c.x + org.x, y: c.y + org.y }; };
 const channelOf = c => c >= '0' && c <= '9' ? c.charCodeAt(0) - 48 : c >= 'a' && c <= 'j' ? c.charCodeAt(0) - 97 : c >= 'k' && c <= 't' ? c.charCodeAt(0) - 107 : -1;
 
-function setMode(m) {
+function setMode(m, fast) {
   turned = { t: performance.now(), x: press.x, y: press.y };
-  mode = m; mark = null; carry = null;
+  mode = m; quick = !!fast; mark = null; carry = null; lift = null;
   if (m !== 'pick') sel = null;
   if (m !== 'put') held = null;
   if (m) setPan(false);
-  cv.style.cursor = m ? 'crosshair' : '';
-  showActs(); draw();
+  showCursor(); showActs(); draw();
   if (!m) check();
 }
 function showActs() {
-  $('tools').hidden = !!mode; $('acts').hidden = !mode;
+  $('tools').hidden = !!mode; $('acts').hidden = !mode; $('acts').className = quick ? 'quick' : '';
   ['aAll', 'aCopy', 'aCut', 'aErase'].forEach(id => { $(id).hidden = mode !== 'pick'; });
   ['aCopy', 'aCut', 'aErase'].forEach(id => { $(id).disabled = !sel; });
   const p = held && pasteCells();
@@ -865,21 +895,63 @@ function drag(e) {
   sel = inside({ x0: Math.min(mark.x, c.x), y0: Math.min(mark.y, c.y), x1: Math.max(mark.x, c.x), y1: Math.max(mark.y, c.y) });
   showActs(); draw();
 }
-function pickAll() { setMode('pick'); sel = inside({ x0: -1e9, y0: -1e9, x1: 1e9, y1: 1e9 }); showActs(); draw(); }
+// マウスの形で、押すと何が起きるかを見せる。選ぶ所は十字、つかめる所は動かす形
+function showCursor() {
+  const grip = lift || cursor && !shifted && !mark && mode === 'pick' && within(absCell(cursor));
+  cv.style.cursor = spaceHeld ? 'grab' : grip ? lift && lift.dup ? 'copy' : 'move' : shifted || mode && !quick ? 'crosshair' : '';
+}
+const within = c => sel && c.x >= sel.x0 && c.x <= sel.x1 && c.y >= sel.y0 && c.y <= sel.y1;
+const cutout = b => rows.slice(b.y0 - org.y, b.y1 - org.y + 1).map(r => r.slice(b.x0 - org.x, b.x1 - org.x + 1));
+// 動かした先に入る文字。元を残すときは、初めやゴールなど1つだけの物は増やさない
+function liftCells() {
+  const have = new Set(), x = sel.x0 + lift.dx - org.x, y = sel.y0 + lift.dy - org.y, w = sel.x1 - sel.x0, h = sel.y1 - sel.y0;
+  if (lift.dup) rows.forEach((r, j) => r.forEach((c, i) => { if (i < x || i > x + w || j < y || j > y + h) have.add(c); }));
+  return cutout(sel).map(r => r.map(c => ONLY_ONE.includes(c) && have.has(c) ? ' ' : c));
+}
+function slide(e) {
+  const c = absCell(e), dx = c.x - lift.x, dy = c.y - lift.y;
+  if (!lift.moved && (!dx && !dy || Math.hypot(e.clientX - lift.cx, e.clientY - lift.cy) < 4)) return;     // 押したときの手の揺れでは動かさない
+  Object.assign(lift, { dx, dy, dup: e.ctrlKey, moved: true });
+  draw(); showCursor();
+}
+function letGo() { if (lift) { lift = null; draw(); } }
+// 離した所へ置く。枠も一緒に動かすので、続けてつかめる
+function drop(e) {
+  lift.dup = e.ctrlKey;
+  const b = sel, { x, y, dx, dy, dup, moved } = lift, cells = liftCells(), was = redo;
+  lift = null;
+  if (!moved && quick) setMode('');      // 動かさずに離したら、枠を消すだけ
+  else if (!moved) { sel = { x0: x, y0: y, x1: x, y1: y }; showActs(); }
+  else if (dx || dy) {
+    const at = (px, py) => ({ x: px + dx - org.x, y: py + dy - org.y });
+    snapshot(); undo[undo.length - 1].sel = b;
+    if (!dup) wipe(b);
+    if (!grow(at(b.x0, b.y0)) || !grow(at(b.x1, b.y1))) { restore(undo.pop()); redo = was; status('面が大きくなりすぎます', true); return; }
+    const a = at(b.x0, b.y0);
+    cells.forEach((r, j) => r.forEach((c, i) => { rows[a.y + j][a.x + i] = c; }));
+    sel = { x0: b.x0 + dx, y0: b.y0 + dy, x1: b.x1 + dx, y1: b.y1 + dy };
+    endStroke();
+    sel = inside(sel);
+    if (!sel) setMode(quick ? '' : 'pick');
+  }
+  draw();
+}
+function pickAll() { setMode('pick', quick || mode !== 'pick'); sel = inside({ x0: -1e9, y0: -1e9, x1: 1e9, y1: 1e9 }); showActs(); draw(); }
 function wipe(b) { for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) rows[y - org.y][x - org.x] = ' '; }
 function copy(cut) {
   if (!sel) return;
   const b = sel, w = b.x1 - b.x0 + 1, h = b.y1 - b.y0 + 1;
-  const lines = rows.slice(b.y0 - org.y, b.y1 - org.y + 1).map(r => r.slice(b.x0 - org.x, b.x1 - org.x + 1).join(''));
+  const lines = cutout(b).map(r => r.join(''));
   if (cut) { snapshot(); wipe(b); endStroke(); }
   clip = { rows: lines, from: stageKey(), x: b.x0 - org.x, y: b.y0 - org.y };
   try { localStorage.setItem(CLIP, JSON.stringify(clip)); } catch (e) { /* 残せなくても、このページの中では貼れる */ }
-  donePick();
+  if (quick && !cut) showActs(); else donePick();      // Shift で選んだ枠は、写した後も残す
   status(`${w}×${h} を${cut ? '切り取りました' : '写しました'}`);
 }
 function erase() { if (!sel) return; snapshot(); wipe(sel); endStroke(); donePick(); }
-// 写した後と消した後。マウスでは続けて囲めるように「選ぶ」のまま。指では「戻す」をすぐ押せるように、塗る操作へ戻る
-function donePick() { sel = null; setMode(touching ? '' : 'pick'); }
+// 写した後と消した後。「選ぶ」を押して選んだときは、続けて囲めるように「選ぶ」のまま。
+// 指では「戻す」をすぐ押せるように、塗る操作へ戻る。Shift で選んだときも戻る
+function donePick() { sel = null; setMode(touching || quick ? '' : 'pick'); }
 
 function loadClip() {
   try {
@@ -978,7 +1050,14 @@ function settle() { if (held && held.set) put(); else if (mode) setMode(''); }
 // 保存と遊ぶの前。指のときは見えている通りに置く。マウスのときは、まだ場所を選んでいる途中なので持ったままにする
 function land() { if (held && (held.set || touching)) put(); }
 
+// Shift と Ctrl は、押した時と離した時にすぐ見た目へ出す
+['keydown', 'keyup'].forEach(t => addEventListener(t, e => {
+  shifted = e.shiftKey;
+  if (lift && lift.dup !== e.ctrlKey) { lift.dup = e.ctrlKey; draw(); }
+  showCursor();
+}));
 addEventListener('keydown', e => {
+  if (lift && e.key === 'Escape') { letGo(); showCursor(); e.preventDefault(); return; }     // つかんだまま Esc を押すと、動かすのをやめる
   if (!catalog || !rows.length || typing(e.target) || pointers.size || $('play').classList.contains('open') || document.querySelector('.sheet.open')) return;
   const k = e.key.toLowerCase();
   if (e.altKey) return;
@@ -1197,8 +1276,14 @@ function buildPalette() {
   });
 }
 function setPan(on) { panMode = on; $('btnPan').classList.toggle('on', on); }
-function goBack() { if (undo.length) { redo.push(state()); restore(undo.pop()); saveDraft(); } }
-function goForward() { if (redo.length) { undo.push(state()); restore(redo.pop()); saveDraft(); } }
+function goBack() { travel(undo, redo); }
+function goForward() { travel(redo, undo); }
+function travel(from, to) {
+  if (!from.length) return;
+  const st = from.pop();
+  to.push(Object.assign(state(), st.sel && { sel }));      // 枠を動かした操作だけが、枠の場所を覚える
+  restore(st); saveDraft();
+}
 
 // 押したボタンに入力先を残さない。残すと、後で Enter を押したときに同じボタンがもう一度動く（「複製」なら面が増える）
 document.addEventListener('click', e => { const b = e.detail && e.target.closest('button'); if (b) b.blur(); });
