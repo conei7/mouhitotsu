@@ -1179,6 +1179,17 @@
                     "hintUntilOverview": false,
                     "theme": "箱を右へ流すと1マスの穴を飛び越えてしまう",
                     "edited": false
+                },
+                {
+                    "id": "p7_39",
+                    "name": "7-39",
+                    "file": "World7/39.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "上の>で右下に降りても、下の<を使い切ってしまい左へ飛べない",
+                    "edited": false
                 }
             ]
         }
