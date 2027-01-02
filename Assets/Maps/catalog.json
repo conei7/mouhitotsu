@@ -1135,6 +1135,17 @@
                     "hintUntilOverview": false,
                     "theme": "屋根裏",
                     "edited": false
+                },
+                {
+                    "id": "p7_36",
+                    "name": "7-35",
+                    "file": "World7/36.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "箱を上げると途中で0を踏んで天井まで突き抜ける",
+                    "edited": false
                 }
             ]
         }
