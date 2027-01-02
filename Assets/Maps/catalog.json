@@ -1038,9 +1038,9 @@
                     "edited": false
                 },
                 {
-                    "id": "p7_50",
-                    "name": "7-50",
-                    "file": "World7/50.txt",
+                    "id": "p7_26",
+                    "name": "7-26",
+                    "file": "World7/26.txt",
                     "map": "",
                     "hint": "",
                     "hintAfterSwitch": false,
@@ -1068,6 +1068,17 @@
                     "hintAfterSwitch": false,
                     "hintUntilOverview": false,
                     "theme": "からくり砲",
+                    "edited": false
+                },
+                {
+                    "id": "p7_30",
+                    "name": "7-29",
+                    "file": "World7/30.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "箱を右へ送ると縦穴の底のvを踏んで止まる",
                     "edited": false
                 }
             ]
