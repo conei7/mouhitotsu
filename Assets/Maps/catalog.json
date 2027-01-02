@@ -1080,6 +1080,17 @@
                     "hintUntilOverview": false,
                     "theme": "箱を右へ送ると縦穴の底のvを踏んで止まる",
                     "edited": false
+                },
+                {
+                    "id": "p7_31",
+                    "name": "7-30",
+                    "file": "World7/31.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "先着順",
+                    "edited": false
                 }
             ]
         }
