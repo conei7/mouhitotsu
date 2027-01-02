@@ -1124,6 +1124,17 @@
                     "hintUntilOverview": false,
                     "theme": "1を押すと0の部屋が閉じて戻せなくなる",
                     "edited": false
+                },
+                {
+                    "id": "p7_35",
+                    "name": "7-34",
+                    "file": "World7/35.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "屋根裏",
+                    "edited": false
                 }
             ]
         }
