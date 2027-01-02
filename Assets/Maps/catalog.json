@@ -1102,6 +1102,17 @@
                     "hintUntilOverview": false,
                     "theme": "折り返し",
                     "edited": false
+                },
+                {
+                    "id": "p7_33",
+                    "name": "7-32",
+                    "file": "World7/33.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "二段仕込み",
+                    "edited": false
                 }
             ]
         }
