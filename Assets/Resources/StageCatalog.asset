@@ -1434,6 +1434,48 @@ MonoBehaviour:
       cameraOffsetX: 0
       cameraOffsetY: 0
       createdAt: 0
+    - id: p7_36
+      name: 7-36
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: 8b494f62214ab7b4490f0e59423ec144, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
+    - id: p7_37
+      name: 7-37
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: c75d41e6133a0864caed6834400779a2, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
+    - id: p7_38
+      name: 7-38
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: 52d6f0f004460f945ac57b76c822e9e5, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
   stages: []
   hubMap: {fileID: 0}
   hubName: "\u30EF\u30FC\u30EB\u30C91"

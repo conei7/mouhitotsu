@@ -1146,6 +1146,39 @@
                     "hintUntilOverview": false,
                     "theme": "箱を上げると途中で0を踏んで天井まで突き抜ける",
                     "edited": false
+                },
+                {
+                    "id": "p7_36",
+                    "name": "7-36",
+                    "file": "World7/36.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "箱を送ると1と0の両方を踏んでゴール前が1枚閉まる",
+                    "edited": false
+                },
+                {
+                    "id": "p7_37",
+                    "name": "7-37",
+                    "file": "World7/37.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "穴を跳ぶと0に頭が当たり、vでくぐるとゴールに届かない",
+                    "edited": false
+                },
+                {
+                    "id": "p7_38",
+                    "name": "7-38",
+                    "file": "World7/38.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "箱を右へ流すと1マスの穴を飛び越えてしまう",
+                    "edited": false
                 }
             ]
         }
