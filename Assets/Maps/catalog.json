@@ -1058,6 +1058,17 @@
                     "hintUntilOverview": false,
                     "theme": "0を押すと、箱が先にゴールへ落ちて締め出される",
                     "edited": false
+                },
+                {
+                    "id": "p7_28",
+                    "name": "7-28",
+                    "file": "World7/28.txt",
+                    "map": "",
+                    "hint": "",
+                    "hintAfterSwitch": false,
+                    "hintUntilOverview": false,
+                    "theme": "からくり砲",
+                    "edited": false
                 }
             ]
         }

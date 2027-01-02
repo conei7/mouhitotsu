@@ -1281,7 +1281,7 @@ MonoBehaviour:
       cameraOffsetY: 0
       createdAt: 0
     - id: p7_27
-      name: 7-27
+      name: 7-25
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: e02c30327504e024eb28b5c5aa75034d, type: 3}
       hint: 
@@ -1298,6 +1298,34 @@ MonoBehaviour:
       name: 7-50
       mapText: 
       mapTextAsset: {fileID: 4900000, guid: 0ca1917105834ca43b1f09cfb772fa81, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
+    - id: p7_29
+      name: 7-27
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: 4e97c18dd6324094d93de4434cd33185, type: 3}
+      hint: 
+      hintAfterSwitch: 0
+      hintUntilOverview: 0
+      isHub: 0
+      isBuiltIn: 0
+      stageNumber: 0
+      cameraSize: 0
+      cameraOffsetX: 0
+      cameraOffsetY: 0
+      createdAt: 0
+    - id: p7_28
+      name: 7-28
+      mapText: 
+      mapTextAsset: {fileID: 4900000, guid: 51bc0a3f0ab0df84fb040b331a171353, type: 3}
       hint: 
       hintAfterSwitch: 0
       hintUntilOverview: 0
